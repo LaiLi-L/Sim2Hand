@@ -16,7 +16,7 @@
   <a href="LICENSE">MIT</a>
 </p>
 
-**场景能开，三路相机一起开就超显存？** 在[创建相机前](examples/isaac/attach.diff)保留视口和策略必需的实时输入。用 Sim2Hand 在原控制步前后记录动作和状态，结束后逐路生成训练图像。
+**用更少的显存采集多视角机器人示范。** 在 Isaac Sim 中，[保留策略或操作员需要的实时视角](examples/isaac/attach.diff)。Sim2Hand 在每个控制步记录指令与状态，采集结束后再逐路生成训练图像。
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/preview.png">
@@ -69,14 +69,14 @@ s2h demo --backend cpu --out runs/check
 s2h inspect runs/check --html runs/check/report.html
 ```
 
-**没有仿真器也能检查真实图像。** 下载并打开 [HTML 回放](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0-demo.html)，点击「双臂同步回放」，切换橙色和青色工件，点击「交接」查看两侧夹持。解压[完整发行包](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0.zip)后，在包内根目录可检查全部 300 张 JPEG。
+**查看双臂交接示例。** 下载并打开 [HTML 回放](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0-demo.html)，点击「双臂同步回放」，切换橙色和青色工件，点击「交接」查看两侧夹持。解压[完整发行包](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0.zip)后，在包内根目录可检查全部 300 张 JPEG。
 
 ```bash
 python -m zipfile -e docs/results/panda/panda-sample.zip runs/sample
 s2h export runs/sample/rgb --check-only --html runs/sample/report.html
 ```
 
-报告会核验 300 张图像。最后一个观测没有后续命令，最终有 **99 组训练配对、297 张图像**。点击画面可在当前采样点单独查看任一视角。预检无需安装 LeRobot。
+报告会解码 300 张图像。将每个观测与下一条指令配对，可得到 **99 组训练样本、297 张图像**。点击画面可查看当前采样点的任一视角。
 
 ## Isaac Sim
 
@@ -115,7 +115,7 @@ s2h init --out quickstart
 s2h preflight quickstart/cameras.json --mount pusher
 ```
 
-[预检](docs/preflight.md#在启动前检查相机)只读取声明，不启动仿真器。加上 `--input tool` 可查看工具相机被控制器占用时的方案。请在宿主中保留实际控制输入。用 `s2h ui --host quickstart/isaac.py` 打开工作台，或执行以下命令。场景探测会运行脚本至首次 `attach`，只使用可信代码。
+[预检](docs/preflight.md#在启动前检查相机)在 CPU 上读取相机配置。加上 `--input tool` 可查看工具相机被控制器占用时的方案。请在宿主中保留实际控制输入。用 `s2h ui --host quickstart/isaac.py` 打开工作台，或执行以下命令。场景探测会运行脚本至首次 `attach`，只使用可信代码。
 
 ```bash
 s2h doctor --probe-scene --host quickstart/isaac.py --out runs/setup
@@ -179,7 +179,7 @@ with s2h.attach(host, config=cfg) as rec:
 
 同为 15 Hz 预览请求，比较在线同步和先采状态再逐路补图。1280×960 下，整卡峰值降低 **29.55%**，总耗时缩短 **39.45%**。320×240 下，整卡峰值降低 **6.94%**，总耗时增加 **7.43%**。百分比按每对实验计算后取中位数。
 
-[复现实验](docs/research.md) · [1280×960 逐次结果](docs/results/panda/hires/attempts.csv) · [320×240 逐次结果](docs/results/panda/attempts.csv) · [平台与验证记录](PROJECT_STATUS.md)
+[选择工作流](PROJECT_STATUS.md#选择工作流) · [运行基准测试](docs/research.md#在本机复现) · [对比相机模式](docs/research.md#双-panda-交接)
 
 ### 无窗口采集
 
@@ -187,7 +187,7 @@ with s2h.attach(host, config=cfg) as rec:
 
 ![三种无窗口工作流的采集显存、全流程峰值与总时间](docs/results/reuse/comparison.zh-CN.svg)
 
-1280×960 下，`reuse` 相对三路在线的采集峰值降低 **77.13%**，全程峰值降低 **25.55%**。总用时比在线缩短 7.17%，比逐路独立启动缩短 20.41%。三组中有一组在线更快。320×240 下，复用进程的总用时比在线增加 50.72%。以上均为组内变化的中位数。[查看逐次结果与范围](docs/research.md#自有宿主对照)。
+1280×960 下，`reuse` 相对三路在线的采集峰值降低 **77.13%**，全程峰值降低 **25.55%**。总用时比在线缩短 7.17%，比逐路独立启动缩短 20.41%。320×240 下，三路在线更快，复用进程的总用时比在线增加 50.72%。[查看三组配对实验及变化率中位数](docs/research.md#自有宿主对照)。
 
 [下载轻量复核包](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0-study.zip) · [用 CPU 复算图表](docs/study.md#中文复核说明)
 

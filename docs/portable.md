@@ -19,12 +19,12 @@ s2h validate runs/both --html runs/inspection.html
 
 Expect 96 controls, 32 samples and 64 decoded images in the two-view output. The first render is optional. The script creates a temporary dome texture and removes the original before rendering. The renderer uses the copy stored with the episode.
 
-For a visual workflow, run `s2h ui --host examples/isaac/usd_cameras.py`. Use a new folder per recording. Open the recorded episode to edit camera placement or scale resolution at constant field of view. Press **Play** to preview the joint and object tracks. **Out of frame** jumps to a sampled state with at least one object origin outside the image or clipping range. The preview covers up to 121 sampled states and uses approximate playback timing. It cannot show occlusions, materials or lighting. Render one view to check those.
+For a visual workflow, run `s2h ui --host examples/isaac/usd_cameras.py`. Use a new folder per recording. Open the recorded episode to edit camera placement or scale resolution at constant field of view. Press **Play** to preview the joint and object tracks. **Out of frame** jumps to a sampled state with at least one object origin outside the image or clipping range. The preview covers up to 121 sampled states and uses approximate playback timing. Render one view to check occlusions, materials and lighting.
 
 ## Make the change in your host
 
 1. Keep your existing app, world, robot initialization, inference and stepping code. Import Kit-dependent modules after starting `SimulationApp`. Initialize the robot before registration.
-2. Assign camera consumers **before** creating sensors or RenderProducts. Only a view used exclusively for `training` or `offline` may be deferred. Your host continues to provide the full-rate images needed by a policy, operator, safety monitor or task. A preset cannot reclaim memory already allocated to a camera.
+2. Assign camera consumers **before** creating sensors or RenderProducts. Only a view used exclusively for `training` or `offline` may be deferred. Your host continues to provide the full-rate images needed by a policy, operator, safety monitor or task.
 3. Register the scene once. Wrap the original action and control interval with the two recording hooks in the [minimal diff](../examples/isaac/attach.diff).
 
 ```python
@@ -64,11 +64,11 @@ s2h doctor --probe-scene --host examples/isaac/portable.py --out runs/pilot -- -
 s2h doctor --probe-scene --episode runs/crane --watch-frames 120 --target-hz 20 --out runs/pressure
 ```
 
-For the built-in Panda probe, use `s2h doctor --probe-scene --variant panda --live high --target-hz 20 --out runs/budget` to mark a required camera and check a 50 ms target. The probe adds views incrementally. It does not change the capture or train a policy.
+For the built-in Panda probe, use `s2h doctor --probe-scene --variant panda --live high --target-hz 20 --out runs/budget` to mark a required camera and check a 50 ms target. The probe reports the cost of each additional view.
 
 The host probe runs trusted setup code up to the first portable `attach`, saves a temporary initial state and exits through the host's cleanup. Initialization side effects still occur. A separate worker measures a reconstruction. The episode probe instead uses the first recorded sample. Open `diagnosis.html` in the selected directory.
 
-The probe adds cameras one at a time, checks device headroom and times complete frozen groups. A reserve stop is a decision to stop allocating. Lowering the reserve may cause an allocation failure. A sustained rise compares four consecutive medians over at least 16 groups, requiring a rise of at least 64 MiB or 3% of the first median, whichever is larger, and increases in each interval. Other GPU clients and cache changes also affect the result. Compare readback, JPEG encoding and buffered file writes with your target rate. Check actual writer blocking in the recording report. Buffered writes do not measure durable disk throughput.
+The probe adds cameras one at a time, checks device headroom and times complete frozen groups. The probe stops before adding a view that would breach the estimated reserve. Lowering the reserve may cause an allocation failure. A sustained rise compares four consecutive medians over at least 16 groups, requiring a rise of at least 64 MiB or 3% of the first median, whichever is larger, and increases in each interval. Other GPU clients and cache changes also affect the result. Compare readback, JPEG encoding and buffered file writes with your target rate. Use the recording report to check how long the writer blocked the host.
 
 ## Choose an offline mode
 
@@ -106,7 +106,7 @@ s2h render runs/relocated --out runs/relocated-rgb
 
 The bundle contains `manifest.json`, `trajectory.hdf5`, `scene/scene.usdc`, textures stored once per content hash and extension, and verified live camera files. ZIP creation streams directly from the recording, checks each member and reports input and output bytes. Use a folder as the destination to skip extraction. For a local render, use the recording directly.
 
-Share only trusted data you have rights to distribute. A snapshot contains model geometry and may contain identifying metadata. Host scripts and launch logs are omitted. A file digest detects changed bytes. It does not establish the trustworthiness of a script or USD file. Pass trusted Python files explicitly via `--host` or `--restorer` when launching Studio. The recipe cannot pick a script.
+Share only trusted data you have rights to distribute. A snapshot contains model geometry and may contain identifying metadata. Host scripts and launch logs are omitted. Verify the source of USD files and scripts before opening them. Use the file digests to detect changes. Select trusted Python files explicitly with `--host` or `--restorer` when launching Studio.
 
 ### Check training pairs before installing LeRobot
 
@@ -131,7 +131,7 @@ To record multiple episodes, run `s2h capture examples/isaac/usd_cameras.py --ou
 
 ## Portable capture benchmarks
 
-### Matched three-mode study · 1.1.0
+### Live, serial and reuse
 
 Each run of the [dual Panda host](../examples/isaac/mixed.py) starts a new headless Isaac Sim process. It makes two handovers in 20 simulated seconds. The task uses scripted joint control and can run without training images. Keep the views online if your controller or operator uses them.
 
@@ -154,7 +154,10 @@ All modes disable viewport updates. Kit still registers one default product. Eac
 
 Each cell is the median of three completed runs. Images/s counts all 300 JPEGs over the full workflow. Retained size sums file lengths after validation, including the source, logs, telemetry, merged data and any checkpoints. During the merge, temporary space is also needed for both the per-camera files and the merged result.
 
-**What changed within each block.** Each resolution used three orders, live → serial → reuse, serial → reuse → live, then reuse → live → serial. Each entry below gives the median and range of three signed percentage changes. A negative value means the first method used less of the resource or finished sooner. The two offline modes do the same work during capture. Differences between their capture peaks reflect run-to-run variation.
+<details>
+<summary>Compare peak memory, elapsed time and storage across paired runs</summary>
+
+Each entry gives the median and range of three paired changes. Negative values indicate less memory, time or storage.
 
 | Size | Pair | Capture peak | Overall peak | Elapsed | Retained bytes |
 |---|---|---:|---:|---:|---:|
@@ -163,42 +166,21 @@ Each cell is the median of three completed runs. Images/s counts all 300 JPEGs o
 | 320×240 | Reuse vs live | −64.45% (−66.26% … −64.43%) | −3.64% (−7.20% … −3.60%) | +50.72% (+27.98% … +64.35%) | −29.07% (−29.39% … −28.82%) |
 | 320×240 | Reuse vs serial | −0.01% (−0.15% … +0.21%) | −0.09% (−5.17% … −0.02%) | −36.14% (−41.74% … −34.85%) | −19.15% (−19.38% … −19.10%) |
 
+</details>
+
 At 1280×960, reuse reduced the post-capture interval by **24.80%** relative to serial. At 320×240 the mean time spent in the three camera passes was 30.9 s for serial and 30.8 s for reuse. The larger difference was in other work after capture, including startup, shutdown, assembly and validation. If all three small cameras fit and the goal is the quickest finished dataset, the live workflow was faster on this machine.
 
 ![Mean seconds per successful run and control interval percentiles on a logarithmic axis](results/reuse/timing.svg)
 
-The stacked bars use arithmetic means so that phases add up to the mean cost per completed run. The right panel uses medians of the per-run control interval percentiles and late fractions. An interval is late if it exceeds 1/60 s by more than 1 ms. Intervals measure wall time between loop starts in an unpaced script. Human input latency was outside this experiment.
+The stacked bars use arithmetic means so that phases add up to the mean cost per completed run. The right panel uses medians of the per-run control interval percentiles and late fractions. An interval is late if it exceeds 1/60 s by more than 1 ms. Intervals measure wall time between loop starts in an unpaced script.
 
-**Image and trajectory checks.** Across all six blocks, commands, joint and part traces, physical ticks, contacts and image IDs matched. Each offline mode was compared with the live run in its block, giving 3,600 image pairs. The largest single-frame mean absolute RGB difference on a 0–255 scale was at most 0.6820 at 1280×960 and 1.9585 at 320×240, rounded up. These are frame averages. Local differences can be larger. [Calibration and failure injection](results/reuse/acceptance.json) are separate tests.
+**Image and trajectory checks.** Across all six blocks, commands, joint and part traces, physical ticks, contacts and image IDs matched. Each offline mode was compared with the live run in its block, giving 3,600 image pairs. The largest single-frame mean absolute RGB difference on a 0–255 scale was at most 0.6820 at 1280×960 and 1.9585 at 320×240, rounded up. [Check camera alignment](#check-camera-alignment-and-recovery) on a moving target.
 
 **Measurement scope.** Windows 11, D3D12, Isaac Sim 5.1, RTX 4060 Laptop 8 GB, driver 617.71. The 18 timed runs shared caches and a desktop with other CPU workloads. The prelaunch samples ranged from 22.1%–55.3% CPU and 10.0–13.6 GiB available RAM. Capture runs from host launch through exit. Total time includes rendering, merging and the checks required to publish the output. Independent comparisons run after the timer stops.
 
 ![Whole-device GPU memory over elapsed time, split at the recorded host exit](results/reuse/timeline.svg)
 
-NVML sampled the whole device at a requested 75 ms interval. Across 60,038 readings the longest gap was 619.9 ms, with 25 estimated missed samples. The longest gap occurred 257.5 s into the first 1280×960 serial run. The device read 2,714 MiB on both sides of the gap. The observed peak of 2,737 MiB occurred at 130.2 s. An unsampled spike is possible. Other applications affect these observations. Peaks are sampled lower bounds. The CPU verifier uses the capture boundary and resolution recorded by the runner, and recomputes peaks and statistics from the archived traces. Repeating the pixel comparison from images requires a fresh run.
-
-[Results and paired changes](results/reuse/summary.json) · [CPU verification kit](study.md) · [Integration guide](#choose-an-offline-mode)
-
-The package gained one legacy reader branch after timing. The [source check](study.md) verifies both versions of `render.py` and the other 36 unchanged workload files. The branch applies only to older built-in scenes without a per-camera digest map. The portable trials never enter it.
-
-### Earlier two-mode study · 1.0.0
-
-This experiment runs the [same host](../examples/isaac/mixed.py) with three live training cameras, then with training views deferred to three independent workers. In both cases Kit registers one default render product with viewport updates disabled. Deferring the training cameras reduces the number of products during capture from four to one.
-
-![Per-run GPU memory traces for three live views and deferred reconstruction at two resolutions](results/portable/timeline.svg)
-
-| Camera resolution | Training views | Capture peak (MiB) | Overall peak (MiB) | Capture (s) | End to end (s) | Control interval p95 (ms) |
-|---|---|---:|---:|---:|---:|---:|
-| 1280×960 | Live | 3707 | 3707 | 215.8 | 221.9 | 1746.7 |
-| 1280×960 | Deferred | 871 | 2886 | 36.9 | 305.4 | 22.6 |
-| 320×240 | Live | 2488 | 2488 | 49.3 | 50.3 | 185.0 |
-| 320×240 | Deferred | 903 | 2399 | 26.1 | 103.4 | 9.6 |
-
-Each cell is a median of three runs. At 1280×960, the median paired reduction was **76.51% during capture** and **22.14% end to end**. Total time increased **37.66%**. At 320×240 the reductions were 64.78% and 6.19%, and total time increased 103.07%. Percentages use ratios within each pair. Separate workers incur a startup cost. A short recording with small views can finish much faster with all views live if they fit.
-
-The host ran for 20 simulated seconds per trial with 1,200 controls, 2,400 physics steps and two successful handovers. Each camera produced 100 JPEGs at 5 Hz with the same PathTracing settings. Commands, joint and part traces, contacts and frame IDs matched within all six pairs. The largest **frame mean** absolute RGB difference on a 0–255 scale was 0.675 at 1280×960 and 1.917 at 320×240, rounded up. Pixel values vary between render passes. The p95 column measures time between control calls in an unpaced script. It cannot predict operator input latency.
-
-Windows 11, Isaac Sim 5.1, D3D12, RTX 4060 Laptop (8 GB), driver 617.71. Existing caches were shared. The live run went first in pairs one and three. Capture covers the launch through worker exit. Overall time includes assembly, validation and any additional workers. The independent comparison runs after timing stops. NVML sampled the whole device every 75 ms by request. The longest observed gap was 106.9 ms across 26,293 samples. Other applications and sampling cadence affect peak readings. These are observed lower bounds on a single device. The [60-second experiment with preview](handover.md) uses a different host and schedule.
+NVML sampled the whole device at a target interval of 75 ms. Peaks include other processes and represent lower bounds. [Inspect the paired runs](results/reuse/summary.json) or [recompute the charts on CPU](study.md).
 
 ### Reproduce the comparison
 
@@ -217,7 +199,7 @@ python tools/portable_study.py --width 1280 --repeat 3 --out benchmarks/host-lar
 python tools/verify_portable.py --build benchmarks/host-small benchmarks/host-large --results benchmarks/host-results
 ```
 
-Choose new directories. The study keeps images for one group of three runs at a time and removes the scratch directory after comparison. `--resume` continues between completed groups under the same protocol. Preserve failures separately and report all attempts. Keep devices and resolutions separate.
+Choose new directories. The study keeps images for one group of three runs at a time and removes the scratch directory after comparison. `--resume` continues between completed groups under the same protocol. Use a separate output directory for each device and resolution.
 
 ### Check camera alignment and recovery
 

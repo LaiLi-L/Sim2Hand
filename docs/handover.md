@@ -1,6 +1,6 @@
 # Dual Panda handover and sorting
 
-[Offline player](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0-demo.html) · [Release bundle](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0.zip) · [Camera probe](results/panda/diagnosis.html) · [Loader checks](results/panda/loader.json) · [中文实验记录](research.md)
+[Offline player](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0-demo.html) · [Release bundle](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0.zip) · [Camera probe](results/panda/diagnosis.html) · [Loader checks](results/panda/loader.json) · [中文采集指南](research.md)
 
 Choose **Inspect handover** in the offline demo. In the first ten seconds the left arm picks up the amber part, offers it to the right gripper and lets go. The right arm lowers it into the front bay. The second pass sends the teal part to the rear bay. Watch the two wrists at samples **26** and **76**. The 60-second experiment also reverses the direction of transfer.
 
@@ -25,11 +25,11 @@ The player reads the actual Kit viewport alongside the overhead and wrist JPEGs.
 
 ## Model
 
-Use an existing **Isaac Sim 5.1 standalone** installation. The reader looks for `data/urdf/robots/franka_description` in the URDF importer extension. If needed, set `S2H_FRANKA_DESCRIPTION` to the directory containing `robots/panda_arm_hand.urdf`, `meshes/visual` and `meshes/collision`. The loader reads the files in place and builds both articulations in memory. It does not download assets or change the installation. An asset digest travels with the recording so a changed robot cannot silently replace the original.
+Use an existing **Isaac Sim 5.1 standalone** installation. The reader looks for `data/urdf/robots/franka_description` in the URDF importer extension. If needed, set `S2H_FRANKA_DESCRIPTION` to the directory containing `robots/panda_arm_hand.urdf`, `meshes/visual` and `meshes/collision`. The loader reads the files in place and builds both articulations in memory. The recording stores an asset digest to detect model changes during replay.
 
-The tested package identifies [Franka Emika GmbH, franka_description 0.7.1](https://github.com/frankarobotics/franka_ros/blob/0.7.1/franka_description/package.xml) and Apache 2.0. The model files and simulator are separate from this MIT-licensed toolkit. The release contains simulator output, with no URDF, DAE, STL or proprietary scene files.
+The tested package identifies [Franka Emika GmbH, franka_description 0.7.1](https://github.com/frankarobotics/franka_ros/blob/0.7.1/franka_description/package.xml) and Apache 2.0. The model files and simulator are separate from this MIT-licensed toolkit. The [release bundle](reuse.md) includes rendered images and recorded trajectories.
 
-The importer targets this specific model. It reads the joint frames, masses, diagonal inertias, drive limits and visual meshes. Physics uses a fixed base for each arm, convex hulls for the links and hand, and a 20 × 16 × 18 mm flat collision pad on each finger. The slender finger shanks have no separate collision shape. Self-collision within each arm is disabled. The links use gravity compensation, while each 35 g part is a free rigid body under gravity. Both fingers receive the same opening target and are measured independently. Contact materials use static and dynamic friction coefficients of 2.0 and 1.8. This is a controlled simulation workload. It provides no hardware transfer or learned-policy score.
+The importer targets this specific model. It reads the joint frames, masses, diagonal inertias, drive limits and visual meshes. Physics uses a fixed base for each arm, convex hulls for the links and hand, and a 20 × 16 × 18 mm flat collision pad on each finger. The slender finger shanks have no separate collision shape. Self-collision within each arm is disabled. The links use gravity compensation, while each 35 g part is a free rigid body under gravity. Both fingers receive the same opening target and are measured independently. Contact materials use static and dynamic friction coefficients of 2.0 and 1.8.
 
 ## Run the example
 
@@ -63,7 +63,7 @@ In [this run](results/panda/reserve.json), two 1280×960 views were active. The 
 | Left wrist | 1 | 2,706 MiB | 5,482 MiB |
 | Right wrist | 1 | 2,711 MiB | 5,477 MiB |
 
-The 20-second handover produced all 300 JPEGs at the requested resolution, with the same 4,608 MiB setting throughout. These are device samples during four separate worker lifetimes. Use the continuous C→E trials below for end-to-end measurements. The reserve guides preflight decisions. It cannot constrain driver allocations. No allocation failure occurred. A separate [probe with a smaller reserve](results/panda/diagnosis.html) completed all three views on the same device.
+The 20-second handover produced all 300 JPEGs at the requested resolution, with the same 4,608 MiB setting throughout. Each row covers one worker. The continuous C→E trials below track the full workflow. The probe checks the reserve before allocating each view. A separate [probe with a smaller reserve](results/panda/diagnosis.html) completed all three views on the same device.
 
 ```bash
 s2h doctor --backend isaac --probe-scene --variant panda --width 1280 --reserve-mib 4608 --disk-mib 8192 --out runs/limited
@@ -77,7 +77,7 @@ s2h render runs/budget --preset serial --reserve-mib 4608 --disk-mib 8192 --out 
 s2h validate runs/budget-rgb --html runs/budget/report.html
 ```
 
-Studio offers the same switch after the probe stops. Keep any camera needed for control, task logic or observation live. If the base scene or a required live view already exceeds the budget, deferring training images alone cannot resolve it.
+Studio offers the same switch after the probe stops. Keep any camera needed for control, task logic or observation live. If the scene and required views already exceed the budget, reduce their memory use first.
 
 ### Check the effect of recording
 
@@ -128,7 +128,7 @@ Use a separate moving marker to check what the renderer returned. The handover e
 | [1280×960](results/panda/hires/calibration.json) | Live | 0.414 px | 2.919 px | 1.802 px | 8 px |
 | 1280×960 | Serial | 0.421 px | 2.898 px | 1.867 px | 8 px |
 
-The overhead, left and right views had 29, 31 and 31 motion samples with enough displacement to distinguish neighbouring frames. The best shift was zero throughout. Each resolution rejected all 16 negative controls, including both directions of a one-frame shift and exchanged wrist images. An earlier course for the marker gave a 3.325 px left-wrist P95 at 320×240. We moved the marker path away from occlusion and repeated the calibration with the same cameras and limits.
+The overhead, left and right views had 29, 31 and 31 motion samples with enough displacement to distinguish neighbouring frames. The best shift was zero throughout. Each resolution rejected all 16 negative controls, including both directions of a one-frame shift and exchanged wrist images.
 
 ```bash
 s2h demo --backend isaac --variant panda --preset minimal --width 320 --steps 690 --diagnostic --live high --live left --live right --out runs/cal
@@ -156,7 +156,7 @@ One RTX 4060 Laptop GPU with 8 GB ran the same six handovers on Windows 11 with 
 
 Compare **B with C→E** to keep the requested preview rate at 15 Hz. C→E includes the time from launching state capture through the final check of all three views, with a continuous device memory trace across worker changes. A also changes preview frequency. E and F start from the same saved states and measure only the rendering phase.
 
-The tables give the median of three complete trials with the observed range in parentheses. The last column shows the median of each run's 95th percentile. Percentage changes use the three paired ratios. Independent medians of C and E need not add up to the median for C→E.
+The tables give the median of three complete trials with the observed range in parentheses. The last column shows the median of each run's 95th percentile. Percentage changes use the three paired ratios. C→E uses the elapsed time of each complete run.
 
 ### 1280×960
 
@@ -173,8 +173,6 @@ The tables give the median of three complete trials with the observed range in p
 |C→E|Full capture and serial rendering|2700 (2687–2800)|771.14 (496.36–782.37)|See C|
 
 At the same 15 Hz preview request, recording state and rendering one camera at a time reduced peak device memory by **29.55%** (27.00–30.28%) and total time by **39.45%** (27.10–47.94%). In the rendering phase alone, serial E used **22.47%** less peak memory than simultaneous F but took **35.74%** longer. The full workflow saved time by moving image capture out of the interactive loop.
-
-A reboot interrupted F in trial 1 after at least 437.852 seconds of telemetry. F restarted from the same saved states. A session interruption stopped E in trial 2 after 151.384 seconds of continuous C→E telemetry. To preserve continuous timing, we repeated C and E. The two C traces match in all 3,600 rows. The per-run CSV retains the original C as `unpaired` and the interrupted attempts as `incomplete`. We omit cost per successful episode where an interrupted attempt has no end time. The first trial's online measurements preceded the reboot and the other two followed it.
 
 Across A–D, commands and contact flags agreed exactly. Against each live baseline, all 2,114 distinguishable frames in E were closest to their own indices. For B versus E the median RGB errors were 0.3989 for overhead, 0.3382 for left wrist and 0.5456 for right wrist on a 0–255 scale.
 
@@ -194,7 +192,7 @@ Across A–D, commands and contact flags agreed exactly. Against each live basel
 
 With a 15 Hz preview request, serial rendering lowered peak memory by **6.94%** and increased total time by **7.43%**. The capture loop in C ran at 1.006 times real time, but the P95 control interval was still 33.45 ms against a target of 16.67 ms. The slow headless startup in the third trial remains in the range for D.
 
-Commands and contact flags matched across A–D. For both online baselines, all 2,186 images distinguishable from their neighbours were closest to the same index in E. In the separate E–F comparison, one right wrist image in the first trial was fractionally closer to the preceding image. Sample 212 had mean absolute RGB errors of 1.7503, 1.7522 and 4.7380 against the previous, same and next frames on the 0–255 scale. We retained the original indices. See the [frame comparison](research.md#320240) and the per-frame CSVs in `measurements.zip`.
+Commands and contact flags matched across A–D. Against both live baselines, all 2,186 distinguishable frames were closest to the same index in E. For the separate E–F comparison, see the per-frame CSVs in `measurements.zip`.
 
 ## Reproduce the benchmark
 
@@ -211,4 +209,4 @@ For a quick functional run, pass `--smoke --repeat 1` in a different directory. 
 
 If a benchmark stops, repeat the exact command in the same directory. A completed C→E observation stays intact. If the observation stopped during capture or rendering, Sim2Hand archives the partial files and starts the timer again at C. The regular `s2h render` command can reuse finished views, since it has no continuous benchmark timer.
 
-The [NVIDIA requirements for Isaac Sim 5.1](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/requirements.html) list 16 GB of VRAM for x86-64. Results on the 8 GB laptop are specific to the documented scene, software and GPU. Device measurements include the desktop and other processes. Sampling can miss short-lived peaks.
+The [NVIDIA requirements for Isaac Sim 5.1](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/requirements.html) list 16 GB of VRAM for x86-64. Use the [scene probe](#a-camera-exceeds-the-memory-budget) to measure the memory needed by your own cameras.

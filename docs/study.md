@@ -9,7 +9,7 @@ python tools/verify_portable.py --results docs/results/reuse --check-source
 
 The wheel uses NumPy and h5py. If you already have both dependencies, add `--no-index` to the install command for an offline run. Isaac Sim and a GPU are only needed to generate new recordings.
 
-`--check-source` verifies 37 source files against the hashes recorded before timing. Of these, 36 are unchanged apart from line endings. The released `render.py` adds support for older online recordings. The verifier checks the released file, removes the exact insertion listed in `acceptance.json` in memory and checks the original hash. No files are modified. The portable trials never enter this legacy branch.
+`--check-source` compares 37 workload files with the versions used for timing. The verifier uses the compatibility patch in `acceptance.json` to compare both versions of `render.py` in memory.
 
 ## What to inspect
 
@@ -28,8 +28,8 @@ The compact download includes numerical image differences. Recomputing the diffe
 
 解压后，在含 `wheels/` 的目录执行上方两条命令。已有 NumPy 和 h5py 的环境可在安装命令末尾添加 `--no-index`，全程离线复核。
 
-`--check-source` 按计时前保存的摘要核对 37 个文件。统一换行符后，36 个文件原样保留。发布版 `render.py` 增加了对早期在线录制的兼容读取。工具先校验发布版摘要，再仅在内存中移除 `acceptance.json` 列出的新增代码，核对实验时的完整文件摘要。三种工作流都不进入这条旧格式分支。
+`--check-source` 核对 37 个实验源文件。工具利用 `acceptance.json` 中的兼容补丁，在内存中比对 `render.py` 的实验版本和发布版本。
 
 核验脚本会读取 `docs/results/reuse/measurements.zip`，检查每组的控制指令、接触与交接、相机帧号、运行顺序、时间和整卡采样记录，再复算统计量与图表。优先查看 `comparison.zh-CN.svg` 和 `timing.zh-CN.svg`。单次数据与组内配对变化见 `summary.json`。
 
-压缩包保留逐帧像素差统计。若要从原图重新计算差异，请按[实验说明](https://github.com/LaiLi-L/Sim2Hand/blob/v1.2.0/docs/research.md#自有宿主对照)在 Isaac Sim 上重新生成图像。标定、故障恢复和导出验收另列于 `acceptance.json`。
+压缩包保留逐帧像素差统计。若要从原图重新计算差异，请按[实验说明](https://github.com/LaiLi-L/Sim2Hand/blob/v1.2.0/docs/research.md#自有宿主对照)在 Isaac Sim 上重新生成图像。标定、续跑和导出结果见 `acceptance.json`。

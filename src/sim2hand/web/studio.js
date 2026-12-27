@@ -11,7 +11,7 @@ const backends = {
   host: ["ISAAC SIM", tr("由你的脚本控制仿真、相机和采样频率。工作台只指定输出目录。"), 0, 0],
   cpu: ["CPU", tr("无需 GPU。先用合成轨迹体验采集、错位检测与报告。"), 180, 20],
   isaac: ["ISAAC SIM", tr("双 Panda 依次交接两个工件。需安装 Isaac Sim 和 Franka 模型。"), 1200, 5],
-  robosuite: ["MUJOCO", tr("需要 robosuite 1.5.1。运行真实双 Panda 控制器，仅记录状态。"), 120, 20],
+  robosuite: ["MUJOCO", tr("使用 robosuite 1.5.1 录制双 Panda 的状态与指令。"), 120, 20],
 };
 const operations = {
   collect: [tr("采集示范"), tr("选择示例和采样方式，先录下可复核的机器人状态与控制命令。"), tr("开始采集")],
@@ -1028,7 +1028,7 @@ function renderPlan(info) {
             : tr("报告支持按样本查看动作与状态曲线。有图像时会同时显示相应视角。")
           : panda
             ? tr("只使用 MuJoCo 物理引擎，记录双臂状态、OSC 命令和动态物体。")
-            : tr("用已知错开一帧的反例检查时间对齐。示例不测量 Isaac 显存，也不生成真实相机画面。"),
+            : tr("生成一段合成轨迹，查看状态和指令的时间对齐。"),
     );
   }
 }

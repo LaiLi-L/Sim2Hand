@@ -16,7 +16,7 @@
   <a href="LICENSE">MIT</a>
 </p>
 
-**Your Isaac scene fits in GPU memory, but three cameras don’t?** [Keep the live inputs](examples/isaac/attach.diff) your policy and operator need. Sim2Hand records commands and state around each control step, then renders training views one at a time.
+**Record multi-camera demonstrations on a smaller GPU.** In Isaac Sim, [keep the views your policy or operator needs](examples/isaac/attach.diff) live. Sim2Hand records commands and state at each control step, then renders training views one at a time.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/preview.png">
@@ -69,14 +69,14 @@ s2h demo --backend cpu --out runs/check
 s2h inspect runs/check --html runs/check/report.html
 ```
 
-**Real images without a simulator.** Open the [downloaded HTML](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0-demo.html) locally. Select **Inspect handover** and switch between the amber and teal parts, then click **Handover** to inspect both grippers. To validate all 300 JPEGs, run these commands from the extracted [release bundle](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0.zip).
+**Explore a recorded handover.** Open the [downloaded HTML](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0-demo.html) locally. Select **Inspect handover** and switch between the amber and teal parts, then click **Handover** to inspect both grippers. To validate all 300 JPEGs, run these commands from the extracted [release bundle](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0.zip).
 
 ```bash
 python -m zipfile -e docs/results/panda/panda-sample.zip runs/sample
 s2h export runs/sample/rgb --check-only --html runs/sample/report.html
 ```
 
-The report checks 300 images and finds **99 training pairs with 297 images**. The last observation has no next command. Click a camera to inspect it at the current sample. This check works without LeRobot.
+The report decodes 300 images. Pairing each observation with the next command gives **99 training pairs with 297 images**. Click a camera to inspect the current sample.
 
 ## Isaac Sim
 
@@ -179,7 +179,7 @@ Two Panda arms exchanged parts six times in 60 simulated seconds. Each workflow 
 
 The paired comparison holds the preview schedule at 15 Hz. At 1280×960, serial rendering used **29.55% less peak VRAM** and finished **39.45% sooner**. At 320×240, serial rendering used **6.94% less peak VRAM** and took **7.43% longer**. Percentages are medians of the three paired changes.
 
-[Reproduce](docs/handover.md#reproduce-the-benchmark) · [1280×960 results](docs/results/panda/hires/attempts.csv) · [320×240 results](docs/results/panda/attempts.csv) · [Tested configurations](PROJECT_STATUS.md)
+[Choose a workflow](PROJECT_STATUS.md) · [Run the benchmark](docs/handover.md#reproduce-the-benchmark) · [Compare camera modes](docs/handover.md#measured-results)
 
 ### Headless capture
 
@@ -187,7 +187,7 @@ The paired comparison holds the preview schedule at 15 Hz. At 1280×960, serial 
 
 ![Capture peak, workflow peak and elapsed time for three headless workflows](docs/results/reuse/comparison.svg)
 
-At 1280×960, `reuse` reduced capture peak by **77.13%** and workflow peak by **25.55%** compared with three live views. End-to-end time was 7.17% shorter than live and 20.41% shorter than serial. Live finished first in one of the three blocks. At 320×240, reuse took 50.72% longer than live. These are [median paired changes](docs/portable.md#portable-capture-benchmarks).
+At 1280×960, `reuse` reduced capture peak by **77.13%** and workflow peak by **25.55%** compared with three live views. End-to-end time was 7.17% shorter than live and 20.41% shorter than serial. At 320×240, live capture was faster. Reuse took 50.72% longer. [See the three paired runs and their median changes](docs/portable.md#portable-capture-benchmarks).
 
 [Download the CPU verification bundle](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0-study.zip) · [Recompute the figures](docs/study.md)
 

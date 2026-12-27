@@ -5,7 +5,7 @@
   "每组相机": "Per camera set",
   "均值": "Mean",
   "原采集记录": "During the original capture",
-  "冻结状态下同步读取整组相机并写入 JPEG。耗时包含文件系统缓存，不能直接推断宿主队列实际积压或 GPU 内存泄漏。": "Each trial reads all cameras at a frozen pose and writes buffered JPEGs. These timings alone cannot establish a host backlog or a GPU memory leak.",
+  "在同一姿态下读取所有相机并写入 JPEG。写入时间包含文件系统缓存。查看录制报告中的队列等待时间，可定位写入瓶颈。": "All cameras capture the same pose. JPEG write times include file system buffering. Check queue wait times in the recording report to locate write bottlenecks.",
   " 组连续读数": " consecutive sets",
   "渲染产品数": "Render products",
   "整卡显存": "Device memory",

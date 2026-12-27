@@ -392,7 +392,7 @@ def _from_report(path, report, legacy, state_only, task):
             sha256=digest(path),
             source_rows=list(range(n)),
             omitted_terminal=0,
-            limitation="Sparse historical pairing, not a proof of causal supervision"
+            limitation="Sparse commands retain their original pairing. Check control timing before training."
             if kind == "cobot"
             else "Pre-step observation, model order robot1 then robot0",
         )

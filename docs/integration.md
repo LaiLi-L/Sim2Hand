@@ -161,9 +161,9 @@ s2h validate runs/cell-rgb --html runs/cell-rgb/report.html
 
 1. 将场景构造放在 `build_scene(app)`，返回 `RigidScene.from_scene(...)`。注册 DOF 单位、对象、挂点 ID 到链接名的映射、相机和资产文件。示例复用了单个机械组件，实际工作时可换成自己的机器人。场景初态和物理设置由此函数固定。
 2. 对每路明确给出 `id`、`parent`、`offset`、`look_at`、`fx_px`、`resolution`、`projection="pinhole"`、`consumers`。外参在父坐标系内，米制，世界姿态用 xyz + wxyz，USD 相机沿 −Z 看向目标，+Y 向上。示例按方形像素和中心主点建模，不支持鱼眼和镜头畸变。渲染前后均回读姿态。
-3. 把所有影响画面的本地依赖放进 `assets={稳定名称: 路径}`。首次采集记录内容摘要，换电脑时通过自有配置定位文件后重算。脚本本身按字节比对，换行格式改变也会触发拒绝。不要把部署路径写死在脚本里。自定义恢复器依赖用户完整声明，无法自动识别没有注册的物体、资产或内部状态。
+3. 把所有影响画面的本地依赖放进 `assets={稳定名称: 路径}`。首次采集记录内容摘要，换电脑时通过自有配置定位文件后重算。脚本本身按字节比对，换行格式改变也会触发拒绝。通过配置指定部署路径，并在恢复器中注册影响画面的物体、资产和内部状态。
 4. 离线命令仅加载显式传入的可信 Python 文件。通过 `s2h ui --restorer examples/isaac/my_cell.py` 将该文件绑定到本次工作台。导入的配置无法指定另一份脚本。若不提供恢复器，数据仍可用 `inspect` 检查。
-5. 跟真实场景独立标定镜头和时序。通用恢复器验证关节、根、刚体、腕挂点和帧事件。不能从这些数值推断像素无错位。自定义场景的初始阈值为 0.005 rad、0.001 m、0.5°。不同精度或动态属性应另建 profile。布料、粒子、流体、未记录的可变材质和求解器缓存不在恢复范围内。
+5. 先用恢复器核对关节、根位姿、刚体、腕挂点和帧事件，再用移动标记检查镜头和图像时序。自定义场景的初始阈值为 0.005 rad、0.001 m、0.5°。不同精度或动态属性应另建 profile。布料、粒子、流体、未记录的可变材质和求解器缓存不在恢复范围内。
 
 ## 测量自己的相机
 
@@ -181,7 +181,7 @@ s2h doctor --probe-scene --restorer examples/isaac/my_cell.py --out runs/cell-pr
 
 ## 两种回放
 
-`render` 允许复用已验收的实时分片。`replay --mode state` 按状态重新构图。`replay --mode action` 只支持带完整命令的内置桌面或双 Panda 单段任务，写一次初态及已记录的速度，随后仅下发命令。检查 `action-replay.json` 和各作业的 `drift.csv`。老的稀疏 5 Hz Cobot 文件没有全部 60 Hz 子命令。
+`render` 允许复用已校验的实时分片。`replay --mode state` 按状态重新构图。`replay --mode action` 只支持带完整命令的内置桌面或双 Panda 单段任务，写一次初态及已记录的速度，随后仅下发命令。检查 `action-replay.json` 和各作业的 `drift.csv`。老的稀疏 5 Hz Cobot 文件没有全部 60 Hz 子命令。
 
 ## 键盘、JSONL、SpaceMouse
 
@@ -191,11 +191,11 @@ s2h demo --backend isaac --preset minimal --intents runs/keys.jsonl --out runs/k
 s2h demo --backend isaac --keyboard --out runs/manual
 ```
 
-第一条独立生成 120 行合成键盘意图并展示 Panda OSC 映射。第二条逐控制编号消费一行，时间戳用来检查来源顺序。第三条监听当前 Kit 窗口。Space 开始或保存，WASD 按观察者坐标平移，Q/E 升降，H/G 闭合或张开，Tab 切臂，释放运动键后再继续。Backspace 或 Esc 放弃本次，保留未发布记录。等待开始上限 120 秒，默认最多 3600 条控制命令。公开直线机构没有旋转自由度。人工控制体验仍需人工验收。
+第一条独立生成 120 行合成键盘意图并展示 Panda OSC 映射。第二条逐控制编号消费一行，时间戳用来检查来源顺序。第三条监听当前 Kit 窗口。Space 开始或保存，WASD 按观察者坐标平移，Q/E 升降，H/G 闭合或张开，Tab 切臂，释放运动键后再继续。Backspace 或 Esc 放弃本次，保留未发布记录。等待开始上限 120 秒，默认最多 3600 条控制命令。桌面示例的直线机构没有旋转自由度。人工控制体验仍需人工验收。
 
 `Keyboard("panda")` 的 Space 支持暂停与恢复，Enter 确认。宿主用 `key()` 输入按下或释放，用 `sample()` 获取归一化意图。`PandaOSC` 返回左臂在前的 14 维命令，传给 `DualPanda.command()` 转回原生顺序。`CobotIK` 接收宿主的逆解函数，形参依次为臂名、当前 6 关节、位移和旋转增量，返回 6 个绝对关节角。插件不建立硬件连接。
 
-`sim2hand.devices.spacemouse.SpaceMouse` 可回放 HID 报文，也可从宿主提供的非阻塞句柄 `poll()`。observer 输入需要实时视向和上轴，扭转用工具轴。切臂、模式切换需要回中。掉线停止运动并保留夹爪。物理按键、权限、驱动和设备延迟未测。
+`sim2hand.devices.spacemouse.SpaceMouse` 可回放 HID 报文，也可从宿主提供的非阻塞句柄 `poll()`。observer 输入需要实时视向和上轴，扭转用工具轴。切臂、模式切换需要回中。掉线停止运动并保留夹爪。连接实体设备时，请先检查驱动、访问权限、按键映射和输入延迟。
 
 ## MuJoCo 与历史合同
 
@@ -272,7 +272,7 @@ s2h export cobot_rgb.hdf5 --legacy-post-update --out runs/lerobot/cobot
 
 图像嵌入 Parquet 后，导出器会清除临时 PNG，再调用真实加载器读回图像。校验通过才发布数据集。CLI 使用临时缓存，Python 接口沿用宿主的 Hugging Face 缓存设置。估计磁盘用量时还需给中间文件留出空间。
 
-检查 `s2h-source.json` 和 `s2h-proof.json`。双 Panda 记录中有 100 张三视角观测，前 99 组各自绑定下一条 60 Hz 位置命令。末尾没有下一条命令，因此省略。三路图像按原始分辨率导出。本次逐行检查 99 个长度为 16 的动作窗口、补齐掩码和 297 张解码图像。桌面 35 个采样姿态只导出有下一条全速命令且步前 q 和时间匹配的 34 行。该导出只保留采样点处紧接的控制动作，不能还原两个采样点之间的命令。Cobot 兼容模式保留原有配对。用于训练前，请核对记录中的控制相位。
+查看 `s2h-source.json` 和 `s2h-proof.json`。每个采样点与同段内紧随其后的控制命令配对，段尾缺少下一条命令时跳过该行。双 Panda 示例的 100 个观测可导出 99 行，含 297 张原分辨率图像。桌面示例的 35 个观测可导出 34 行。两次采样之间的全频命令保存在源录制中。Cobot 兼容模式保留原始配对，训练前请核对控制相位。
 
 OpenPI 数据边界另用 CPU 隔离环境验证。采用 [OpenPI 固定修订](https://github.com/Physical-Intelligence/openpi/tree/215abfb217dbac7d5f1273282331b9b1866c0479) 及其 [依赖声明](https://github.com/Physical-Intelligence/openpi/blob/215abfb217dbac7d5f1273282331b9b1866c0479/pyproject.toml) 中的 [LeRobot 修订](https://github.com/huggingface/lerobot/tree/0cf864870cf29f4738d3ade893e6fd13fbd7cdb5)。环境实测 JAX 0.5.3、Flax 0.10.2、torch 2.7.1+cpu、torchvision 0.22.1+cpu、NumPy 1.26.4、pyarrow 18.1。将源码放在两个独立目录并在各目录的 revision 文件写入实际修订号，确保当前解释器导入相应源码和 openpi-client。如需检查 Panda，另传 `--panda panda.hdf5 --panda-adapter adapter.py`。该文件应定义可无参构造的 OpenPI 变换 `PandaInputs` 和 `PandaOutputs`，会作为 Python 代码执行，只使用可信文件。
 
@@ -280,4 +280,4 @@ OpenPI 数据边界另用 CPU 隔离环境验证。采用 [OpenPI 固定修订](
 python tools/check_openpi.py --revisions CHECKOUTS --root runs/lerobot --cobot cobot_rgb.hdf5
 ```
 
-脚本走真实 dataset、重排和输入输出变换，每个样本窗口 16 条动作。Cobot 的 12 个关节只在输入变换做一次差分，夹爪绝对量，adapt_to_pi=false。Panda OSC 无二次差分。检查 224×224 补边、32 维填充、任务、时间、三路图、臂序、逆变换和末帧掩码。训练前另行核对归一化统计和模型输入。
+脚本依次运行数据加载、重排和输入输出变换，每个样本窗口 16 条动作。Cobot 的 12 个关节只在输入变换做一次差分，夹爪绝对量，adapt_to_pi=false。Panda OSC 无二次差分。检查 224×224 补边、32 维填充、任务、时间、三路图、臂序、逆变换和末帧掩码。训练前另行核对归一化统计和模型输入。

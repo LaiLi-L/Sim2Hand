@@ -41,7 +41,7 @@
   "在线采集 · 整卡显存": "Capture · device VRAM",
   "采集进程起点至退出的整卡显存曲线及最近样本": "Device memory from launch to exit with the nearest measurement highlighted",
   "数据来源和播放说明": "About this recording",
-  "预览来自可见视口的额外同步读回，冻结物理后获取。显存使用同一台机器的单调时钟，将回读时刻匹配至最近的 NVML 观测。包含系统和桌面占用，采样峰值为下界。本次演示单独运行，不计入 A–F 性能实验。": "The viewport was recorded with an extra readback while physics was frozen. The display shows the closest device-wide NVML measurement, including background memory. This recording is independent of the benchmark.",
+  "物理暂停时同步读取视口图像。每帧显示时间最接近的 NVML 整卡显存读数，包含系统与桌面占用。": "The viewport is captured while physics is paused. Each frame shows the nearest NVML reading for the whole GPU, including system and desktop use.",
   "轨迹摘要": "Trajectory",
   "渲染版本": "Render ID",
   " 个采样点 · ": " samples · ",

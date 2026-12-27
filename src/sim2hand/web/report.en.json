@@ -1,6 +1,6 @@
 {
   "通过来源行号，把步进后的观测与下一条全频控制命令配对": "post-step observation, next full-rate control by exact source ID",
-  "原始历史配对较稀疏，无法证明每组观测与动作的因果关系": "Sparse historical pairing, not a proof of causal supervision",
+  "稀疏命令沿用原始配对。训练前请核对控制时序。": "Sparse commands retain their original pairing. Check control timing before training.",
   "采用步进前的观测，模型中的机械臂顺序为 robot1、robot0": "Pre-step observation, model order robot1 then robot0",
   "命令前记录观测，物理步结束后采样": "pre-command observation / post-step sample",
   "控制更新后读回，尚未确认物理效果": "post-submit, post-update read; physical effect unknown",

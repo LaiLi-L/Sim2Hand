@@ -2,7 +2,7 @@
 
 [中文操作说明](#在启动前检查相机) · [Host integration](portable.md) · [Examples](../examples/README.md)
 
-Run this CPU check before you create camera sensors. It reads one JSON file, leaves it untouched and does not import Kit, execute your host or allocate a RenderProduct.
+Check the camera declarations in one JSON file on CPU before creating sensors in the simulator.
 
 ```sh
 s2h preflight examples/isaac/desk-cameras.json --mount left_tool --mount right_tool --input left
@@ -16,7 +16,7 @@ Here the left wrist feeds a controller. Keep that sensor running. The overhead a
 | Live training | For synchronous training images on a portable host, pass `isaac_app=app` to `attach`. Defer these views if training can wait. |
 | Deferred | Skip creating these training sensors during capture. Run `s2h render` after recording. |
 
-`--input` models an extra online requirement for this check only. Declare the actual consumers in your host before capture. Sim2Hand cannot free a sensor you already created. Every consumer except `training` and `offline` keeps a view live, even when the requested mode is deferred.
+`--input` models an extra online requirement for this check only. Declare the actual consumers in your host before capture. Release existing sensors in the host before changing their allocation. Every consumer except `training` and `offline` keeps a view live, even when the requested mode is deferred.
 
 Use `--json` for automation. Exit code 0 means the supplied declarations passed, possibly with warnings. Exit code 2 means an invalid declaration or an unreadable file. The JSON report includes requested and effective modes under `cameras`, plus `conflicts` for views that must stay live. Check `ok` before using a plan.
 
@@ -51,13 +51,13 @@ Pass the same views to `IsaacAdapter.from_scene(..., portable=True)` and the sam
 - For pinholes, use a centered lens, square pixels and `[width, height]` from 16 to 8192 per side. Give `offset` and `look_at` in metres in the parent's frame. `up` must be independent of the viewing direction. For [USD cameras](../examples/isaac/usd_cameras.py) supply `id`, `prim`, `resolution` and optionally `mode` and `consumers`. Only Kit can confirm the actual camera, lens, aspect ratio and mounting link.
 - `preflight([], backend="mujoco", physics_dt=0.002, control_hz=50)` checks timing for the state-only MuJoCo adapter. The model, controls and joint layout still require an initialized host.
 
-The check cannot establish scene coverage, image quality, available VRAM or whether an episode will render. To check an actual scene, run a trusted host through [the scene probe](portable.md#try-the-full-path). That step starts Kit.
+Run [the scene probe](portable.md#try-the-full-path) with a trusted host to measure GPU memory in Kit. Render a short recording to check framing and image quality.
 
 ## 在启动前检查相机
 
-在创建传感器之前运行文首命令。示例中左腕相机是控制输入，宿主要继续按控制所需频率供图。俯视和右腕相机只用于训练，可以在采集时跳过创建这两路传感器，录制结束后再补图。已创建的传感器不会被自动释放。
+在创建传感器之前运行文首命令。示例中左腕相机是控制输入，宿主要继续按控制所需频率供图。俯视和右腕相机只用于训练，可以在采集时跳过创建这两路传感器，录制结束后再补图。如需调整已创建的传感器，请先在宿主中释放。
 
 - `--input left` 仅模拟这次检查中的在线需求。实际录制前，请在相机的 `consumers` 或对应的 `Config` 中声明所有用途。除 `training` 和 `offline` 外，其他用途都会保留实时输入。
 - `--mount` 可重复指定挂点，使用别名替换后的名称。多机械臂可写 `left/hand`。省略挂点时会提示尚未核对，传入空列表则仅接受世界坐标系下的相机。
 - `--json` 输出检查结果。返回码 0 表示所提供的声明通过检查，仍需查看警告。返回码 2 表示文件或声明有错误。先看 `errors`，再看 `conflicts` 中哪些相机因在线用途无法延后。
-- 此过程只读配置，不加载 USD、不执行宿主代码、不测显存。确认真实场景时，请使用可信脚本运行 [场景探测](portable.md#try-the-full-path)。MuJoCo 通用适配器仅录制状态与指令，请传空相机列表。
+- 预检在 CPU 上读取配置。用可信脚本运行[场景探测](portable.md#try-the-full-path)可测量实际显存占用，再试渲染一段，检查取景与画质。MuJoCo 通用适配器仅录制状态与指令，请传空相机列表。

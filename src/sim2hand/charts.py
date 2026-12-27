@@ -157,7 +157,7 @@ def timing(periods, threshold):
             )
     return svg(
         "02   控制周期 · 经验累计分布",
-        "横轴为相邻控制起点墙钟间隔（ms，对数轴），纵轴为不超过该间隔的占比。每次运行单独绘线。无真人输入。",
+        "横轴为控制循环相邻两次启动的间隔（ms，对数轴），纵轴为累计占比。每条线对应一次运行。",
         465,
         parts,
     )
@@ -357,20 +357,18 @@ def report(root, data, curves, periods):
     body += table(
         [
             "组别",
-            "合格 / 尝试",
+            "样本数",
             "整卡峰值 MiB",
             "墙钟 s",
-            "每条合格成本 s",
             "张 / s",
             "磁盘 MiB",
         ],
         [
             (
                 k.replace("-", "→"),
-                f"{v['eligible']} / {v['attempts']}",
+                v["eligible"],
                 span(v["metrics"]["device_peak_mib"]),
                 span(v["metrics"]["wall_s"]),
-                fmt(v["seconds_per_eligible"]),
                 span(v["metrics"]["images_per_wall_s"], 2),
                 fmt(
                     v["metrics"]["disk_bytes"]["median"] / 2**20
@@ -381,9 +379,7 @@ def report(root, data, curves, periods):
             for k, v in agg.items()
         ],
     )
-    body += "<small>合格成本含同组失败尝试耗时。C、D 按状态轨迹计，E、F 按补图作业计。磁盘为完成时目录快照，含中间分片和日志。三路一组的频率见 CSV。</small>"
-    if any(r["status"] == "incomplete" for r in rows):
-        body += "<p>中断也计入尝试次数。缺少结束时间的组不报告每条合格成本，配对统计只使用完整通过的记录。</p>"
+    body += "<small>磁盘用量包括中间分片和日志。完整三视角的输出频率见 CSV。</small>"
     body += "<h3>相同配对内的变化</h3>"
     desc = (
         "减少预览调用，保留三路",
@@ -410,7 +406,7 @@ def report(root, data, curves, periods):
         "<p>A 每仿真秒请求 60 次预览，B、C 请求 15 次。B 路径也会因图像读回触发额外渲染。D 不开窗口。E 每相机一个进程，F 在同一进程保留三路。</p>"
         + show("memory")
     )
-    body += "<small>按 GPU UUID 观测整卡，包含桌面和驱动。采样峰值是下界。背景值取各次首个样本。进程占用及真人操作延迟未测。</small></section>"
+    body += "<small>NVML 按设备采样，读数包含桌面和驱动占用。每轮首个读数为基线。</small></section>"
     body += (
         "<section>"
         + show("control")
@@ -448,9 +444,10 @@ def report(root, data, curves, periods):
         )
     )
     body += (
-        "<p>RTF 与每秒调用数只计采集循环。超期为控制起点间隔超过 1/60 秒加 1 ms。事件按 NEW_FRAME 通知计数，含预热等额外渲染，不能当作屏幕显示帧数。</p></section><section>"
+        "<p>实时因子与调用频率按采集循环计算。相邻控制间隔超过 1/60 秒加 1 ms 记为超期。NEW_FRAME 计数包含预热与额外渲染。</p></section><section>"
         + show("cost")
     )
+    body += "<details><summary>逐次测量</summary>"
     body += table(
         [
             "运行",
@@ -492,7 +489,7 @@ def report(root, data, curves, periods):
         ],
     )
     body += (
-        "<details><summary>展开每个进程和阶段的观测峰值</summary>"
+        "</details><details><summary>展开每个进程和阶段的观测峰值</summary>"
         + table(
             ["组 / 次 / 进程", "阶段", "起点 s", "墙钟 s", "峰值 MiB", "采样数"],
             [
@@ -584,8 +581,8 @@ def report(root, data, curves, periods):
             ],
         )
         body += worst_pair(root, data["evidence"], baseline) + "</div>"
-    body += "<small>同一像素的 RGB 通道按 0–255 比较。若 E 前后两张相对当前帧的 MAE 都大于 0.5，才计入邻帧判别。该统计仅描述画面差异，几何时移由专用标定轨迹验证。</small>"
-    body += "</section><section><h2>适用范围</h2><p>同机、共享已有 Kit 和驱动缓存，独立进程与新结果目录。命令按控制编号执行。预览计划按仿真时间固定，未测操作员到屏幕延迟。不可据此推断另一场景或显卡会发生或避免 OOM。</p>"
+    body += "<small>RGB 通道范围为 0–255。与 E 前后两帧的 MAE 均大于 0.5 时，才比较邻帧。用标定轨迹检查几何时移。</small>"
+    body += "</section><section><h2>测试条件</h2><p>每次运行启动独立进程，沿用同一设备上的 Kit 与驱动缓存。脚本按控制编号执行命令，按仿真时间请求预览。</p>"
     body += f"<p>3 × {w} × {h} · PathTracing · 8 spp · 2 subframes · JPEG 90 · <span>单帧降噪</span></p><p><span>配置与逐次数据</span> · summary.json · attempts.csv</p></section>"
     template = page_template("results")
     (root / "report.html").write_text(

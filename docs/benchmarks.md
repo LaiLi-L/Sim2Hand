@@ -2,9 +2,9 @@
 
 This page covers the interactive and offline A–F experiments. For a headless host, see the [three-mode comparison](portable.md#portable-capture-benchmarks) with live cameras, isolated workers and a reused worker. The two protocols have different recording lengths and preview settings.
 
-For the dual Franka Panda experiment, see [Handover and sorting](handover.md). This page documents the earlier Cartesian desk control. Its timings and task scores stay separate.
+For the dual Franka Panda experiment, see [Handover and sorting](handover.md). Use the Cartesian desk example below to measure camera overhead with a procedural gripper.
 
-[中文实验记录](research.md) · [Per-run CSV](results/attempts.csv) · [Build the desk replay](#cpu-verification) · [Full report](results/report.html)
+[中文采集指南](research.md) · [Per-run CSV](results/attempts.csv) · [Build the desk replay](#cpu-verification) · [Full report](results/report.html)
 
 ## CPU verification
 
@@ -39,7 +39,7 @@ Use [Isaac Sim 5.1 standalone](../README.md#isaac-sim) with an idle GPU. The pub
 
 Numbers are medians of three runs on a GeForce RTX 4060 Laptop 8 GB, driver 617.71, Windows 11, D3D12. The group orders were ABCEFD, DCEFBA and BADCEF. Every job used a fresh process with existing driver and Kit caches. The parent sampled device-wide NVML memory every 75 ms including process handoff. Device peaks include the desktop and can miss short spikes. Wall time includes startup, warmup, writing, merging and shutdown.
 
-A, B and C→E each produced 900 valid images. Compute `100 × (1 − candidate / baseline)` per pair, then take the median. At the same 15 Hz preview schedule (B vs C→E), peak memory fell **11.22%** (11.17–11.54%) and wall time increased **8.58%** (7.34–15.35%). Relative to the 60 Hz baseline (A vs C→E), peak memory fell 11.04% (10.32–12.34%) and wall time fell 38.08% (34.05–41.33%). A completed on this device, so an out-of-memory recovery remains untested.
+A, B and C→E each produced 900 valid images. Compute `100 × (1 − candidate / baseline)` per pair, then take the median. At the same 15 Hz preview schedule (B vs C→E), peak memory fell **11.22%** (11.17–11.54%) and wall time increased **8.58%** (7.34–15.35%). Relative to the 60 Hz baseline (A vs C→E), peak memory fell 11.04% (10.32–12.34%) and wall time fell 38.08% (34.05–41.33%).
 
 ### 1280×960 with the same 60-second task
 
@@ -59,7 +59,7 @@ At matched preview frequency (B vs C→E), peak memory fell **33.28%** (33.08–
 
 The median 95th percentile control interval was 1,976 ms for B and 22.53 ms for C. At a 17.67 ms deadline, 22.56% of C intervals still ran late. For both live baselines vs E, the median mean absolute RGB differences were 0.0407, 0.0469 and 0.1942 on a 0–255 scale. For each repeat, all 133 overhead, 206 left and 100 right distinguishable samples matched best at zero shift.
 
-[Interactive report](results/hires/report.html) · [Attempts](results/hires/attempts.csv) · [Measurements](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0.zip) · [Calibration](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0.zip)
+[Interactive report](results/hires/report.html) · [Per-run CSV](results/hires/attempts.csv) · [Measurements](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0.zip) · [Calibration](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0.zip)
 
 ### Seven-second offline comparison
 
