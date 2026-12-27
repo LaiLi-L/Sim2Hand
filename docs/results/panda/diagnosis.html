@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';img-src data:;style-src 'unsafe-inline';script-src 'sha256-b/J3B4az16u0107EXxFWFQOICIRO59/Lw99sQ3SXs6w=';base-uri 'none';form-action 'none'"
+    />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0IiBmaWxsPSIjMTIxNTFhIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlNpbTJIYW5kIj4KICA8cGF0aCBkPSJNNjAgNEgyMC41YTE3LjUgMTcuNSAwIDAgMC0xMC4yMSAzMS43MUwyMC4wMjUgMjUuOTc1QTQuNSA0LjUgMCAwIDEgMjAuNSAxN0g0N1oiLz4KICA8cGF0aCB0cmFuc2Zvcm09InJvdGF0ZSgxODAgMzIgMzIpIiBkPSJNNjAgNEgyMC41YTE3LjUgMTcuNSAwIDAgMC0xMC4yMSAzMS43MUwyMC4wMjUgMjUuOTc1QTQuNSA0LjUgMCAwIDEgMjAuNSAxN0g0N1oiLz4KICA8cGF0aCBkPSJNMjkuODggMjIuODhhMyAzIDAgMCAxIDQuMjQgMGw3IDdhMyAzIDAgMCAxIDAgNC4yNGwtNyA3YTMgMyAwIDAgMS00LjI0IDBsLTctN2EzIDMgMCAwIDEgMC00LjI0WiIgZmlsbD0iI2ZmNTQxZSIvPgo8c3R5bGU+QG1lZGlhKHByZWZlcnMtY29sb3Itc2NoZW1lOmRhcmspe3N2Z3tmaWxsOiNmNmY3ZmF9fTwvc3R5bGU+PC9zdmc+Cg==">
+    <title>Sim2Hand · VRAM</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        background: #f5f6f8;
+        color: #191c22;
+        font:
+          15px/1.55 Inter,
+          "Segoe UI",
+          "Microsoft YaHei",
+          system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        --soft: #596474;
+        --accent: #2555bc;
+        --line: #e1e5ec;
+        --night: #171a20;
+      }
+      body {
+        margin: 0;
+      }
+      main {
+        max-width: 1080px;
+        width: 94%;
+        margin: 0 auto;
+        padding: 18px 0 30px;
+      }
+      header,
+      section {
+        border-radius: 9px;
+        background: white;
+        margin: 0 0 16px;
+        padding: clamp(16px, 2.8vw, 30px);
+        border: 1px solid #e0e4eb;
+      }
+      header {
+        background: var(--night);
+        color: #f7f8fa;
+        border-color: var(--night);
+      }
+      button,
+      summary {
+        font: inherit;
+        cursor: pointer;
+        color: inherit;
+      }
+      button {
+        border: 0;
+        background: none;
+      }
+      button:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #ff672d;
+        outline-offset: 2px;
+      }
+      .brand,
+      .row,
+      .facts,
+      .legend {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .brand {
+        font-weight: 650;
+        font-size: 16px;
+      }
+      .brand > svg { display: block; height: 26px; width: auto; }
+      .brand small {
+        color: #b5ccff;
+        font:
+          600 12px/1.4 ui-monospace,
+          monospace;
+        letter-spacing: 0.13em;
+      }
+      #language {
+        margin-left: auto;
+        border: 1px solid #616977;
+        border-radius: 7px;
+        padding: 3px 10px;
+        font-size: 13px;
+      }
+      #language:hover {
+        background: #2b303b;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(23px, 3.5vw, 36px);
+        letter-spacing: -0.035em;
+        line-height: 1.25;
+        margin: 19px 0 5px;
+      }
+      h2 {
+        font-size: 21px;
+        letter-spacing: -0.02em;
+      }
+      h3 {
+        font-size: 17px;
+      }
+      p {
+        color: var(--soft);
+        overflow-wrap: anywhere;
+      }
+      #system {
+        color: #bfc6d2;
+      }
+      #status {
+        border-radius: 6px;
+        background: #184e48;
+        color: #98f0cf;
+        padding: 3px 10px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      #status[data-stop="true"] {
+        background: #5d472c;
+        color: #ffda9a;
+      }
+      .facts {
+        margin-top: 24px;
+        border-top: 1px solid #393e47;
+        padding-top: 18px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: start;
+      }
+      .facts span,
+      dt {
+        font-size: 13px;
+      }
+      .facts span {
+        color: #c3c9d2;
+        display: block;
+      }
+      .facts b {
+        font-size: clamp(18px, 2.6vw, 29px);
+        font-weight: 580;
+        letter-spacing: -0.028em;
+      }
+      #peak {
+        color: #aac7ff;
+      }
+      .row {
+        justify-content: space-between;
+      }
+      .legend {
+        font-size: 12px;
+        color: var(--soft);
+      }
+      .legend span:before {
+        content: "";
+        display: inline-block;
+        width: 12px;
+        height: 9px;
+        background: #3669dc;
+        border-radius: 2px;
+        margin-right: 6px;
+      }
+      .legend span + span:before {
+        width: 3px;
+        background: #ed6229;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: minmax(0, 1.7fr) minmax(252px, 1fr);
+        gap: 22px;
+        margin-top: 16px;
+      }
+      #bars {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        align-self: center;
+      }
+      .entry {
+        display: grid;
+        grid-template-columns: 108px 1fr 80px;
+        align-items: center;
+        gap: 10px;
+        text-align: left;
+        font-size: 14px;
+        width: 100%;
+        padding: 12px 10px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+      }
+      .entry span {
+        overflow-wrap: anywhere;
+      }
+      .entry:hover {
+        background: #f5f7fb;
+      }
+      .entry[aria-pressed="true"] {
+        border-color: #90b2fc;
+        background: #edf3ff;
+        color: #244794;
+        font-weight: 600;
+      }
+      .entry strong {
+        text-align: right;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .track {
+        position: relative;
+        background: #e7ebf1;
+        height: 14px;
+        border-radius: 3px;
+      }
+      .track b,
+      .track i {
+        position: absolute;
+        display: block;
+      }
+      .track b {
+        background: #3669dc;
+        height: 100%;
+        border-radius: 3px;
+      }
+      .entry[aria-pressed="true"] .track b {
+        background: var(--accent);
+      }
+      .track i {
+        top: -3px;
+        height: 20px;
+        width: 3px;
+        margin-left: -1px;
+        border-radius: 2px;
+        background: #ed6229;
+      }
+      aside {
+        padding: 18px;
+        border-radius: 8px;
+        background: #f5f7fa;
+      }
+      dl {
+        margin: 9px 0;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 6px;
+      }
+      dt {
+        color: var(--soft);
+      }
+      dd {
+        text-align: right;
+        margin: 0;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      #views,
+      .sub {
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--soft);
+      }
+      #views {
+        padding-top: 10px;
+        border-top: 1px solid var(--line);
+      }
+      #next {
+        margin-top: 22px;
+        border-left: 3px solid #3467d3;
+        padding: 2px 0 2px 13px;
+      }
+      #next p {
+        margin-top: 3px;
+        color: #30405c;
+      }
+      #gate {
+        font-size: 14px;
+        color: #855319;
+      }
+      #cameras {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr));
+        margin: 13px 0 0;
+        gap: 13px;
+      }
+      .view {
+        border: 1px solid var(--line);
+        background: #fbfcfd;
+        padding: 14px 16px;
+        border-radius: 10px;
+        overflow-wrap: anywhere;
+      }
+      .view code {
+        font-weight: 650;
+      }
+      .view small {
+        background: #e1f3ec;
+        color: #116a55;
+        border-radius: 6px;
+        padding: 3px 7px;
+        font-weight: 600;
+      }
+      .view small[data-live="true"] {
+        background: #fff1db;
+        color: #84581e;
+      }
+      .view p {
+        margin-top: 5px;
+        font-size: 13px;
+      }
+      summary {
+        font-weight: 620;
+        font-size: 16px;
+      }
+      .scroll {
+        overflow: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 13px 0;
+        white-space: nowrap;
+        font-size: 14px;
+      }
+      td,
+      th {
+        padding: 8px 12px;
+        text-align: right;
+        border-bottom: 1px solid var(--line);
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+        padding-left: 0;
+      }
+      th {
+        color: var(--soft);
+        font-size: 13px;
+      }
+      details[open] + p {
+        margin-top: 12px;
+      }
+      section:last-child p {
+        margin: 10px 0 0;
+      }
+      @media (max-width: 760px) {
+        .split {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 12px;
+        }
+        .facts {
+          gap: 8px;
+        }
+        .entry {
+          padding: 10px 7px;
+          gap: 7px;
+          grid-template-columns: 91px 1fr 72px;
+        }
+        .entry,
+        .entry strong {
+          font-size: 12px;
+        }
+        aside {
+          padding: 14px;
+        }
+        dl {
+          margin: 5px 0;
+        }
+        .brand small {
+          font-size: 10px;
+        }
+      }
+      @media (max-width: 490px) {
+        .facts {
+          grid-template-columns: 1fr 1fr;
+        }
+        .facts > div:first-child {
+          grid-column: 1/-1;
+        }
+        .facts > div:first-child b {
+          font-size: 26px;
+        }
+        .brand small {
+          display: none;
+        }
+        .entry {
+          grid-template-columns: 76px 1fr 63px;
+          gap: 4px;
+          padding: 10px 4px;
+        }
+        #system {
+          font-size: 13px;
+        }
+        .brand {
+          font-size: 14px;
+        }
+        main {
+          padding-top: 10px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          scroll-behavior: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 325 64" width="325" height="64" fill="currentColor" role="img" aria-label="Sim2Hand">
+  <path d="M60 4H20.5a17.5 17.5 0 0 0-10.21 31.71L20.025 25.975A4.5 4.5 0 0 1 20.5 17H47Z"/>
+  <path transform="rotate(180 32 32)" d="M60 4H20.5a17.5 17.5 0 0 0-10.21 31.71L20.025 25.975A4.5 4.5 0 0 1 20.5 17H47Z"/>
+  <path d="M29.88 22.88a3 3 0 0 1 4.24 0l7 7a3 3 0 0 1 0 4.24l-7 7a3 3 0 0 1-4.24 0l-7-7a3 3 0 0 1 0-4.24Z" fill="#ff541e"/>
+  <g transform="translate(74 0)"><g fill-rule="evenodd" transform="translate(0 13.52) scale(0.88)">
+    <path transform="translate(0.0 0)" d="M1 30h8.3c.5 4.2 3.6 6.4 9.1 6.4 5 0 8-2.1 8-5.2 0-2.5-1.7-4.1-6.2-5.1l-7-1.5C5.6 23 1.7 19 1.7 12.8 1.7 4.9 8.4-.8 18-.8c9.7 0 16 5.1 16.4 13.1H26c-.5-3.9-3.4-6-8.1-6-4.5 0-7.5 2.1-7.5 5.2 0 2.6 2 4.1 6.2 5l7.1 1.5c7.7 1.6 11.4 5.6 11.4 11.8 0 8.2-6.6 13.6-17 13.6C7.6 43.4 1.4 38.2 1 30Z"/>
+    <path transform="translate(39.5 0)" d="M.4 11h8.2v31H.4ZM-.2 2a4.7 4.7 0 1 1 9.4 0 4.7 4.7 0 1 1-9.4 0Z"/>
+    <path transform="translate(54.3 0)" d="M0 11h8v4.1c1.9-3.2 5-4.9 9.3-4.9 4.4 0 7.6 1.9 9.3 5.4 2.2-3.6 5.8-5.4 10.3-5.4 6.9 0 11 4.6 11 12V42h-8.2V23.8c0-4.1-1.9-6.4-5.6-6.4-3.6 0-6.1 2.7-6.1 6.7V42h-8.2V23.8c0-4.1-1.9-6.4-5.5-6.4-3.6 0-6.1 2.7-6.1 6.7V42H0Z"/>
+    <path transform="translate(107.3 0)" d="M.7 42v-7l15.5-12.9C20.7 18.4 22 16 22 13c0-3.8-2.7-6.3-6.6-6.3-4.2 0-6.8 2.9-6.8 7.3H.3C.3 5.1 6.4-.8 15.5-.8c9.2 0 15.1 5.4 15.1 13.3 0 5.5-2.9 9.6-9.3 14.8l-9 7.2h20.4v7.5Z"/>
+    <path transform="translate(143.5 0)" d="M0 0h8.7v17h18.5V0h8.7v42h-8.7V24.6H8.7V42H0Z"/>
+    <path transform="translate(183.8 0)" d="M0 33.2c0-5.8 4.1-9 12.1-9.9l8.1-.9v-1.2c0-3.1-1.9-4.8-5.4-4.8-3.3 0-5.4 1.5-5.8 4.1H1.2c.5-6.5 5.7-10.3 13.9-10.3 8.5 0 13.3 4.1 13.3 11.7V42h-7.9v-4.1c-1.9 3.1-5.3 4.9-9.8 4.9C4.3 42.8 0 39 0 33.2Zm20.2-5.5-6.8.9c-3.5.5-5.2 1.8-5.2 4.2 0 2.3 1.9 3.8 5 3.8 4.1 0 7-2.7 7-6.5Z"/>
+    <path transform="translate(217.6 0)" d="M0 11h8v4.2c2.1-3.3 5.4-5 9.9-5 7.1 0 11.5 4.6 11.5 12V42h-8.2V24c0-4.2-2.2-6.6-6.1-6.6-4 0-6.9 2.9-6.9 7.3V42H0Z"/>
+    <path transform="translate(251.4 0)" d="M0 26.5c0-9.6 5.8-16.3 14-16.3 4.5 0 8 1.9 10.1 5V-1h8.2v43h-8v-4.4C22.1 41 18.6 42.8 14 42.8c-8.2 0-14-6.7-14-16.3Zm24.4 0c0-5.5-3.2-9.2-8-9.2s-8 3.7-8 9.2c0 5.4 3.2 9.1 8 9.1s8-3.7 8-9.1Z"/>
+  </g></g>
+</svg>
+          <small>ISAAC SIM</small>
+          <button id="language">EN</button>
+        </div>
+        <div class="row">
+          <h1>显存诊断</h1>
+          <span id="status"></span>
+        </div>
+        <p id="system"></p>
+        <div class="facts">
+          <div>
+            <span>整卡采样峰值</span>
+            <b id="peak"></b>
+          </div>
+          <div>
+            <span>预留显存</span>
+            <b id="reserve"></b>
+          </div>
+          <div>
+            <span>探针总用时</span>
+            <b id="time"></b>
+          </div>
+        </div>
+      </header>
+      <section>
+        <div class="row">
+          <h2>各阶段显存</h2>
+          <div class="legend">
+            <span>阶段末读数</span>
+            <span>阶段采样峰值</span>
+          </div>
+        </div>
+        <p class="sub">选择一行查看该阶段的相机和显存变化。</p>
+        <div class="split">
+          <div id="bars"></div>
+          <aside aria-live="polite">
+            <h3 id="stage"></h3>
+            <dl>
+              <dt>相对上一阶段</dt>
+              <dd id="delta"></dd>
+              <dt>采样峰值</dt>
+              <dd id="localPeak"></dd>
+              <dt>阶段末可用</dt>
+              <dd id="free"></dd>
+              <dt>训练渲染产品</dt>
+              <dd id="products"></dd>
+              <dt>物理步索引</dt>
+              <dd id="tick"></dd>
+            </dl>
+            <p id="views"></p>
+          </aside>
+        </div>
+        <div id="next">
+          <h3>下一步</h3>
+          <p id="advice"></p>
+          <p id="gate" hidden></p>
+        </div>
+      </section>
+      <section>
+        <h2>相机计划</h2>
+        <p class="sub">实际分配测试按声明顺序进行。以下为采集时的建议设置。</p>
+        <div id="cameras"></div>
+      </section>
+      <section>
+        <details>
+          <summary>启动到退出的逐阶段读数</summary>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>阶段</th>
+                  <th>耗时</th>
+                  <th>读数</th>
+                  <th>峰值</th>
+                  <th>末段均值</th>
+                </tr>
+              </thead>
+              <tbody id="history"></tbody>
+            </table>
+          </div>
+          <p id="sampling" class="sub"></p>
+        </details>
+        <p class="sub">
+          整卡显存包含桌面和其他进程。相机依次叠加，差值包含缓存。末段均值取各阶段最后至多五个采样点。
+        </p>
+      </section>
+    </main>
+    <script type="application/json" id="data">
+      {"device_peak_mib":3912.4453125,"duration_s":36.02708080000593,"readings":460,"target_ms":75.0,"max_gap_ms":103.4509,"estimated_missed":0,"graphics":"d3d12","kit_version":"5.1.0-rc.19+release.26219.9c81211b.gl","focus":"one","device":{"name":"NVIDIA GeForce RTX 4060 Laptop GPU","total_mib":8188,"driver":"617.71"},"status":"complete","reserve":2304,"stopped":null,"scene":"panda_handover_1","stages":[{"stage":"scene","settled":2440.3203125,"free":5747.6796875,"delta":null,"peak":2440.3203125,"seconds":8.8834743,"ids":[],"products":0,"usd":1,"events":0,"viewport_events":null,"viewport_calls":null,"tick":32},{"stage":"preview","settled":2307.5703125,"free":5880.4296875,"delta":-132.75,"peak":2476.0703125,"seconds":0.5155067,"ids":[],"products":0,"usd":1,"events":18,"viewport_events":18,"viewport_calls":18,"tick":32},{"stage":"one","settled":2834.0703125,"free":5353.9296875,"delta":526.5,"peak":2948.0703125,"seconds":1.0029769,"ids":["high"],"products":1,"usd":2,"events":27,"viewport_events":null,"viewport_calls":null,"tick":32},{"stage":"two","settled":3237.7578125,"free":4950.2421875,"delta":403.6875,"peak":3415.5078125,"seconds":1.6605321,"ids":["high","left"],"products":2,"usd":3,"events":40,"viewport_events":null,"viewport_calls":null,"tick":32},{"stage":"three","settled":3714.6953125,"free":4473.3046875,"delta":476.9375,"peak":3912.4453125,"seconds":2.3136527,"ids":["high","left","right"],"products":3,"usd":4,"events":54,"viewport_events":null,"viewport_calls":null,"tick":32},{"stage":"encode","settled":3714.6953125,"free":4473.3046875,"delta":0.0,"peak":3714.6953125,"seconds":1.3299563,"ids":["high","left","right"],"products":3,"usd":4,"events":96,"viewport_events":null,"viewport_calls":null,"tick":32}],"phases":[{"stage":"process","wall_s":0.2168921,"peak_mib":441.26953125,"tail_mib":441.26953125,"n":2},{"stage":"startup","wall_s":17.3273329,"peak_mib":884.7890625,"tail_mib":884.7453125,"n":224},{"stage":"empty","wall_s":8.8834743,"peak_mib":2440.3203125,"tail_mib":2440.31953125,"n":110},{"stage":"preview","wall_s":0.5155067,"peak_mib":2476.0703125,"tail_mib":2423.1703125,"n":7},{"stage":"one","wall_s":1.0029769,"peak_mib":2948.0703125,"tail_mib":2894.0953125,"n":13},{"stage":"two","wall_s":1.6605321,"peak_mib":3415.5078125,"tail_mib":3340.1578125,"n":21},{"stage":"three","wall_s":2.3136527,"peak_mib":3912.4453125,"tail_mib":3812.5453125,"n":30},{"stage":"encode","wall_s":1.3299563,"peak_mib":3714.6953125,"tail_mib":3714.6953125,"n":17},{"stage":"drained","wall_s":0.0027186,"peak_mib":null,"tail_mib":null,"n":0},{"stage":"closing","wall_s":2.7740382,"peak_mib":3714.6953125,"tail_mib":441.26953125,"n":36}],"cameras":[{"id":"high","size":[1280,960],"live":false,"consumers":["training"]},{"id":"left","size":[1280,960],"live":false,"consumers":["training"]},{"id":"right","size":[1280,960],"live":false,"consumers":["training"]}]}
+    </script>
+    <script>/* Translate the built-in interface only, before any episode data is inserted. */
+const messages = {
+  "显存诊断": "GPU memory probe",
+  "整卡采样峰值": "Sampled device peak",
+  "预留显存": "VRAM reserve",
+  "探针总用时": "Probe duration",
+  "各阶段显存": "Memory by stage",
+  "阶段末读数": "Final reading",
+  "阶段采样峰值": "Sampled peak",
+  "选择一行查看该阶段的相机和显存变化。": "Select a stage to see active cameras and the change in memory use.",
+  "相对上一阶段": "Change from prior stage",
+  "采样峰值": "Sampled peak",
+  "阶段末可用": "Free at end",
+  "训练渲染产品": "Training products",
+  "物理步索引": "Physics step",
+  "下一步": "Next step",
+  "相机计划": "Camera plan",
+  "实际分配测试按声明顺序进行。以下为采集时的建议设置。": "The probe added cameras in declaration order. These settings apply to capture.",
+  "启动到退出的逐阶段读数": "All stages, from launch to shutdown",
+  "阶段": "Stage",
+  "耗时": "Time",
+  "读数": "Samples",
+  "峰值": "Peak",
+  "末段均值": "Tail mean",
+  "整卡显存包含桌面和其他进程。相机依次叠加，差值包含缓存。末段均值取各阶段最后至多五个采样点。": "Device usage includes the desktop and other processes. Changes include caches as cameras are added. Tail means use the last five readings of each stage, or all readings for shorter stages.",
+  "创建进程": "Process launch",
+  "启动 Kit": "Kit startup",
+  "载入场景": "Load scene",
+  "场景就绪": "Scene ready",
+  "开启预览": "Preview",
+  "一路相机": "One camera",
+  "两路相机": "Two cameras",
+  "三路相机": "Three cameras",
+  "编码写盘": "Encode & save",
+  "排空队列": "Flush",
+  "退出 Kit": "Kit shutdown",
+  "预算拦截": "Budget stop",
+  "相机数 ": "Cameras × ",
+  "已测完": "Complete",
+  "当前没有训练相机。": "No active training cameras.",
+  "手动控制时保留预览。纯脚本任务可用 minimal 关闭视口，再测一次。": "Keep the preview for manual control. For scripted tasks, try minimal to disable the viewport and measure again.",
+  "先在独立进程中测试单路相机，再决定是否增加相机。": "Test a single camera in a separate process before adding more views.",
+  "仅供训练的相机可改为逐路离线生成。策略和操作员依赖的视角保持实时。": "Render training-only cameras one at a time offline. Keep views used by the operator or policy live.",
+  "检查磁盘空间和编码速度，限制等待写盘的图像数量。": "Check disk space and encoding speed. Limit the number of frames queued for writing.",
+  "先检查基础场景、纹理和其他进程的显存占用。": "Check memory used by the base scene, textures and other processes before adding cameras.",
+  "磁盘可用量低于预留值。": "Available disk space is below the reserve.",
+  "升档前可用显存 ": "Free before the next stage was ",
+  "，预留与上一步增量合计 ": ", compared with a reserve plus previous increase of ",
+  "实时": "Live",
+  "延迟": "Deferred",
+  "目标采样间隔 ": "Target interval ",
+  "最长间隔 ": "Longest gap ",
+  "估计漏采 ": "Estimated missed readings "
+}
+;
+const fragment = location.hash.match(/^#(en|zh)(?:\/(\d+))?$/);
+const lang = fragment ? fragment[1] : navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en";
+const english = lang === "en";
+const tr = (key) => (english && Object.hasOwn(messages, key) ? messages[key] : key);
+document.documentElement.lang = english ? "en" : "zh-CN";
+if (english) {
+  const walk = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT);
+  for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+    if (["SCRIPT", "STYLE"].includes(node.parentElement.tagName)) continue;
+    const label = node.nodeValue.trim(),
+      key = Object.hasOwn(messages, label) ? label : label.replace(/\s+/g, " ");
+    if (Object.hasOwn(messages, key)) node.nodeValue = node.nodeValue.replace(label, messages[key]);
+  }
+  for (const attr of ["alt", "placeholder", "aria-label", "title"]) {
+    for (const el of document.querySelectorAll("[" + attr + "]")) {
+      el.setAttribute(attr, tr(el.getAttribute(attr)));
+    }
+  }
+}
+let languageState = () => "";
+const langButton = document.getElementById("language");
+langButton.textContent = english ? "中文" : "EN";
+langButton.lang = english ? "zh-CN" : "en";
+langButton.onclick = () => {
+  const state = languageState();
+  location.hash = (english ? "zh" : "en") + (state === "" ? "" : "/" + state);
+  location.reload();
+};
+
+const $ = (id) => document.getElementById(id);
+const d = JSON.parse($("data").textContent);
+const put = (id, value) => ($(id).textContent = value);
+const make = (tag, container, value, cls) => {
+  const node = document.createElement(tag);
+  if (value != null) node.textContent = value;
+  if (cls) node.className = cls;
+  container.appendChild(node);
+  return node;
+};
+const mib = (v) => (Number.isFinite(v) ? Math.round(v) + " MiB" : "—");
+const secs = (v) => (Number.isFinite(v) ? v.toFixed(2) + " s" : "—");
+const names = {
+  process: tr("创建进程"),
+  startup: tr("启动 Kit"),
+  empty: tr("载入场景"),
+  scene: tr("场景就绪"),
+  preview: tr("开启预览"),
+  one: tr("一路相机"),
+  two: tr("两路相机"),
+  three: tr("三路相机"),
+  encode: tr("编码写盘"),
+  drained: tr("排空队列"),
+  closing: tr("退出 Kit"),
+  budget_stop: tr("预算拦截"),
+};
+const name = (key) =>
+  Object.hasOwn(names, key) ? names[key] : String(key).replace(/^camera_/, tr("相机数 "));
+const stopped = d.status === "budget_stop";
+$("status").dataset.stop = String(stopped);
+put("status", stopped ? tr("预算拦截") + " · " + name(d.stopped) : tr("已测完"));
+put(
+  "system",
+  [
+    d.device.name,
+    d.device.total_mib ? mib(d.device.total_mib) : null,
+    d.device.driver,
+    d.graphics?.toUpperCase(),
+    d.kit_version?.split("+")[0],
+    d.scene,
+  ]
+    .filter(Boolean)
+    .join("  ·  "),
+);
+put("peak", mib(d.device_peak_mib));
+put("reserve", mib(d.reserve));
+put("time", secs(d.duration_s));
+
+const bound = Math.max(1, ...d.stages.map((x) => Math.max(x.settled, x.peak || 0))) * 1.04;
+const percentage = (v) => Math.max(0, Math.min(100, (100 * v) / bound)) + "%";
+const buttons = d.stages.map((v, i) => {
+  const button = make("button", $("bars"), null, "entry");
+  make("span", button, name(v.stage));
+  const bar = make("span", button, null, "track");
+  make("b", bar).style.width = percentage(v.settled);
+  if (v.peak != null) make("i", bar).style.left = percentage(v.peak);
+  make("strong", button, mib(v.settled));
+  button.onclick = () => select(i);
+  return button;
+});
+function select(i) {
+  const row = d.stages[i];
+  buttons.forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+  put("stage", name(row.stage));
+  put("delta", (row.delta > 0 ? "+" : "") + mib(row.delta));
+  put("localPeak", mib(row.peak));
+  put("free", mib(row.free));
+  put("products", row.products);
+  put("tick", row.tick);
+  put("views", row.ids.length ? row.ids.join(" · ") : tr("当前没有训练相机。"));
+  languageState = () => String(i);
+}
+let active = d.stages.findIndex((x) => x.stage === "encode");
+if (stopped || active < 0) active = d.stages.length - 1;
+else active = Math.max(0, active - 1);
+const saved = Number(fragment?.[2]);
+select(Number.isInteger(saved) && saved >= 0 && saved < d.stages.length ? saved : active);
+const suggestions = {
+  preview: tr("手动控制时保留预览。纯脚本任务可用 minimal 关闭视口，再测一次。"),
+  one: tr("先在独立进程中测试单路相机，再决定是否增加相机。"),
+  more: tr("仅供训练的相机可改为逐路离线生成。策略和操作员依赖的视角保持实时。"),
+  encode: tr("检查磁盘空间和编码速度，限制等待写盘的图像数量。"),
+  scene: tr("先检查基础场景、纹理和其他进程的显存占用。"),
+};
+put("advice", Object.hasOwn(suggestions, d.focus) ? suggestions[d.focus] : suggestions.more);
+if (d.gate) {
+  $("gate").hidden = false;
+  const g = d.gate;
+  put(
+    "gate",
+    g.disk < g.disk_limit
+      ? tr("磁盘可用量低于预留值。")
+      : tr("升档前可用显存 ") +
+          mib(g.free) +
+          tr("，预留与上一步增量合计 ") +
+          mib(d.reserve + g.margin) +
+          (english ? "." : "。"),
+  );
+}
+for (const c of d.cameras) {
+  const card = make("div", $("cameras"), null, "view");
+  const heading = make("div", card, null, "row");
+  make("code", heading, c.id);
+  make("small", heading, c.live ? tr("实时") : tr("延迟")).dataset.live = String(c.live);
+  make("p", card, c.size.join(" × ") + "  ·  " + c.consumers.join(", "));
+}
+for (const p of d.phases) {
+  const row = make("tr", $("history"));
+  for (const value of [name(p.stage), secs(p.wall_s), p.n, mib(p.peak_mib), mib(p.tail_mib)])
+    make("td", row, value);
+}
+put(
+  "sampling",
+  tr("目标采样间隔 ") +
+    d.target_ms +
+    " ms  ·  " +
+    tr("最长间隔 ") +
+    Math.round(d.max_gap_ms) +
+    " ms  ·  " +
+    tr("估计漏采 ") +
+    d.estimated_missed,
+);
+</script>
+  </body>
+</html>

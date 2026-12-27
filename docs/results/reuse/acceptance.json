@@ -1,0 +1,745 @@
+{
+  "schema": "s2h.reuse-acceptance.v1",
+  "scope": "Sim2Hand 1.1.0. Local checks outside the timed study. Device and rate conclusions are limited to the tested setup. Source recordings, scene files, hardware identifiers and local paths are excluded.",
+  "source_sha256_lf": {
+    "examples/isaac/mixed.py": "4a438ec078a2efca7cdea1cc309e79876a338a02f523315eff37117a2abb7370",
+    "examples/isaac/portable.py": "800fa16bae475efaa12059d13af1daca1ea85c5c3279d0c46410e0baf837ae80",
+    "src/sim2hand/adapters/isaac/__init__.py": "6a3e63dfd493d8d9e46ff824d88619f946ccc1566d95f68b631779e75e09c906",
+    "src/sim2hand/adapters/isaac/assets.py": "4a5897cbeb4d4c536e56e7e32b97ec7db0d34cb8b0bb1b02f20a0966bdc6a925",
+    "src/sim2hand/adapters/isaac/bundle.py": "54db3ef459301b18f41c585c3d55894c3523a872273fda7edd235ffe05bd1651",
+    "src/sim2hand/adapters/isaac/cameras.py": "a79a6e9b370ba1f1b88bc1cbb5405afce77ad3ae186d295bd1a0ff8abd75e7c8",
+    "src/sim2hand/adapters/isaac/cobot.py": "bdf2ab7730a1db1953d88530bf14c388aa9fbb34983ff8b7347941a917032886",
+    "src/sim2hand/adapters/isaac/controls.py": "d17fc7ff812ee2e5d3c794c0c6840447d5a2394400bea8df32a2ad4d3e3ad1b3",
+    "src/sim2hand/adapters/isaac/desk.py": "2a8714c06d8d20fb0b0bbec4fe42d96944890d910225d8c683b217cbb8859bfb",
+    "src/sim2hand/adapters/isaac/handover.py": "4386669a17431e01336cec121b6595d30b91d17e4ab418fc38ce2203e6f69121",
+    "src/sim2hand/adapters/isaac/jobs.py": "e4cd25474343aa2ec33b46d0c26549257f843b6bff5e543a408c4df6b59cbd73",
+    "src/sim2hand/adapters/isaac/panda.py": "62860a0dabdd6024ddb179ec7151af74cfe17506c6856c373ce6cd03a85932cb",
+    "src/sim2hand/adapters/isaac/panda_model.py": "6fff02dff6f031cb0dc136d8e098b53413dbf86c86812a4bca835e269f35e526",
+    "src/sim2hand/adapters/isaac/portable.py": "209230886679d58317c15fa863bb88624e75f672b3b4f845b45070d00df07d8b",
+    "src/sim2hand/adapters/isaac/preview.py": "5c97f38d7b2426193867249844381bfff84845b29d4e76fbd807b6128acfa257",
+    "src/sim2hand/adapters/isaac/probe.py": "ab56f9d1fb9663efe77aa03281ef2b83ccb4b89da129a8e8ffc2fae30d47363e",
+    "src/sim2hand/adapters/isaac/rigid.py": "5142c64c122bdd2847215c2331326e0eb97cf2b558c78988d6385a4108b0b8ba",
+    "src/sim2hand/adapters/isaac/setup.py": "2c02b02bf52701f9916f70edc37a983e9560d67cc223776b9789fca8d40f8805",
+    "src/sim2hand/adapters/isaac/training.py": "d9736d70e8b19ae90260433c741713edbd805960187a03bc0541ba50ed421cf7",
+    "src/sim2hand/adapters/isaac/vision.py": "6ad0fdfd8127226ec121248dd97a2fe9726cedcea307d0afeaeec52d9f6d9dc8",
+    "src/sim2hand/adapters/isaac/worker.py": "9a3164cac76623453563ddc208ee39a2c4b9257cbea10d7a0d1d5fee733b0d80",
+    "src/sim2hand/bench.py": "f6fab6b2e3413453cb79edb4c47d6a0feef56d2f272ee3b40467dd6c09408ede",
+    "src/sim2hand/clock.py": "a1af2cb4e3c89b9115f0f5f37902608dff976efcb946a12a36006e8a0e9bd823",
+    "src/sim2hand/config.py": "4bf0dd84f129cf931b565e4ad269d281c96c6723702dc4fb5025764dbd7548cf",
+    "src/sim2hand/doctor.py": "389d9105573d04fc4d662bbaa62832a478d40868e5d2e842908e2a1fb25a3997",
+    "src/sim2hand/episode.py": "731481f95d8b7cdab7db6cd9f0a71f2626ca01530b845b060d120b1e12422f00",
+    "src/sim2hand/geometry.py": "d6902aecd283467dcb5da809f2dcba2fc341812a6f41c3f33c105a0c0f5761c4",
+    "src/sim2hand/inspect.py": "59aa00015a3cc34479bb46f7fe77e2535a92b09e05c47f2e7ee1f6b3f3479e6e",
+    "src/sim2hand/pressure.py": "8816b95041c721c43faf91375337eb4d82e85813e7c7492b69e9cebc0a52d081",
+    "src/sim2hand/render.py": "9754268490a869240842a6868b7e14bfc6f5b4865d7f3d956a269465501d7923",
+    "src/sim2hand/runtime.py": "18fcc442610b979392cc724e3048e9f69d76f2d76d645fa4e0699928334f059d",
+    "src/sim2hand/session.py": "bad97d8cc0c2d7757cd411853e2532d1f006b28245c1307f9ad4f0f0a3717408",
+    "src/sim2hand/shard.py": "c3fff0f68a42a17462c7679ca9efa696bef1e4a1ee6e02380e14a042e883df5b",
+    "src/sim2hand/storage.py": "d7187db4a734b17be3391524326ce81441b0ce34b8f579367b764a90e8a09bf2",
+    "src/sim2hand/telemetry.py": "c7778ccd29e3c2f008b6fc56d6f27d3710899bd2dbacfdb3d8c655609e2a6c7f",
+    "src/sim2hand/workflow.py": "1f749e0c04e0fe4d8e88d48bb8f36d2d2d1a6b4c7fbda3fe89ca00703def4f46",
+    "tools/portable_study.py": "bbb8648f97afe7b98850daf8d8ad37c03351420aa9b2304492f5b841c3a6fd0b"
+  },
+  "reader_update": {
+    "released_sha256_lf": "13375dcb1fbede5f52f70d84a0afe73e602e8b4a64015457177b41b558efeb08",
+    "added_lines": [
+      "    # Early built-in captures predate both the live digest map and recorded_live.",
+      "    # The old format only supported an unmodified, fully online camera set.",
+      "    if spec[\"mode\"] == \"online\" and \"live\" not in spec:",
+      "        scene = meta[\"scene\"]",
+      "        plan = meta[\"plan\"].get(\"cameras\")",
+      "        require(",
+      "            scene[\"profile\"] in (VERSION, PANDA)",
+      "            and \"recorded_live\" not in scene",
+      "            and spec[\"cameras\"] == scene[\"cameras\"]",
+      "            and len(spec[\"cameras\"]) == len(checks) > 0",
+      "            and isinstance(plan, dict)",
+      "            and plan.keys() == checks.keys()",
+      "            and all(",
+      "                isinstance(entry, dict) and entry.get(\"effective\") == \"live\"",
+      "                for entry in plan.values()",
+      "            ),",
+      "            \"Inconsistent legacy live camera provenance\",",
+      "        )",
+      "        kept = checks.keys()",
+      "        report[\"notes\"].append(",
+      "            \"Legacy online recording. Camera origin follows the recorded capture \"",
+      "            \"plan. Only the merged image file has a stored digest.\"",
+      "        )"
+    ],
+    "scope": "Only render.py changed among the 37 measured files. The release reads pre-registry online camera sets for built-in scenes. This branch is not taken by the portable study. The original 37 fingerprints are retained."
+  },
+  "tests": {
+    "windows": "Windows 11",
+    "isaac": {
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "driver": "617.71",
+        "total_mib": 8188
+      },
+      "version": "5.1.0-rc.19+release.26219.9c81211b.gl",
+      "graphics": "d3d12"
+    },
+    "linux": "WSL 2 Ubuntu 24.04 on the same PC (CPU workflows only)"
+  },
+  "study": {
+    "groups": 6,
+    "completed_runs": 18,
+    "simulated_seconds_per_run": 20,
+    "observations_per_run": 100,
+    "images_per_run": 300,
+    "condition": "Shared host and warm caches. Outside the measurement window, waited for at least 10 GiB host memory available and a CPU sample at or below 60%, then applied the built-in GPU guard. The separate before_launch reading can change.",
+    "evidence": "measurements.zip with SHA256SUMS",
+    "excluded": "Engineering pilots preceded the fixed protocol. No pilot rows or hardware estimates are pooled with the six measured groups."
+  },
+  "earlier_release_check": {
+    "wheel": "6f0daf50bd93dc8cee775e86635db620f267c449cb7888195e4f54d82c56b7d5",
+    "controls": 1200,
+    "samples": 100,
+    "render": "aab4e35b9cf0fa16258d5e509e713464adf3a1829186e471029b1f42cad964e4",
+    "decoded": 300
+  },
+  "hybrid": {
+    "trajectory_sha256": "ee66005cfdc3bccb4522c9167639bd76275e76b37c96b59cdf25eccdf32708f4",
+    "live": [
+      "high"
+    ],
+    "offline": [
+      "left",
+      "right"
+    ],
+    "matched_live_images": 15,
+    "camera_sha256": {
+      "high": "0e12d9f1230a81bdd5022704d4587b0a2ecc83e765d598814ae9c0da4424e02b",
+      "left": "230a5e960a320126a7a24a42559883942b7edde83a95d25ab001ef8ce0322631",
+      "right": "062a60de3e385695c2f308ba7153063b75458361ef5c696f219385952f18f6f2"
+    },
+    "offline_passes": 2,
+    "training_products_in_worker": 1,
+    "render_id": "5a65b91c5b243ee6e40f37e58c5f46dbd73d7d34259ca4cba5e4344377488d4b",
+    "decoded": 45,
+    "released_cache_bytes": 856880
+  },
+  "transport": [
+    {
+      "profile": "isaac_portable_v1",
+      "files": 4,
+      "bytes": 390206,
+      "output_bytes": 28965,
+      "live": [],
+      "samples": 64,
+      "archive_sha256": "9628f5916727a255248cf50fd6f85dcdc8f5fcda7d29af19d2115428f8182b9f"
+    },
+    {
+      "profile": "isaac_portable_v1",
+      "files": 5,
+      "bytes": 7164271,
+      "output_bytes": 3176790,
+      "live": [
+        "high"
+      ],
+      "samples": 15,
+      "archive_sha256": "941723bb1de84b57da1a7649cc179c1045459c3d6883b067f59d1729d1ad84e0"
+    },
+    {
+      "profile": "isaac_portable_v1",
+      "files": 7,
+      "bytes": 7053836,
+      "output_bytes": 3035208,
+      "live": [
+        "high",
+        "left",
+        "right"
+      ],
+      "samples": 2,
+      "archive_sha256": "07c6b1d18b091ae412dc9cfb0d99c74a2e9cb4174b4f03f12b51e2f5bc609f49"
+    }
+  ],
+  "mujoco": {
+    "Windows": {
+      "controls": 120,
+      "samples": 120,
+      "missing": 0,
+      "physical_steps": 3000,
+      "native_commands_exact": true,
+      "recorded_states_exact": true,
+      "max_q_error": 0.0,
+      "max_object_component_error": 0.0,
+      "motion": 0.07773781745226027,
+      "dt_range": [
+        0.04999999999999449,
+        0.050000000000000044
+      ],
+      "profile": "dual_panda_joint16_osc14_left_first_v2",
+      "system": "Windows",
+      "python": "3.11.14",
+      "robosuite": "1.5.1",
+      "mujoco": "3.2.3",
+      "numpy": "1.26.4",
+      "seed": 1
+    },
+    "Linux": {
+      "controls": 120,
+      "samples": 120,
+      "missing": 0,
+      "physical_steps": 3000,
+      "native_commands_exact": true,
+      "recorded_states_exact": true,
+      "max_q_error": 0.0,
+      "max_object_component_error": 0.0,
+      "motion": 0.07773781745226027,
+      "dt_range": [
+        0.04999999999999449,
+        0.050000000000000044
+      ],
+      "profile": "dual_panda_joint16_osc14_left_first_v2",
+      "system": "Linux",
+      "python": "3.12.3",
+      "robosuite": "1.5.1",
+      "mujoco": "3.2.3",
+      "numpy": "1.26.4",
+      "seed": 1
+    }
+  },
+  "calibration": {
+    "320": {
+      "render_id": "247f1f642a9e29302a314465edc221447cdce26fb5adc5bdc7ef876f66b31c8e",
+      "images_sha256": "fb65208c08fe53eebd64c8c02e318d742241eb14ae6ba6e198f752d0e740adfd",
+      "trajectory_sha256": "216f9db6760a8d3783f8711f940d14794dbae58e80a9808d3bfae43cf8bf28b9",
+      "decoded": 171,
+      "released_cache_bytes": 2505224,
+      "repeat_workers": 0,
+      "views_by_worker": [
+        [
+          "high",
+          "left",
+          "right"
+        ]
+      ],
+      "resolutions": {
+        "high": [
+          320,
+          240
+        ],
+        "left": [
+          320,
+          240
+        ],
+        "right": [
+          320,
+          240
+        ]
+      },
+      "calibration": {
+        "high": {
+          "best_lag": 0,
+          "eligible": 29,
+          "p95_px": 0.28938589355132444
+        },
+        "left": {
+          "best_lag": 0,
+          "eligible": 31,
+          "p95_px": 0.7862606093122156
+        },
+        "right": {
+          "best_lag": 0,
+          "eligible": 31,
+          "p95_px": 0.5947424561213863
+        }
+      },
+      "rejected": [
+        "high_early",
+        "high_late",
+        "left_early",
+        "left_late",
+        "left_swapped",
+        "right_early",
+        "right_late",
+        "right_swapped"
+      ]
+    },
+    "1280": {
+      "render_id": "c878681b810caafdf608253b0c0e3b124aa62fef00458f7d035c062fd94a38ad",
+      "images_sha256": "628c49ca417a75f6ee41dea81b207bf2dbb5c8c20075088c6c8c46b7f7e64f5d",
+      "trajectory_sha256": "df618958d99aebdccce3a6fd2445bfdd4fd6e319695367142612643f4f3f911d",
+      "decoded": 171,
+      "released_cache_bytes": 16639872,
+      "repeat_workers": 0,
+      "views_by_worker": [
+        [
+          "high",
+          "left",
+          "right"
+        ]
+      ],
+      "resolutions": {
+        "high": [
+          1280,
+          960
+        ],
+        "left": [
+          1280,
+          960
+        ],
+        "right": [
+          1280,
+          960
+        ]
+      },
+      "calibration": {
+        "high": {
+          "best_lag": 0,
+          "eligible": 29,
+          "p95_px": 0.4139088243876058
+        },
+        "left": {
+          "best_lag": 0,
+          "eligible": 31,
+          "p95_px": 2.8999840991847856
+        },
+        "right": {
+          "best_lag": 0,
+          "eligible": 31,
+          "p95_px": 1.7838220111870944
+        }
+      },
+      "rejected": [
+        "high_early",
+        "high_late",
+        "left_early",
+        "left_late",
+        "left_swapped",
+        "right_early",
+        "right_late",
+        "right_swapped"
+      ]
+    },
+    "mix": {
+      "render_id": "28eff582ba86fa3b6467556782faf82f188188e2d041640b80176623eaa8cda9",
+      "images_sha256": "99739a0ff6a84989ece86e588555fcf1e600bffed83b3a827930886cbbb49a83",
+      "trajectory_sha256": "216f9db6760a8d3783f8711f940d14794dbae58e80a9808d3bfae43cf8bf28b9",
+      "decoded": 171,
+      "released_cache_bytes": 3395016,
+      "repeat_workers": 0,
+      "views_by_worker": [
+        [
+          "high",
+          "right"
+        ],
+        [
+          "left"
+        ]
+      ],
+      "resolutions": {
+        "high": [
+          320,
+          240
+        ],
+        "left": [
+          640,
+          480
+        ],
+        "right": [
+          320,
+          240
+        ]
+      },
+      "calibration": {
+        "high": {
+          "best_lag": 0,
+          "eligible": 29,
+          "p95_px": 0.2674477241531684
+        },
+        "left": {
+          "best_lag": 0,
+          "eligible": 31,
+          "p95_px": 1.4837673119737587
+        },
+        "right": {
+          "best_lag": 0,
+          "eligible": 31,
+          "p95_px": 0.5554200018483937
+        }
+      },
+      "rejected": [
+        "high_early",
+        "high_late",
+        "left_early",
+        "left_late",
+        "left_swapped",
+        "right_early",
+        "right_late",
+        "right_swapped"
+      ]
+    }
+  },
+  "recovery": {
+    "source": "035b12773ff91553c7ff99e52e826c6187ac9a9391f969438d35cae91a39c4b8",
+    "preset": "reuse",
+    "after_camera": "table-eye",
+    "failed_camera": "finger_cam",
+    "partial_samples": 7,
+    "prior_sha256": "84875f56b752d680746c509f389a5b0f1434b7f2e626c08ca93feccb3bf503d3",
+    "first_log": "incomplete",
+    "reused": [
+      "table-eye"
+    ],
+    "prior_frames_sha256": "06fdf95a48f6a4742e584f4aa6d2e413aaf065e8f5dead236fcaada9ed99fbe1",
+    "matching_ids": true,
+    "decoded_each": 128,
+    "recovered": {
+      "table-eye": {
+        "camera": "table-eye",
+        "source_ids": 64,
+        "decoded": 64,
+        "max_errors": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "physics_delta": 0
+      },
+      "finger_cam": {
+        "camera": "finger_cam",
+        "source_ids": 64,
+        "decoded": 64,
+        "max_errors": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "physics_delta": 0
+      }
+    },
+    "clean": {
+      "table-eye": {
+        "camera": "table-eye",
+        "source_ids": 64,
+        "decoded": 64,
+        "max_errors": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "physics_delta": 0
+      },
+      "finger_cam": {
+        "camera": "finger_cam",
+        "source_ids": 64,
+        "decoded": 64,
+        "max_errors": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "physics_delta": 0
+      }
+    },
+    "jpeg_comparison": {
+      "finger_cam": {
+        "frames": 64,
+        "identical": 64
+      },
+      "table-eye": {
+        "frames": 64,
+        "identical": 64
+      }
+    }
+  },
+  "installed_wheel": {
+    "products": 1,
+    "camera_ids": [
+      [
+        "high"
+      ],
+      [
+        "left"
+      ],
+      [
+        "right"
+      ]
+    ],
+    "released_cache_bytes": 4348280,
+    "wheel": "2dba204299b030c9ef0fbb5ec7ec624354620304eb3505cff8da9b4b56f65b0e",
+    "controls": 1200,
+    "samples": 100,
+    "render": "74acc5cc0bed28135c00ba61d908d9984261516ad024c8b7b8737682c20b8770",
+    "decoded": 300
+  },
+  "loader": {
+    "environment": "Windows, Python 3.11, PyTorch CPU, LeRobot 0.3.3. Each row of the 11 short sources checked against the target loader. A window includes 16 actions with padding.",
+    "windows": 623,
+    "rgb_images": 708,
+    "episodes": 14,
+    "tests": {
+      "separate": {
+        "windows": 14,
+        "episodes": 1,
+        "rgb": 0,
+        "dataset_bytes": 20943,
+        "matched_previous": false,
+        "hashes": {
+          "s2h-source.json": "d29361bb3482841f8ac1d952275a5710f8acebf3cceee116e22ae07b8e630145",
+          "s2h-proof.json": "80f7b926c7c02e7534fa665c0e437204ed230791a691bf65b0beb20fb6e73392"
+        },
+        "parquet_bytes": 4892,
+        "feature_lookup": true,
+        "preview_matched": true
+      },
+      "cart": {
+        "windows": 78,
+        "episodes": 2,
+        "rgb": 0,
+        "dataset_bytes": 56611,
+        "matched_previous": true,
+        "hashes": {
+          "s2h-source.json": "077178e55f91e708002fb4a37bd0b09f51e0ef3b6812b97906d0dc773e97830f",
+          "s2h-proof.json": "341f4eaf025c257eb07a2b5f8166e410ae5a8d174dcdb1d5033d97c0a5f5f70c"
+        },
+        "parquet_bytes": 11080,
+        "feature_lookup": true,
+        "preview_matched": true
+      },
+      "resets": {
+        "windows": 62,
+        "episodes": 2,
+        "rgb": 124,
+        "dataset_bytes": 3662899,
+        "matched_previous": true,
+        "hashes": {
+          "s2h-source.json": "b043519f457d323e6321963da95621cd54fd8cf57712d0859cb5267609b8b29d",
+          "s2h-proof.json": "a40c5e426b3c13ed5fad32794cb24bc2e6c942015caa52142028fdd1d2d2cc3b"
+        },
+        "parquet_bytes": 3623708,
+        "feature_lookup": true,
+        "moved_to_new_directory": true,
+        "preview_matched": true
+      },
+      "cell": {
+        "windows": 31,
+        "episodes": 1,
+        "rgb": 62,
+        "dataset_bytes": 1832052,
+        "matched_previous": true,
+        "hashes": {
+          "s2h-source.json": "1d913383b20469ecea51de0a5b6dce50b7ce27962c11f0cf233ca022763be735",
+          "s2h-proof.json": "07fbddcde5f635200d3457d4f135e1d9288afe19340174dcb47a6b4475a87761"
+        },
+        "parquet_bytes": 1810295,
+        "feature_lookup": true,
+        "preview_matched": true
+      },
+      "factory": {
+        "windows": 14,
+        "episodes": 1,
+        "rgb": 28,
+        "dataset_bytes": 830324,
+        "matched_previous": true,
+        "hashes": {
+          "s2h-source.json": "1b5560eb7160637083371f3ca4ae3c27836eefbe6b595dd4636b2b49fd2075ec",
+          "s2h-proof.json": "6826ea563543d83e4325c2acb431c44344fe98b1cc9fe3b0488b2b5e6932f956"
+        },
+        "parquet_bytes": 816976,
+        "feature_lookup": true,
+        "preview_matched": true
+      },
+      "single": {
+        "windows": 31,
+        "episodes": 1,
+        "rgb": 31,
+        "dataset_bytes": 2001804,
+        "matched_previous": true,
+        "hashes": {
+          "s2h-source.json": "060faf2c1079dc4befa91e742c69b645cb1d25cf3315f33353689b1eafeb5643",
+          "s2h-proof.json": "3f050fa769bab66e33517500c1ff2ad5ec2ce81b28ae43351c2c8d397a253290"
+        },
+        "parquet_bytes": 1980791,
+        "feature_lookup": true,
+        "preview_matched": true
+      },
+      "mujoco": {
+        "windows": 119,
+        "episodes": 1,
+        "rgb": 0,
+        "dataset_bytes": 82550,
+        "matched_previous": true,
+        "hashes": {
+          "s2h-source.json": "7084820d81a35a7d7faa6bd7dd07e4059294be2fe3f7d24047fa4d32db7a3b1e",
+          "s2h-proof.json": "9d88965ea59b0f89a9b6bef76f07bde6167cb0cebcd7adce13cee4f9cc6186ce"
+        },
+        "parquet_bytes": 15961,
+        "feature_lookup": true,
+        "preview_matched": true
+      },
+      "panda": {
+        "windows": 99,
+        "episodes": 1,
+        "rgb": 297,
+        "dataset_bytes": 15220459,
+        "matched_previous": true,
+        "hashes": {
+          "s2h-source.json": "71dd4ac9a953ae5596c2c0b0f65b7fe0d7cdb18835b4524cbbee14aa9273e42f",
+          "s2h-proof.json": "75ec01f1838a9b5840af263427b174bc0a04c4277e6f59dfc151ed303cad44c4"
+        },
+        "parquet_bytes": 15159557,
+        "feature_lookup": true,
+        "moved_to_new_directory": true,
+        "preview_matched": true
+      },
+      "state": {
+        "windows": 99,
+        "episodes": 1,
+        "rgb": 0,
+        "dataset_bytes": 74102,
+        "matched_previous": true,
+        "hashes": {
+          "s2h-source.json": "5c3ca41065b93e45d2aec5a26e50570a63ce6626183d354519d26c297cf64252",
+          "s2h-proof.json": "a074dd91c2282d19e88ed540aa0efea54001f29571dbcc8e499bece41ef0266f"
+        },
+        "parquet_bytes": 15364,
+        "feature_lookup": true,
+        "preview_matched": true
+      },
+      "mixed": {
+        "windows": 14,
+        "episodes": 1,
+        "rgb": 42,
+        "dataset_bytes": 2249292,
+        "matched_previous": false,
+        "hashes": {
+          "s2h-source.json": "563945f8e5955341323486378d6e3975420ec288bafece023fe97e8f9a76b6c9",
+          "s2h-proof.json": "482193e8d70aa394f345e9888bb66543d446229ce98de92057e6b8d5d46d02b8"
+        },
+        "parquet_bytes": 2231093,
+        "feature_lookup": true,
+        "preview_matched": true
+      },
+      "recovered": {
+        "windows": 62,
+        "episodes": 2,
+        "rgb": 124,
+        "dataset_bytes": 3662899,
+        "matched_previous": false,
+        "hashes": {
+          "s2h-source.json": "3cd464cdbe325bed4659fe08ce6052fb8cc5d617c39116a499764a6ec8e4aa97",
+          "s2h-proof.json": "a40c5e426b3c13ed5fad32794cb24bc2e6c942015caa52142028fdd1d2d2cc3b"
+        },
+        "parquet_bytes": 3623708,
+        "feature_lookup": true,
+        "preview_matched": true
+      }
+    }
+  },
+  "storage": {
+    "scope": "Sum of regular file sizes in bytes after CLI return, 1.0.0 vs 1.1.0. Temporary peak usage and file system allocation units excluded. Separate local Arrow cache reported outside dataset size. Both final datasets also reopened at new paths with empty caches.",
+    "tests": {
+      "panda": {
+        "profile": "isaac_portable_v1",
+        "render_id": "e252a19f52779134bd9a2f4a97c900432b0d17b3eea900f8699fd3bc96c0bf27",
+        "trajectory_sha256": "1ecaae42e3a8737c2ec80d82678d21883649d81386a2082a9c64eaadea6a9b6a",
+        "images_sha256": "960545504afe93f9bb6ca25cf7fdccca5da36e4eccbe6c90bb74ba3ac85ddc85",
+        "samples": 100,
+        "controls": 1200,
+        "resolutions": {
+          "high": [
+            320,
+            240
+          ],
+          "left": [
+            320,
+            240
+          ],
+          "right": [
+            320,
+            240
+          ]
+        },
+        "hz": 5,
+        "segments": 1,
+        "lengths": [
+          99
+        ],
+        "versions": {
+          "lerobot": "0.3.3",
+          "datasets": "3.6.0",
+          "torch": "2.6.0+cpu",
+          "torchvision": "0.21.0+cpu",
+          "h5py": "3.14.0",
+          "numpy": "1.26.4",
+          "Pillow": "11.3.0",
+          "pyarrow": "18.1.0"
+        },
+        "before": {
+          "dataset": 30358674,
+          "images": 15137995,
+          "arrow": 15166889,
+          "parquet": 15159557
+        },
+        "equal_source": "71dd4ac9a953ae5596c2c0b0f65b7fe0d7cdb18835b4524cbbee14aa9273e42f",
+        "equal_proof": "75ec01f1838a9b5840af263427b174bc0a04c4277e6f59dfc151ed303cad44c4",
+        "matches": 297,
+        "after": {
+          "dataset": 15220459,
+          "images": 0,
+          "arrow": 0,
+          "parquet": 15159557
+        },
+        "dataset_reduction_pct": 49.86
+      },
+      "resets": {
+        "profile": "isaac_portable_v1",
+        "render_id": "9433ed744826703f8c6d70e328af0b83afaf427cb4f112724cc3cb53830d4d95",
+        "trajectory_sha256": "035b12773ff91553c7ff99e52e826c6187ac9a9391f969438d35cae91a39c4b8",
+        "images_sha256": "8b043f0f0e0a3010a6ca0c4ee3f9bb5d1371b2446c653ad47569d57f2284cf15",
+        "samples": 64,
+        "controls": 192,
+        "resolutions": {
+          "table-eye": [
+            320,
+            240
+          ],
+          "finger_cam": [
+            320,
+            240
+          ]
+        },
+        "hz": 20,
+        "segments": 2,
+        "lengths": [
+          31,
+          31
+        ],
+        "versions": {
+          "lerobot": "0.3.3",
+          "datasets": "3.6.0",
+          "torch": "2.6.0+cpu",
+          "torchvision": "0.21.0+cpu",
+          "h5py": "3.14.0",
+          "numpy": "1.26.4",
+          "Pillow": "11.3.0",
+          "pyarrow": "18.1.0"
+        },
+        "before": {
+          "dataset": 7272652,
+          "images": 3609637,
+          "arrow": 3621885,
+          "parquet": 3623708
+        },
+        "equal_source": "b043519f457d323e6321963da95621cd54fd8cf57712d0859cb5267609b8b29d",
+        "equal_proof": "a40c5e426b3c13ed5fad32794cb24bc2e6c942015caa52142028fdd1d2d2cc3b",
+        "matches": 124,
+        "after": {
+          "dataset": 3662899,
+          "images": 0,
+          "arrow": 0,
+          "parquet": 3623708
+        },
+        "dataset_reduction_pct": 49.63
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+--- a/existing_host.py
++++ b/existing_host.py
+@@ -1,8 +1,18 @@
+ def run(world, robot, objects, camera_specs, units, num_controls):
++    import sim2hand as s2h
++    from sim2hand.adapters.isaac import IsaacAdapter
++
++    cfg = s2h.Config(preset="low-vram", record_hz=5)
++    plan = cfg.resolve(camera_specs)
+     for spec in camera_specs:
+-        create_camera(spec)
+-    for k in range(num_controls):
+-        q = robot.get_joint_positions()
+-        u = policy(q)
+-        apply_action(u)
+-        step_host()
++        if plan["cameras"][spec["id"]]["effective"] == "live":
++            create_camera(spec)
++    host = IsaacAdapter.from_scene(world, robot, objects, camera_specs, portable=True, control_hz=60, units=units)
++    with s2h.attach(host, config=cfg) as rec:
++        for k in range(num_controls):
++            q = robot.get_joint_positions()
++            u = policy(q)
++            rec.before_step(q, u, control_id=k)
++            apply_action(u)
++            step_host()
++            rec.after_step(control_id=k)

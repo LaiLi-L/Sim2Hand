@@ -1,0 +1,497 @@
+{
+  "schema": "s2h.offline_study.v1",
+  "camera_specs": [
+    {
+      "id": "high",
+      "parent": "world",
+      "offset": [
+        0,
+        -0.79,
+        0.74
+      ],
+      "look_at": [
+        0,
+        0,
+        0.105
+      ],
+      "resolution": [
+        1280,
+        960
+      ],
+      "fx_px": 1160.0,
+      "projection": "pinhole",
+      "axes": "USD -Z forward, +Y up",
+      "consumers": [
+        "training"
+      ],
+      "mode": "deferred"
+    },
+    {
+      "id": "left",
+      "parent": "left_tool",
+      "offset": [
+        0.016,
+        -0.22,
+        0.025
+      ],
+      "look_at": [
+        0.016,
+        -0.055,
+        -0.14
+      ],
+      "resolution": [
+        1280,
+        960
+      ],
+      "fx_px": 600.0,
+      "projection": "pinhole",
+      "axes": "USD -Z forward, +Y up",
+      "consumers": [
+        "training"
+      ],
+      "mode": "deferred"
+    },
+    {
+      "id": "right",
+      "parent": "right_tool",
+      "offset": [
+        -0.05,
+        -0.22,
+        0.025
+      ],
+      "look_at": [
+        -0.05,
+        -0.055,
+        -0.14
+      ],
+      "resolution": [
+        1280,
+        960
+      ],
+      "fx_px": 600.0,
+      "projection": "pinhole",
+      "axes": "USD -Z forward, +Y up",
+      "consumers": [
+        "training"
+      ],
+      "mode": "deferred"
+    }
+  ],
+  "quality": {
+    "renderer": "PathTracing",
+    "spp": 8,
+    "denoiser": true,
+    "anti_aliasing": 0,
+    "subframes": 2,
+    "warmup": 3,
+    "jpeg": 90,
+    "implementation": "desk-r2",
+    "axes": "USD",
+    "pose_tolerance": [
+      0.001,
+      0.001,
+      0.001,
+      0.5
+    ]
+  },
+  "source": "b234f2655638abaa9676d56df1db681fae0686ca114a8c00f56d9a0f5d9d55c7",
+  "repeats": 3,
+  "samples": 35,
+  "order": [
+    "EF",
+    "FE",
+    "EF"
+  ],
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "driver": "617.71",
+  "uuid": "device-0",
+  "reserve_mib": 2048,
+  "scope": "Fixed state, standalone offline reconstruction and merge only. Image differences are descriptive.",
+  "attempts": [
+    {
+      "pair": 1,
+      "group": "E",
+      "ok": true,
+      "wall_s": 90.4054311,
+      "device_peak_mib": 2664.84765625,
+      "readings": 1158,
+      "max_gap_ms": 99.5317,
+      "estimated_missed": 0,
+      "target_ms": 75.0,
+      "observation": "device total, sampled lower bound",
+      "error": null,
+      "render_id": "82acb54aa0b9e312d3758bb01d49453d6ee7a5dadc85848b43ffc2b01116beff",
+      "disk_bytes": 15320211,
+      "merge_s": 0.6992537000041921,
+      "checks": {
+        "high": {
+          "camera": "high",
+          "source_ids": 35,
+          "decoded": 35,
+          "max_errors": [
+            0.0,
+            0.0,
+            3.925322248251187e-08,
+            2.4148365394514667e-06
+          ],
+          "physics_delta": 0
+        },
+        "left": {
+          "camera": "left",
+          "source_ids": 35,
+          "decoded": 35,
+          "max_errors": [
+            0.0,
+            0.0,
+            3.925322248251187e-08,
+            2.4148365394514667e-06
+          ],
+          "physics_delta": 0
+        },
+        "right": {
+          "camera": "right",
+          "source_ids": 35,
+          "decoded": 35,
+          "max_errors": [
+            0.0,
+            0.0,
+            3.925322248251187e-08,
+            2.4148365394514667e-06
+          ],
+          "physics_delta": 0
+        }
+      },
+      "decoded": 105,
+      "worker_s": [
+        28.342102800001157,
+        30.1654797999945,
+        30.11890250002034
+      ],
+      "free_min_mib": 5523.15234375
+    },
+    {
+      "pair": 1,
+      "group": "F",
+      "ok": true,
+      "wall_s": 58.9525568,
+      "device_peak_mib": 3581.20703125,
+      "readings": 758,
+      "max_gap_ms": 91.2612,
+      "estimated_missed": 0,
+      "target_ms": 75.0,
+      "observation": "device total, sampled lower bound",
+      "error": null,
+      "render_id": "9e4acb640d5047ea18529f4df1a17425bfc12e495e43d21a0860e805518c63e5",
+      "disk_bytes": 15038358,
+      "merge_s": 0.8519650000089314,
+      "checks": {
+        "high": {
+          "camera": "high",
+          "source_ids": 35,
+          "decoded": 35,
+          "max_errors": [
+            0.0,
+            0.0,
+            3.925322248251187e-08,
+            2.4148365394514667e-06
+          ],
+          "physics_delta": 0
+        },
+        "left": {
+          "camera": "left",
+          "source_ids": 35,
+          "decoded": 35,
+          "max_errors": [
+            0.0,
+            0.0,
+            3.925322248251187e-08,
+            2.4148365394514667e-06
+          ],
+          "physics_delta": 0
+        },
+        "right": {
+          "camera": "right",
+          "source_ids": 35,
+          "decoded": 35,
+          "max_errors": [
+            0.0,
+            0.0,
+            3.925322248251187e-08,
+            2.4148365394514667e-06
+          ],
+          "physics_delta": 0
+        }
+      },
+      "decoded": 105,
+      "worker_s": [
+        57.20780279999599
+      ],
+      "free_min_mib": 4606.79296875
+    },
+    {
+      "pair": 2,
+      "group": "F",
+      "ok": true,
+      "wall_s": 63.2931904,
+      "device_peak_mib": 3581.14453125,
+      "readings": 812,
+      "max_gap_ms": 98.0802,
+      "estimated_missed": 0,
+      "target_ms": 75.0,
+      "observation": "device total, sampled lower bound",
+      "error": null,
+      "render_id": "9e4acb640d5047ea18529f4df1a17425bfc12e495e43d21a0860e805518c63e5",
+      "disk_bytes": 15050606,
+      "merge_s": 1.0125765999837313,
+      "checks": {
+        "high": {
+          "camera": "high",
+          "source_ids": 35,
+          "decoded": 35,
+          "max_errors": [
+            0.0,
+            0.0,
+            3.925322248251187e-08,
+            2.4148365394514667e-06
+          ],
+          "physics_delta": 0
+        },
+        "left": {
+          "camera": "left",
+          "source_ids": 35,
+          "decoded": 35,
+          "max_errors": [
+            0.0,
+            0.0,
+            3.925322248251187e-08,
+            2.4148365394514667e-06
+          ],
+          "physics_delta": 0
+        },
+        "right": {
+          "camera": "right",
+          "source_ids": 35,
+          "decoded": 35,
+          "max_errors": [
+            0.0,
+            0.0,
+            3.925322248251187e-08,
+            2.4148365394514667e-06
+          ],
+          "physics_delta": 0
+        }
+      },
+      "decoded": 105,
+      "worker_s": [
+        61.25372700000298
+      ],
+      "free_min_mib": 4606.85546875
+    },
+    {
+      "pair": 2,
+      "group": "E",
+      "ok": true,
+      "wall_s": 116.6087646,
+      "device_peak_mib": 2659.47265625,
+      "readings": 1489,
+      "max_gap_ms": 110.8582,
+      "estimated_missed": 0,
+      "target_ms": 75.0,
+      "observation": "device total, sampled lower bound",
+      "error": null,
+      "render_id": "82acb54aa0b9e312d3758bb01d49453d6ee7a5dadc85848b43ffc2b01116beff",
+      "disk_bytes": 15401385,
+      "merge_s": 0.9913446000136901,
+      "checks": {
+        "high": {
+          "camera": "high",
+          "source_ids": 35,
+          "decoded": 35,
+          "max_errors": [
+            0.0,
+            0.0,
+            3.925322248251187e-08,
+            2.4148365394514667e-06
+          ],
+          "physics_delta": 0
+        },
+        "left": {
+          "camera": "left",
+          "source_ids": 35,
+          "decoded": 35,
+          "max_errors": [
+            0.0,
+            0.0,
+            3.925322248251187e-08,
+            2.4148365394514667e-06
+          ],
+          "physics_delta": 0
+        },
+        "right": {
+          "camera": "right",
+          "source_ids": 35,
+          "decoded": 35,
+          "max_errors": [
+            0.0,
+            0.0,
+            3.925322248251187e-08,
+            2.4148365394514667e-06
+          ],
+          "physics_delta": 0
+        }
+      },
+      "decoded": 105,
+      "worker_s": [
+        38.34587649998139,
+        33.90767409998807,
+        41.96463609999046
+      ],
+      "free_min_mib": 5528.52734375
+    },
+    {
+      "pair": 3,
+      "group": "E",
+      "ok": true,
+      "wall_s": 108.9288331,
+      "device_peak_mib": 2662.97265625,
+      "readings": 1396,
+      "max_gap_ms": 106.9661,
+      "estimated_missed": 0,
+      "target_ms": 75.0,
+      "observation": "device total, sampled lower bound",
+      "error": null,
+      "render_id": "82acb54aa0b9e312d3758bb01d49453d6ee7a5dadc85848b43ffc2b01116beff",
+      "disk_bytes": 15377712,
+      "merge_s": 0.7454718999797478,
+      "checks": {
+        "high": {
+          "camera": "high",
+          "source_ids": 35,
+          "decoded": 35,
+          "max_errors": [
+            0.0,
+            0.0,
+            3.925322248251187e-08,
+            2.4148365394514667e-06
+          ],
+          "physics_delta": 0
+        },
+        "left": {
+          "camera": "left",
+          "source_ids": 35,
+          "decoded": 35,
+          "max_errors": [
+            0.0,
+            0.0,
+            3.925322248251187e-08,
+            2.4148365394514667e-06
+          ],
+          "physics_delta": 0
+        },
+        "right": {
+          "camera": "right",
+          "source_ids": 35,
+          "decoded": 35,
+          "max_errors": [
+            0.0,
+            0.0,
+            3.925322248251187e-08,
+            2.4148365394514667e-06
+          ],
+          "physics_delta": 0
+        }
+      },
+      "decoded": 105,
+      "worker_s": [
+        36.039197000005515,
+        32.522757500002626,
+        38.49214399998891
+      ],
+      "free_min_mib": 5525.02734375
+    },
+    {
+      "pair": 3,
+      "group": "F",
+      "ok": true,
+      "wall_s": 65.2075719,
+      "device_peak_mib": 3581.64453125,
+      "readings": 838,
+      "max_gap_ms": 92.9539,
+      "estimated_missed": 0,
+      "target_ms": 75.0,
+      "observation": "device total, sampled lower bound",
+      "error": null,
+      "render_id": "9e4acb640d5047ea18529f4df1a17425bfc12e495e43d21a0860e805518c63e5",
+      "disk_bytes": 15056742,
+      "merge_s": 0.7507744000176899,
+      "checks": {
+        "high": {
+          "camera": "high",
+          "source_ids": 35,
+          "decoded": 35,
+          "max_errors": [
+            0.0,
+            0.0,
+            3.925322248251187e-08,
+            2.4148365394514667e-06
+          ],
+          "physics_delta": 0
+        },
+        "left": {
+          "camera": "left",
+          "source_ids": 35,
+          "decoded": 35,
+          "max_errors": [
+            0.0,
+            0.0,
+            3.925322248251187e-08,
+            2.4148365394514667e-06
+          ],
+          "physics_delta": 0
+        },
+        "right": {
+          "camera": "right",
+          "source_ids": 35,
+          "decoded": 35,
+          "max_errors": [
+            0.0,
+            0.0,
+            3.925322248251187e-08,
+            2.4148365394514667e-06
+          ],
+          "physics_delta": 0
+        }
+      },
+      "decoded": 105,
+      "worker_s": [
+        63.53895760001615
+      ],
+      "free_min_mib": 4606.35546875
+    }
+  ],
+  "medians": {
+    "E": {
+      "wall_s": 108.9288331,
+      "device_peak_mib": 2662.97265625,
+      "disk_bytes": 15377712
+    },
+    "F": {
+      "wall_s": 63.2931904,
+      "device_peak_mib": 3581.20703125,
+      "disk_bytes": 15050606
+    }
+  },
+  "paired_reduction_percent": {
+    "wall_s": [
+      -53.35285864988979,
+      -84.2358772927332,
+      -67.04936240694464
+    ],
+    "device_peak_mib": [
+      25.588003346462497,
+      25.736796349805235,
+      25.649443069644374
+    ]
+  },
+  "privacy": "Device UUID pseudonymized. Wall-clock UNIX anchors omitted from public CSV copies."
+}

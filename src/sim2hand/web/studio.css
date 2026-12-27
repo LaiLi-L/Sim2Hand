@@ -1,0 +1,748 @@
+/* Studio shares the offline viewer palette. Geometry belongs to this editor only. */
+:root {
+  --base: #101216;
+  --surface: #181b20;
+  --bar: #1b1e24;
+  --edge: #393f49;
+  --quiet: #9da8b8;
+  --brand: #3765da;
+  --cyan: #65e0c0;
+  --line: #2c313a;
+  --gutter: clamp(14px, 1.45vw, 22px);
+}
+nav, .choices, .tabs, .local, .directory, .camName, .actions, .camera, .check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.chrome {
+  height: 58px;
+  padding-inline: var(--gutter);
+  background: #131519;
+  gap: 32px;
+}
+.brand i {
+  font-size: 14px;
+  color: var(--quiet);
+  font-style: normal;
+  font-weight: 450;
+  border-left: 1px solid var(--edge);
+  padding-left: 10px;
+}
+.row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+nav, .tabs {
+  height: 100%;
+  gap: 2px;
+}
+nav .tab, .tabs button {
+  position: relative;
+  border-radius: 0;
+  background: none;
+  color: var(--quiet);
+  border: 0;
+  height: 100%;
+}
+nav .tab.on, .tabs .on {
+  color: var(--ink);
+}
+nav .tab.on::after, .tabs .on::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  inset-inline: 9px;
+  height: 2px;
+  background: var(--accent);
+}
+nav .tab.on .icon, .choices .on, .camName small.edited {
+  color: var(--accent);
+}
+nav .tab:focus-visible, .tabs button:focus-visible, #code:focus-visible {
+  outline-offset: -3px;
+}
+.desk {
+  display: grid;
+  grid-template-columns: clamp(299px, 25vw, 374px) minmax(0, 1fr) clamp(268px, 23vw, 350px);
+  grid-template-areas: "settings stage plan" "settings stage run" "settings stage files";
+  grid-template-rows: auto auto minmax(0, 1fr);
+  height: calc(100dvh - 58px);
+  min-height: 560px;
+  column-gap: 1px;
+  background: var(--line);
+}
+#workspace, .rail { display: contents }
+.settings { grid-area: settings }
+.stage { grid-area: stage }
+.controls { grid-area: run }
+.preview { grid-area: plan }
+.fileList { grid-area: files }
+.settings, .stage, .controls, .preview, .fileList {
+  min-width: 0;
+  min-height: 0;
+  background: var(--surface);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+#jump { display: none }
+#skip:focus {
+  position: absolute;
+  z-index: 4;
+  clip-path: none;
+  width: auto;
+  height: auto;
+}
+#title:focus, #sceneName:focus { outline: 0 }
+.strip, .codePanel > .row, .fileList > .row {
+  padding-inline: var(--gutter);
+  min-height: 47px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bar);
+}
+.strip {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+h1, h2 {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+#form, .controls, #code, #job, #viewer {
+  padding: 16px var(--gutter);
+}
+#form { padding-top: 14px }
+.settings {
+  scroll-padding-top: 55px;
+}
+#form > :is(.block, .field):not([hidden]) ~ .block {
+  padding-top: 13px;
+  margin-top: 13px;
+  border-top: 1px solid var(--line);
+}
+.field, .choices, .help, .hint, details, .check, .camera { margin-top: 9px }
+.help, .hint, #explanation, #codeNote, .statusBody, #outHint, .hostHelp {
+  color: var(--quiet);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.choices {
+  padding: 3px;
+  background: #111318;
+  border-radius: 8px;
+  gap: 3px;
+}
+.choices button {
+  flex: 1;
+  padding-inline: 2px;
+  min-height: 30px;
+  font-size: 12px;
+  color: var(--mid);
+  border-color: transparent;
+  background: none;
+}
+.choices button.on {
+  background: #303744;
+  border-color: #434d60;
+  color: var(--ink);
+  box-shadow: 0 1px 3px #080a0f99;
+}
+summary {
+  cursor: pointer;
+  font-size: 12px;
+}
+summary::marker {
+  color: var(--quiet);
+}
+#optics[open], #watchOptions[open] {
+  border-left: 2px solid var(--edge);
+  padding-left: 12px;
+}
+#optics input, #optics select { font-family: var(--mono); font-size: 12px }
+#optics > .field { margin-top: 8px }
+#optics p, #watchOptions p { margin: 10px 0 }
+#optics summary, #watchOptions summary { font-weight: 550 }
+.hostHelp code {
+  display: block;
+  background: var(--base);
+  padding: 7px 10px;
+  margin-block: 7px;
+  color: var(--accent);
+  border-radius: 5px;
+  user-select: all;
+}
+#hostHelp summary { color: var(--accent) }
+#hostHelp h3 { margin: 13px 0 0; color: var(--ink); font-size: 12px }
+#hostHelp p { margin: 7px 0 }
+.command {
+  display: flex;
+  align-items: center;
+  margin-top: 5px;
+  background: var(--base);
+  border-radius: 5px;
+}
+.command code {
+  margin: 0;
+  flex: 1;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}
+.command code span { white-space: nowrap }
+.command .flat, #deferTraining {
+  padding: 4px 6px;
+  font-size: 12px;
+  color: var(--accent);
+}
+#boundHost {
+  width: 100%;
+  margin-top: 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+#boundHost.on { border-color: var(--accent); color: var(--accent) }
+#probeSelection { margin-top: 14px }
+label {
+  display: block;
+  color: var(--mid);
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+input, select {
+  width: 100%;
+  accent-color: var(--brand);
+}
+input[type="range"] {
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+.unit { position: relative }
+.unit span {
+  position: absolute;
+  right: 26px;
+  top: 7px;
+  font-size: 12px;
+  color: var(--quiet);
+  pointer-events: none;
+}
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.camera {
+  justify-content: space-between;
+}
+.camera > label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  margin-bottom: 0;
+}
+.camera select {
+  width: 69%;
+  flex: none;
+  font-size: 12px;
+}
+.camName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  flex-wrap: wrap;
+  gap: 2px 5px;
+}
+.camName small, .kind, .chip, #total {
+  font: 11px var(--mono);
+}
+#budgetLabel, #renderMode {
+  float: right;
+  font-size: 11px;
+}
+#camHint.warn {
+  color: var(--cyan);
+}
+.stage {
+  display: grid;
+  grid-template-rows: auto minmax(266px, 1fr) clamp(160px, 29vh, 360px);
+  grid-template-columns: minmax(0, 1fr);
+}
+.stage .strip {
+  gap: 4px;
+}
+.canvas {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 12px;
+  background: var(--base);
+  grid-template: 100%/100%;
+}
+#drawing {
+  width: 92%;
+  max-height: 100%;
+  max-width: 515px;
+}
+#timing {
+  width: min(90%, 620px);
+  height: min(94%, 398px);
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  gap: clamp(8px, 2vh, 26px);
+  align-items: center;
+}
+.timingHead {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.timingHead > div {
+  border-left: 1px solid var(--edge);
+  padding-left: 14%;
+}
+.timingHead > div:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+.timingHead output {
+  display: block;
+  margin-top: 4px;
+  font: 500 clamp(14px, 1.55vw, 26px) var(--mono);
+  white-space: nowrap;
+}
+#sampleTime, #liveCount { color: var(--cyan) }
+#recordRate, #laterCount { color: var(--accent) }
+.timingChart {
+  display: grid;
+  align-self: stretch;
+  grid-template-rows: auto 1fr auto;
+  gap: 8px;
+}
+.timingChart .row {
+  color: var(--mid);
+  font-size: 12px;
+}
+#tickWindow { margin-left: 8px; font-weight: 400; color: var(--quiet) }
+#ticks { width: 100%; height: 100%; min-height: 54px; max-height: 180px; align-self: center; cursor: crosshair }
+#cycle { flex: 1 }
+#cycleId { font: 13px var(--mono); text-align: right; min-width: 6ch }
+#timing > small { text-align: center }
+#framing {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+  gap: 8px;
+  min-width: 0;
+}
+.frameBar, #frameLegend, #scaleButtons {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.frameBar output, #frameSpecs, #frameLegend { font: 12px/1.4 var(--mono) }
+.frameBar label { color: var(--mid); font-size: 12px; flex: none }
+#viewSelect { max-width: 142px; min-width: 72px; width: auto; padding-block: 4px; font-family: var(--mono) }
+#frameSpecs { margin-left: auto; text-align: right }
+#frameNote { font-size: 11px; color: var(--quiet); text-align: center }
+.frameInfo { display: flex; align-items: center; justify-content: center; gap: 4px 12px; flex-wrap: wrap }
+#playPoints, #nextOutside { flex: none; font-size: 12px; padding: 4px 8px; min-height: 26px }
+#playPoints { min-width: 60px }
+#playPoints[aria-pressed=true] { border-color: var(--accent); color: #a9c6ff }
+#nextOutside { padding: 2px 5px; color: #efbc83; border-color: #6b553d }
+#nextOutside:disabled { color: var(--quiet); border-color: transparent; opacity: 1; cursor: default }
+.frameArea { position: relative; min-height: 0 }
+#points { position: absolute; inset: 0; width: 100%; height: 100% }
+#scrub { flex: 1; min-width: 30px; cursor: ew-resize; accent-color: var(--accent) }
+#frameLegend {
+  overflow-x: auto;
+  justify-content: safe center;
+  gap: 18px;
+  white-space: nowrap;
+  color: var(--mid);
+  min-height: 20px;
+}
+#frameLegend span::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: var(--color);
+  border-radius: 50%;
+  margin-right: 6px;
+}
+#frameLegend span.out { color: var(--quiet); text-decoration: line-through }
+#scaleButtons { justify-content: start; margin: 6px 0; gap: 4px }
+#scaleButtons small { margin-right: auto }
+#scaleButtons button { padding: 2px 9px; font-family: var(--mono) }
+#emptyPlan {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+  color: var(--mid);
+  max-width: 34ch;
+}
+#emptyPlan > .icon {
+  width: 36px;
+  height: 36px;
+  color: var(--quiet);
+  stroke-width: 1.3;
+}
+#views {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 3fr) minmax(0, 1fr);
+  gap: 7px;
+  width: 100%;
+  height: 100%;
+}
+.cameraShot {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  min-height: 0;
+  background: #080a0d;
+  border: 1px solid #323843;
+}
+.cameraShot[aria-pressed="true"] {
+  grid-area: 1/1/2/4;
+  cursor: default;
+  border-color: #3d4450;
+}
+.cameraShot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.cameraShot span, .cameraShot b {
+  position: absolute;
+  left: 7px;
+  bottom: 7px;
+  background: #101319e8;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.cameraShot b {
+  left: auto;
+  right: 7px;
+  color: var(--accent);
+}
+.cameraShot b.live { color: var(--cyan) }
+.cameraShot b:empty { display: none }
+.codePanel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-top: 1px solid var(--line);
+}
+.codePanel > .row { padding-inline: 9px }
+.stage.expanded .strip, .stage.expanded .canvas { display: none }
+.stage.expanded .codePanel { grid-row: 1 / 4; border-top: 0 }
+#expandCode[aria-pressed="true"] { color: var(--accent) }
+.tabs button, #copy {
+  font-size: 12px;
+}
+#code {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #d4dce8;
+  font: 13px/1.7 var(--mono);
+  background: #121519;
+  tab-size: 2;
+}
+#code .key { color: #9ebef7 }
+#code .string { color: #a6d9c4 }
+#code .value { color: #e4b690 }
+#codeNote {
+  padding: 8px var(--gutter);
+  border-top: 1px solid var(--line);
+}
+#summary {
+  font-size: 17px;
+  margin: 18px var(--gutter) 16px;
+}
+#explanation, .stats, #distribution, #previewWarning {
+  margin-inline: var(--gutter);
+}
+#previewWarning {
+  color: var(--amber);
+  border-inline-start: 2px solid;
+  padding-inline-start: 9px;
+}
+.stats {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.stats > div {
+  display: grid;
+  gap: 4px;
+}
+.stats b {
+  font: 500 clamp(15px, 1.35vw, 20px)/1.3 var(--mono);
+}
+#distribution {
+  margin-top: 16px;
+  padding-top: 13px;
+  font-size: 12px;
+  border-top: 1px solid var(--line);
+}
+.split {
+  margin-top: 6px;
+  height: 5px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--accent);
+}
+.split i {
+  display: block;
+  background: var(--cyan);
+  height: inherit;
+  width: var(--live);
+}
+#explanation {
+  margin-top: 13px;
+  color: var(--mid);
+}
+#probePlan {
+  margin: 7px 0 0 calc(var(--gutter) - 5px);
+  padding-inline: 4px;
+  font-size: 12px;
+  color: var(--accent);
+}
+#total {
+  margin-left: 4px;
+}
+.chip {
+  color: var(--accent);
+  letter-spacing: 0.05em;
+}
+#outHint {
+  display: block;
+  margin-top: 6px;
+}
+#outputBlock { margin-bottom: 12px }
+.actions button {
+  min-height: 38px;
+  font-size: 12px;
+  padding-inline: 8px;
+}
+#start { flex: 1; font-size: 13px }
+#error {
+  color: var(--danger);
+  margin-bottom: 10px;
+}
+.fileList > .row { border-top: 1px solid var(--line) }
+.fileList {
+  scroll-padding-top: 51px;
+}
+.fileList > .row {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.directory {
+  padding: 12px var(--gutter);
+  color: var(--quiet);
+}
+#filter {
+  margin-inline: var(--gutter);
+  width: calc(100% - 2 * var(--gutter));
+}
+#library { padding: 0 var(--gutter) 16px }
+#library .help { margin-top: 0 }
+.fileRow, .level {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.fileRow > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.fileRow code { font-size: 12px }
+.kind { color: var(--quiet) }
+.fileRow button {
+  font-size: 12px;
+  padding: 3px 7px;
+}
+#job, #viewer {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+#job[data-kind="complete"] { box-shadow: inset 3px 0 var(--cyan) }
+#job[data-kind="failed"], #job[data-kind="reconnecting"], #job.attention { box-shadow: inset 3px 0 var(--amber) }
+#optionalSetup { max-width: 72ch }
+#optionalSetup small { display: block; margin-top: 8px }
+#job .actionLink:first-child { color: var(--accent) }
+.statusBody, .diagnostic {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#job h2 { overflow-wrap: anywhere }
+.diagnostic { padding-top: 10px }
+.level span { min-width: 12ch }
+.level code { text-align: right; min-width: 9ch }
+.level div { flex: 1; background: var(--line) }
+.level i { display: block; height: 5px; background: var(--brand) }
+.reportBar {
+  margin-bottom: 10px;
+}
+#report {
+  display: block;
+  width: 100%;
+  height: calc(100dvh - 72px);
+  min-height: 420px;
+  border: 0;
+}
+@media (max-width: 560px) {
+  .reportBar > .row,
+  #outputs {
+    width: 100%;
+  }
+  #outputs button {
+    flex: 1;
+  }
+  #report {
+    height: calc(100dvh - 114px);
+  }
+}
+progress {
+  width: 100%;
+  accent-color: var(--brand);
+}
+@media (max-width: 1130px) {
+  .local, .brand i { display: none }
+  .chrome { gap: 12px }
+  nav .tab { padding-inline: 7px }
+  .stats { gap: 5px }
+  .stats small, #budgetLabel { font-size: 11px }
+  .timingHead > div { padding-left: 8% }
+  #timing { width: 96% }
+}
+@media (max-width: 980px) {
+  .desk {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "work" "run";
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: 340px;
+  }
+  #workspace {
+    display: grid;
+    grid-area: work;
+    overflow: auto;
+    grid-template-columns: 302px minmax(0, 1fr);
+    grid-template-areas: "settings stage" "settings plan" "files files";
+    grid-template-rows: auto 1fr auto;
+    gap: 1px;
+    scroll-padding-block: 12px;
+  }
+  .settings, .preview, .fileList { overflow: visible }
+  .stage { height: 570px }
+  .preview { padding-bottom: 18px }
+  .fileList > .row { position: static }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--bar);
+    max-height: 38dvh;
+    padding-block: 12px;
+    border-top: 1px solid var(--edge);
+    box-shadow: 0 -7px 19px #07090c38;
+  }
+  #outputBlock { flex: 1; min-width: 0; margin: 0 }
+  .actions { flex: 1 }
+  #error { flex: 1; min-width: 0; margin: 0 }
+  #outHint { display: none }
+  .strip { position: static }
+}
+@media (max-width: 790px) {
+  .chrome {
+    height: 84px;
+    flex-wrap: wrap;
+    padding-block: 8px 0;
+    gap: 5px;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+    height: 38px;
+    justify-content: center;
+  }
+  nav .tab { flex: 1; padding-inline: 1px }
+  .desk { height: calc(100dvh - 84px) }
+  #workspace {
+    display: flex;
+    flex-direction: column;
+  }
+  .settings, .stage, .fileList, .preview { flex: none }
+  #jump { display: inline-flex }
+  .stage {
+    grid-template-rows: auto min(95vw, 490px) 246px;
+    height: auto;
+    min-height: 0;
+  }
+  .controls {
+    padding-block: 10px;
+    flex-wrap: wrap;
+    gap: 7px 16px;
+  }
+  #error { flex-basis: 100% }
+  .cameraShot b { top: 5px; bottom: auto }
+  .cameraShot span, .cameraShot b { font-size: 10px }
+  #form { padding-top: 13px }
+  #outputBlock {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  #outputBlock label { white-space: nowrap; margin: 0 }
+  .stats { justify-content: flex-start; gap: 10vw }
+}
+@media (max-width: 560px) {
+  .chrome { padding-inline: 10px }
+  nav .icon, #exit .icon { display: none }
+  nav .tab { font-size: 12px }
+  .chrome #exit { padding: 4px; font-size: 12px }
+  .tabs button { padding-inline: 7px }
+  .codePanel > .row { padding-inline: 5px }
+  .codePanel > .row, .codePanel > .row > .row { gap: 3px }
+  #copy { padding-inline: 4px }
+  .strip:has(#toggleTiming:not([hidden])) { padding-inline: 10px; font-size: 12px }
+  .strip > .row { gap: 4px }
+  .strip > .row > small { font-size: 11px }
+  .controls { display: grid }
+  #timing { width: 100%; gap: 10px }
+  #timing > small { font-size: 11px }
+  .timingHead { grid-template-columns: 0.8fr 1fr 1fr }
+  .timingHead output { font-size: 13px }
+  #frameSpecs { font-size: 10px }
+  #pointId, #pointTime { font-size: 11px }
+  #nextOutside { font-size: 11px }
+}
+@media (max-height: 720px) {
+  #timing { gap: 8px }
+  #timing > small { font-size: 11px }
+  #codeNote { padding-block: 5px }
+  #summary { margin-block: 12px }
+}
+@media (min-width: 981px) {
+  .preview { max-height: max(300px, 48dvh) }
+  .controls { max-height: max(176px, 31dvh) }
+  #error { max-height: 60px; overflow-y: auto }
+}

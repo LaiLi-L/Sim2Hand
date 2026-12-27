@@ -1,0 +1,98 @@
+{
+  "Windows": {
+    "controls": 120,
+    "samples": 120,
+    "missing": 0,
+    "physical_steps": 3000,
+    "native_commands_exact": true,
+    "recorded_states_exact": true,
+    "max_q_error": 0.0,
+    "max_object_component_error": 0.0,
+    "motion": 0.07773781745226027,
+    "dt_range": [
+      0.04999999999999449,
+      0.050000000000000044
+    ],
+    "profile": "dual_panda_joint16_osc14_left_first_v2",
+    "system": "Windows",
+    "python": "3.11.14",
+    "robosuite": "1.5.1",
+    "mujoco": "3.2.3",
+    "numpy": "1.26.4",
+    "objects": [
+      "payload_root",
+      "trash_main",
+      "transport_start_bin_root",
+      "transport_target_bin_root",
+      "transport_trash_bin_root",
+      "transport_start_bin_lid_root"
+    ],
+    "joints": [
+      "robot1_joint1",
+      "robot1_joint2",
+      "robot1_joint3",
+      "robot1_joint4",
+      "robot1_joint5",
+      "robot1_joint6",
+      "robot1_joint7",
+      "robot1_gripper_width",
+      "robot0_joint1",
+      "robot0_joint2",
+      "robot0_joint3",
+      "robot0_joint4",
+      "robot0_joint5",
+      "robot0_joint6",
+      "robot0_joint7",
+      "robot0_gripper_width"
+    ],
+    "seed": 1
+  },
+  "Linux": {
+    "controls": 120,
+    "samples": 120,
+    "missing": 0,
+    "physical_steps": 3000,
+    "native_commands_exact": true,
+    "recorded_states_exact": true,
+    "max_q_error": 0.0,
+    "max_object_component_error": 0.0,
+    "motion": 0.07773781745226027,
+    "dt_range": [
+      0.04999999999999449,
+      0.050000000000000044
+    ],
+    "profile": "dual_panda_joint16_osc14_left_first_v2",
+    "system": "Linux",
+    "python": "3.12.3",
+    "robosuite": "1.5.1",
+    "mujoco": "3.2.3",
+    "numpy": "1.26.4",
+    "objects": [
+      "payload_root",
+      "trash_main",
+      "transport_start_bin_root",
+      "transport_target_bin_root",
+      "transport_trash_bin_root",
+      "transport_start_bin_lid_root"
+    ],
+    "joints": [
+      "robot1_joint1",
+      "robot1_joint2",
+      "robot1_joint3",
+      "robot1_joint4",
+      "robot1_joint5",
+      "robot1_joint6",
+      "robot1_joint7",
+      "robot1_gripper_width",
+      "robot0_joint1",
+      "robot0_joint2",
+      "robot0_joint3",
+      "robot0_joint4",
+      "robot0_joint5",
+      "robot0_joint6",
+      "robot0_joint7",
+      "robot0_gripper_width"
+    ],
+    "seed": 1
+  }
+}

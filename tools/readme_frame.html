@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:; frame-src 'self' blob:; base-uri 'none'"
+    />
+    __FAVICON__
+    <title>Sim2Hand</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        font:
+          15px/1.5 Inter,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          "PingFang SC",
+          "Microsoft YaHei",
+          sans-serif;
+        color: #191b20;
+        background: #fff;
+        letter-spacing: -0.014em;
+      }
+      body,
+      h1,
+      h2,
+      p,
+      figure {
+        margin: 0;
+      }
+      main,
+      header,
+      footer {
+        max-width: 1328px;
+        width: 94%;
+        margin: auto;
+      }
+      header,
+      footer,
+      nav,
+      .row,
+      button,
+      a,
+      h1,
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header {
+        height: 83px;
+        justify-content: space-between;
+      }
+      h1 {
+        font-size: 24px;
+        font-weight: 660;
+        letter-spacing: -1.05px;
+      }
+      .brand svg {
+        display: block;
+        height: 34px;
+        width: auto;
+        color: #12151a;
+      }
+      button,
+      a {
+        font: inherit;
+        line-height: 1.4;
+        color: inherit;
+        background: none;
+        border: 0;
+        cursor: pointer;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        justify-content: center;
+      }
+      button {
+        border-radius: 6px;
+        padding: 7px 11px;
+      }
+      button:hover {
+        background: #f0f2f5;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #4275df;
+        outline-offset: 2px;
+      }
+      button svg,
+      nav svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      nav a {
+        padding: 6px;
+      }
+      nav a:hover,
+      footer a:hover {
+        text-decoration: underline;
+      }
+      nav span.sep {
+        width: 1px;
+        height: 16px;
+        background: #dce0e4;
+      }
+      #toggle {
+        border: 1px solid #d9dde2;
+        font-size: 13px;
+      }
+      #toggle svg {
+        fill: currentColor;
+        stroke: none;
+        width: 14px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #mosaic {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+        aspect-ratio: 1280/480;
+        gap: 6px;
+      }
+      .tile {
+        padding: 0;
+        position: relative;
+        isolation: isolate;
+        border-radius: 7px;
+        overflow: hidden;
+        background: #15202b;
+        display: block;
+        width: 100%;
+        text-align: left;
+        min-width: 0;
+      }
+      .tile:first-child {
+        grid-column: span 2;
+        grid-row: span 2;
+      }
+      video {
+        display: block;
+        background: #111826;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .tile video {
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        object-fit: cover;
+      }
+      .tile:before {
+        content: "";
+        position: absolute;
+        inset: 52% 0 0;
+        background: linear-gradient(transparent, #060b12b5);
+        z-index: -1;
+      }
+      .tile:after {
+        content: "↗";
+        position: absolute;
+        right: 14px;
+        top: 14px;
+        width: 29px;
+        height: 29px;
+        font-size: 18px;
+        background: #10172299;
+        color: white;
+        text-align: center;
+        border-radius: 50%;
+        opacity: 0;
+        transition: opacity 0.18s;
+      }
+      .tile:hover:after,
+      .tile:focus-visible:after {
+        opacity: 1;
+      }
+      .tile .caption {
+        position: absolute;
+        inset: auto 15px 13px;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 5px;
+        font-size: clamp(12px, 1.08vw, 16px);
+        color: white;
+        font-weight: 540;
+        line-height: 1.12;
+        letter-spacing: -0.18px;
+      }
+      .tile small {
+        font-size: clamp(10px, 0.85vw, 13px);
+        color: #e1e5ec;
+        letter-spacing: 0.012em;
+        font-weight: 400;
+      }
+      .tile:first-child .caption {
+        font-size: clamp(16px, 1.65vw, 25px);
+        inset: auto 22px 18px;
+        letter-spacing: -0.45px;
+      }
+      .tile:first-child small {
+        font-size: clamp(12px, 1.1vw, 16px);
+      }
+      #study {
+        padding: 36px 0 0;
+      }
+      #study [hidden] {
+        display: none;
+      }
+      #study .row {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        column-gap: 22px;
+      }
+      #protocol {
+        display: flex;
+        padding: 3px;
+        border-radius: 9px;
+        background: #f0f2f5;
+        justify-self: start;
+      }
+      #protocol button {
+        color: #4b5563;
+        padding: 6px 14px;
+        font-size: 13px;
+      }
+      #protocol [aria-pressed="true"] {
+        color: #12151a;
+        background: #fff;
+        box-shadow: 0 1px 3px #11182720;
+      }
+      .row {
+        justify-content: space-between;
+      }
+      h2 {
+        font-size: clamp(22px, 2vw, 28px);
+        letter-spacing: -0.8px;
+        font-weight: 580;
+      }
+      .launch {
+        background: #141619;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 500;
+        gap: 12px;
+        padding: 10px 16px;
+        border-radius: 100px;
+      }
+      .launch:hover {
+        background: #303541;
+      }
+      #plots {
+        margin: 16px 0 0;
+        border: 1px solid #e2e5e9;
+        border-radius: 9px;
+        overflow: hidden;
+      }
+      #plots svg {
+        width: 100%;
+        display: block;
+        height: auto;
+      }
+      #plots .small,
+      #study .sampling {
+        display: none;
+      }
+      footer {
+        justify-content: space-between;
+        font-size: 13px;
+        color: #686e79;
+        padding: 17px 0 38px;
+      }
+      footer a {
+        font-size: 13px;
+      }
+      dialog {
+        padding: 0;
+        border: none;
+        background: #111317;
+        border-radius: 10px;
+        color: white;
+        width: min(980px, 95vw);
+        max-width: none;
+        max-height: 98dvh;
+        overflow: hidden;
+      }
+      dialog::backdrop {
+        background: #060709dd;
+        backdrop-filter: blur(8px);
+      }
+      dialog .row {
+        padding: 5px 12px 5px 18px;
+        font-size: 15px;
+      }
+      dialog button {
+        color: #ddd;
+        font-size: 19px;
+      }
+      dialog button:hover {
+        background: #2b303a;
+      }
+      #media video {
+        width: 100%;
+        height: min(78vh, 71vw);
+      }
+      #media iframe {
+        display: block;
+        border: none;
+        width: 100%;
+        height: calc(96dvh - 54px);
+      }
+      #media iframe.pending {
+        visibility: hidden;
+      }
+      #pending {
+        position: absolute;
+        inset: 48px 0 0;
+        display: grid;
+        place-items: center;
+        align-content: center;
+        text-align: center;
+        gap: 12px;
+        padding: 24px;
+        font-size: 14px;
+        color: #bdc3cd;
+      }
+      #pending a {
+        color: #b8cdff;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      #pending a:hover {
+        color: #fff;
+      }
+      dialog.full {
+        width: 98vw;
+      }
+      dialog.full .row {
+        padding-block: 1px;
+      }
+      @media (max-width: 850px) {
+        #mosaic {
+          grid-template-columns: 1fr 1fr;
+          grid-template-rows: repeat(4, minmax(0, 1fr));
+          aspect-ratio: 2/3;
+        }
+        header {
+          height: 65px;
+        }
+        h1 {
+          font-size: 20px;
+        }
+        .brand svg {
+          height: 26px;
+        }
+        #study {
+          padding-top: 25px;
+        }
+        .tile .caption {
+          inset: auto 10px 10px;
+          flex-wrap: wrap;
+        }
+        #plots .large {
+          display: none;
+        }
+        #plots .small {
+          display: block;
+        }
+        #plots {
+          margin-top: 10px;
+        }
+        #study .sampling {
+          display: block;
+          font-size: 12px;
+          line-height: 1.5;
+          color: #525d70;
+          margin: 9px 0 0;
+        }
+      }
+      @media (max-width: 560px) {
+        #study .row {
+          grid-template-columns: 1fr auto;
+          gap: 10px;
+        }
+        #protocol {
+          grid-column: 1 / -1;
+          grid-row: 2;
+          justify-self: stretch;
+        }
+        #protocol button {
+          flex: 1;
+          padding-inline: 4px;
+        }
+        nav {
+          gap: 3px;
+        }
+        nav a,
+        nav .sep {
+          display: none;
+        }
+        #toggle span {
+          display: none;
+        }
+        .tile .caption {
+          align-items: start;
+          flex-direction: column;
+          gap: 3px;
+        }
+        .tile:first-child .caption {
+          inset: auto 11px 10px;
+          flex-direction: row;
+          align-items: baseline;
+        }
+        .tile small {
+          font-size: 10px;
+        }
+        #mosaic {
+          gap: 4px;
+        }
+        h2 {
+          font-size: 19px;
+        }
+        .launch {
+          padding: 8px 12px;
+          font-size: 12px;
+          gap: 6px;
+        }
+        footer {
+          align-items: start;
+          gap: 6px;
+          flex-wrap: wrap;
+          padding-top: 12px;
+          font-size: 11px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1 class="brand">__BRAND__</h1>
+      <nav>
+        <a href="https://github.com/LaiLi-L/Sim2Hand" target="_blank" rel="noopener">GitHub ↗</a>
+        <span class="sep"></span>
+        <button id="language">中文</button>
+        <button id="toggle">
+          <svg viewBox="0 0 20 20"><path id="state" d="M6 4l10 6-10 6Z" /></svg><span></span>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section id="mosaic" aria-label="Sim2Hand">__TILES__</section>
+      <section id="study">
+        <div class="row">
+          <h2 id="studyTitle" data-zh="性能对照">Benchmarks</h2>
+          <div id="protocol" role="group" aria-labelledby="studyTitle">
+            <button aria-pressed="true" aria-controls="plots" data-mode="preview" data-zh="15 Hz 交互预览">15 Hz preview</button>
+            <button aria-pressed="false" aria-controls="plots" data-mode="headless" data-zh="无窗口采集">Headless</button>
+          </div>
+          <button class="launch" id="inspect">
+            <span data-zh="双臂同步回放">Inspect handover</span
+            ><svg viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6" /></svg>
+          </button>
+        </div>
+        <figure id="plots" aria-live="polite">__CHARTS__</figure>
+        <p
+          class="sampling"
+          data-trial="preview"
+          data-zh="双 Panda · RTX 4060 Laptop 8 GB · 15 Hz 预览 · 60 仿真秒。圆点为三次实测，条形为中位数，百分比为配对变化的中位数。"
+        >
+          Dual Panda · RTX 4060 Laptop 8 GB · 15 Hz preview · 60 s of simulation. Dots show three trials,
+          bars show medians and percentages show median paired changes.
+        </p>
+        <p class="sampling" data-trial="headless" hidden
+          data-zh="双 Panda · RTX 4060 Laptop 8 GB · 20 仿真秒 · 300 张图像。条形为中位数，圆点为各次实测。">
+          Dual Panda · RTX 4060 Laptop 8 GB · 20 simulated seconds · 300 images. Bars show medians and dots show individual runs.
+        </p>
+      </section>
+    </main>
+    <footer>
+      <span>Windows 11 · D3D12 · 1280 × 960 / 320 × 240</span
+      ><a
+        id="methods" href="https://github.com/LaiLi-L/Sim2Hand/blob/v__VERSION__/docs/handover.md#measured-results"
+        target="_blank"
+        rel="noopener"
+        data-zh="方法与逐次结果 ↗"
+        >Methods &amp; trials ↗</a
+      >
+    </footer>
+    <dialog id="media">
+      <div class="row"><span id="title"></span><button id="close" aria-label="Close">×</button></div>
+      <div id="host"></div>
+      <div id="pending" role="status" hidden>
+        <span id="loading" data-zh="正在打开回放…">Opening player…</span>
+        <div id="download" hidden>
+          <p data-zh="同步回放需要完整的离线演示文件。">
+            The synchronized player requires the full offline demo.
+          </p>
+          <a
+            href="https://github.com/LaiLi-L/Sim2Hand/releases/download/v__VERSION__/Sim2Hand-__VERSION__-demo.html"
+            data-zh="下载离线演示"
+            target="_blank"
+            rel="noopener"
+            >Download offline demo</a
+          >
+        </div>
+      </div>
+    </dialog>
+    <script id="episode" type="text/plain">
+      __EPISODE__
+    </script>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        cards = [...document.querySelectorAll(".tile")];
+      const videos = cards.map((btn) => btn.querySelector("video"));
+      let zh = location.hash === "#zh" || (!location.hash && navigator.language.startsWith("zh"));
+      let play = !matchMedia("(prefers-reduced-motion:reduce)").matches;
+      let src = null,
+        loadTimer;
+      let activeTrial = "preview";
+      function protocol(mode) {
+        activeTrial = mode;
+        document.querySelectorAll("[data-mode]").forEach((button) =>
+          button.setAttribute("aria-pressed", String(button.dataset.mode === mode))
+        );
+        document.querySelectorAll("[data-trial]").forEach((node) => {
+          node.hidden = node.dataset.trial !== mode;
+        });
+        const page = zh
+          ? "research.md#" + (mode === "headless" ? "自有宿主对照" : "双-panda-交接")
+          : mode === "headless" ? "portable.md#portable-capture-benchmarks" : "handover.md#measured-results";
+        $("methods").href = "https://github.com/LaiLi-L/Sim2Hand/blob/v__VERSION__/docs/" + page;
+      }
+      document.querySelectorAll("[data-mode]").forEach((button) => {
+        button.onclick = () => protocol(button.dataset.mode);
+      });
+      function locale() {
+        document.documentElement.lang = zh ? "zh-CN" : "en";
+        document.querySelectorAll("[data-zh]").forEach((el) => {
+          el.dataset.en ??= el.textContent;
+          el.textContent = zh ? el.dataset.zh : el.dataset.en;
+        });
+        document
+          .querySelectorAll("[data-plot]")
+          .forEach((el) => (el.hidden = el.dataset.plot !== (zh ? "zh" : "en")));
+        $("language").textContent = zh ? "EN" : "中文";
+        $("close").setAttribute("aria-label", zh ? "关闭" : "Close");
+        protocol(activeTrial);
+      }
+      function sync() {
+        const label = play ? (zh ? "全部暂停" : "Pause all") : zh ? "全部播放" : "Play all";
+        $("toggle").querySelector("span").textContent = label;
+        $("toggle").setAttribute("aria-label", label);
+        $("state").setAttribute("d", play ? "M4 3h4v14H4zM12 3h4v14h-4z" : "M5 3l12 7-12 7Z");
+        videos.forEach((v) => {
+          if (play && !document.hidden && !$("media").open)
+            v.play().catch(() => {
+              if (play && !document.hidden && !$("media").open) {
+                play = false;
+                sync();
+              }
+            });
+          else v.pause();
+        });
+      }
+      $("language").onclick = () => {
+        zh = !zh;
+        locale();
+        sync();
+      };
+      $("toggle").onclick = () => {
+        play = !play;
+        sync();
+      };
+      document.addEventListener("visibilitychange", sync);
+      function open(view, label, full) {
+        $("host").replaceChildren(view);
+        $("title").textContent = label;
+        $("media").classList.toggle("full", full);
+        $("media").showModal();
+        sync();
+      }
+      function handover() {
+        const screen = document.createElement("iframe");
+        screen.className = "pending";
+        screen.title = "Sim2Hand";
+        screen.setAttribute("sandbox", "allow-scripts");
+        const data = $("episode").textContent.trim(),
+          hash = zh ? "#zh" : "#en";
+        if (data && !data.startsWith("__")) {
+          const raw = atob(data);
+          const bytes = Uint8Array.from(raw, (c) => c.charCodeAt(0));
+          src = URL.createObjectURL(new Blob([bytes], { type: "text/html;charset=UTF-8" }));
+          screen.src = src + hash;
+        } else screen.src = "results/panda/showcase.html" + hash;
+        $("loading").hidden = false;
+        $("download").hidden = true;
+        $("pending").hidden = false;
+        loadTimer = setTimeout(() => {
+          $("loading").hidden = true;
+          $("download").hidden = false;
+        }, 3000);
+        open(screen, zh ? "双臂交接" : "Dual Panda handover", true);
+      }
+      window.addEventListener("message", (e) => {
+        const frame = $("host").querySelector("iframe");
+        if (!frame || e.source !== frame.contentWindow || e.data !== "sim2hand.player.ready") return;
+        clearTimeout(loadTimer);
+        frame.classList.remove("pending");
+        $("pending").hidden = true;
+      });
+      $("inspect").onclick = handover;
+      cards.forEach((btn, j) => {
+        btn.onclick = () => {
+          const clip = videos[j].cloneNode(false);
+          clip.controls = true;
+          clip.muted = true;
+          clip.loop = true;
+          clip.currentTime = videos[j].currentTime;
+          open(clip, btn.innerText.split("\n").join(" · "), false);
+          if (play) clip.play().catch(() => {});
+        };
+      });
+      $("close").onclick = () => $("media").close();
+      $("media").addEventListener("close", () => {
+        clearTimeout(loadTimer);
+        $("pending").hidden = true;
+        $("host").replaceChildren();
+        if (src) {
+          URL.revokeObjectURL(src);
+          src = null;
+        }
+        sync();
+      });
+      $("media").addEventListener("click", (e) => {
+        if (e.target === $("media")) $("media").close();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.code === "Space" && e.target === document.body && !$("media").open) {
+          e.preventDefault();
+          $("toggle").click();
+        }
+      });
+      locale();
+      for (const v of videos) {
+        v.muted = true;
+        // In the single-file demo the video metadata can arrive before this script.
+        const poster = () => {
+          if (!play) v.currentTime = Number(v.dataset.poster);
+        };
+        if (v.readyState >= 1) poster();
+        else v.addEventListener("loadedmetadata", poster, { once: true });
+      }
+      sync();
+    </script>
+  </body>
+</html>

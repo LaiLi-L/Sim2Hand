@@ -1,0 +1,11 @@
+{
+  "profile": "cartesian_desk_1",
+  "description": "Two PhysX Cartesian arms. Units in metres for all ten prismatic DOFs.",
+  "version": 1,
+  "state": {"slide_m": 0.001, "finger_m": 0.001, "position_m": 0.001, "rotation_deg": 0.5},
+  "host_equivalence": {"physical_steps_delta": 0, "commands_delta": 0, "max_state_m": 0.001, "max_cube_deg": 0.5, "event_step_delta": 0},
+  "visual": {"resolution": [320, 240], "motion_px_strictly_above": 6, "visible_samples": 10, "p95_px": 2, "best_lag": 0, "physics_delta": 0},
+  "visual_scale": {"widths": [320, 640, 960, 1280], "aspect_ratio": [4, 3], "border_px": 9, "rule": "Keep the field of view fixed. Multiply focal length, motion, border and error thresholds by width/320. Report native pixel errors."},
+  "task": {"minimum_peak_height_m": 0.11, "maximum_end_distance_m": 0.019, "stable_steps": 15, "maximum_stable_span_m": 0.001, "contact_threshold_N": 0.01},
+  "timing": {"physics_hz": 120, "control_hz": 60, "record_hz": 5, "real_time_tolerance_ms": 1.0}
+}

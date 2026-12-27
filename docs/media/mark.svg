@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="#12151a" role="img" aria-label="Sim2Hand">
+  <path d="M60 4H20.5a17.5 17.5 0 0 0-10.21 31.71L20.025 25.975A4.5 4.5 0 0 1 20.5 17H47Z"/>
+  <path transform="rotate(180 32 32)" d="M60 4H20.5a17.5 17.5 0 0 0-10.21 31.71L20.025 25.975A4.5 4.5 0 0 1 20.5 17H47Z"/>
+  <path d="M29.88 22.88a3 3 0 0 1 4.24 0l7 7a3 3 0 0 1 0 4.24l-7 7a3 3 0 0 1-4.24 0l-7-7a3 3 0 0 1 0-4.24Z" fill="#ff541e"/>
+</svg>

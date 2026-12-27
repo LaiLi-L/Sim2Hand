@@ -1,0 +1,1255 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:; frame-src 'self' blob:; base-uri 'none'"
+    />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0IiBmaWxsPSIjMTIxNTFhIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlNpbTJIYW5kIj4KICA8cGF0aCBkPSJNNjAgNEgyMC41YTE3LjUgMTcuNSAwIDAgMC0xMC4yMSAzMS43MUwyMC4wMjUgMjUuOTc1QTQuNSA0LjUgMCAwIDEgMjAuNSAxN0g0N1oiLz4KICA8cGF0aCB0cmFuc2Zvcm09InJvdGF0ZSgxODAgMzIgMzIpIiBkPSJNNjAgNEgyMC41YTE3LjUgMTcuNSAwIDAgMC0xMC4yMSAzMS43MUwyMC4wMjUgMjUuOTc1QTQuNSA0LjUgMCAwIDEgMjAuNSAxN0g0N1oiLz4KICA8cGF0aCBkPSJNMjkuODggMjIuODhhMyAzIDAgMCAxIDQuMjQgMGw3IDdhMyAzIDAgMCAxIDAgNC4yNGwtNyA3YTMgMyAwIDAgMS00LjI0IDBsLTctN2EzIDMgMCAwIDEgMC00LjI0WiIgZmlsbD0iI2ZmNTQxZSIvPgo8c3R5bGU+QG1lZGlhKHByZWZlcnMtY29sb3Itc2NoZW1lOmRhcmspe3N2Z3tmaWxsOiNmNmY3ZmF9fTwvc3R5bGU+PC9zdmc+Cg==">
+    <title>Sim2Hand</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        font:
+          15px/1.5 Inter,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          "PingFang SC",
+          "Microsoft YaHei",
+          sans-serif;
+        color: #191b20;
+        background: #fff;
+        letter-spacing: -0.014em;
+      }
+      body,
+      h1,
+      h2,
+      p,
+      figure {
+        margin: 0;
+      }
+      main,
+      header,
+      footer {
+        max-width: 1328px;
+        width: 94%;
+        margin: auto;
+      }
+      header,
+      footer,
+      nav,
+      .row,
+      button,
+      a,
+      h1,
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header {
+        height: 83px;
+        justify-content: space-between;
+      }
+      h1 {
+        font-size: 24px;
+        font-weight: 660;
+        letter-spacing: -1.05px;
+      }
+      .brand svg {
+        display: block;
+        height: 34px;
+        width: auto;
+        color: #12151a;
+      }
+      button,
+      a {
+        font: inherit;
+        line-height: 1.4;
+        color: inherit;
+        background: none;
+        border: 0;
+        cursor: pointer;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        justify-content: center;
+      }
+      button {
+        border-radius: 6px;
+        padding: 7px 11px;
+      }
+      button:hover {
+        background: #f0f2f5;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #4275df;
+        outline-offset: 2px;
+      }
+      button svg,
+      nav svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      nav a {
+        padding: 6px;
+      }
+      nav a:hover,
+      footer a:hover {
+        text-decoration: underline;
+      }
+      nav span.sep {
+        width: 1px;
+        height: 16px;
+        background: #dce0e4;
+      }
+      #toggle {
+        border: 1px solid #d9dde2;
+        font-size: 13px;
+      }
+      #toggle svg {
+        fill: currentColor;
+        stroke: none;
+        width: 14px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #mosaic {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+        aspect-ratio: 1280/480;
+        gap: 6px;
+      }
+      .tile {
+        padding: 0;
+        position: relative;
+        isolation: isolate;
+        border-radius: 7px;
+        overflow: hidden;
+        background: #15202b;
+        display: block;
+        width: 100%;
+        text-align: left;
+        min-width: 0;
+      }
+      .tile:first-child {
+        grid-column: span 2;
+        grid-row: span 2;
+      }
+      video {
+        display: block;
+        background: #111826;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .tile video {
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        object-fit: cover;
+      }
+      .tile:before {
+        content: "";
+        position: absolute;
+        inset: 52% 0 0;
+        background: linear-gradient(transparent, #060b12b5);
+        z-index: -1;
+      }
+      .tile:after {
+        content: "↗";
+        position: absolute;
+        right: 14px;
+        top: 14px;
+        width: 29px;
+        height: 29px;
+        font-size: 18px;
+        background: #10172299;
+        color: white;
+        text-align: center;
+        border-radius: 50%;
+        opacity: 0;
+        transition: opacity 0.18s;
+      }
+      .tile:hover:after,
+      .tile:focus-visible:after {
+        opacity: 1;
+      }
+      .tile .caption {
+        position: absolute;
+        inset: auto 15px 13px;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 5px;
+        font-size: clamp(12px, 1.08vw, 16px);
+        color: white;
+        font-weight: 540;
+        line-height: 1.12;
+        letter-spacing: -0.18px;
+      }
+      .tile small {
+        font-size: clamp(10px, 0.85vw, 13px);
+        color: #e1e5ec;
+        letter-spacing: 0.012em;
+        font-weight: 400;
+      }
+      .tile:first-child .caption {
+        font-size: clamp(16px, 1.65vw, 25px);
+        inset: auto 22px 18px;
+        letter-spacing: -0.45px;
+      }
+      .tile:first-child small {
+        font-size: clamp(12px, 1.1vw, 16px);
+      }
+      #study {
+        padding: 36px 0 0;
+      }
+      #study [hidden] {
+        display: none;
+      }
+      #study .row {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        column-gap: 22px;
+      }
+      #protocol {
+        display: flex;
+        padding: 3px;
+        border-radius: 9px;
+        background: #f0f2f5;
+        justify-self: start;
+      }
+      #protocol button {
+        color: #4b5563;
+        padding: 6px 14px;
+        font-size: 13px;
+      }
+      #protocol [aria-pressed="true"] {
+        color: #12151a;
+        background: #fff;
+        box-shadow: 0 1px 3px #11182720;
+      }
+      .row {
+        justify-content: space-between;
+      }
+      h2 {
+        font-size: clamp(22px, 2vw, 28px);
+        letter-spacing: -0.8px;
+        font-weight: 580;
+      }
+      .launch {
+        background: #141619;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 500;
+        gap: 12px;
+        padding: 10px 16px;
+        border-radius: 100px;
+      }
+      .launch:hover {
+        background: #303541;
+      }
+      #plots {
+        margin: 16px 0 0;
+        border: 1px solid #e2e5e9;
+        border-radius: 9px;
+        overflow: hidden;
+      }
+      #plots svg {
+        width: 100%;
+        display: block;
+        height: auto;
+      }
+      #plots .small,
+      #study .sampling {
+        display: none;
+      }
+      footer {
+        justify-content: space-between;
+        font-size: 13px;
+        color: #686e79;
+        padding: 17px 0 38px;
+      }
+      footer a {
+        font-size: 13px;
+      }
+      dialog {
+        padding: 0;
+        border: none;
+        background: #111317;
+        border-radius: 10px;
+        color: white;
+        width: min(980px, 95vw);
+        max-width: none;
+        max-height: 98dvh;
+        overflow: hidden;
+      }
+      dialog::backdrop {
+        background: #060709dd;
+        backdrop-filter: blur(8px);
+      }
+      dialog .row {
+        padding: 5px 12px 5px 18px;
+        font-size: 15px;
+      }
+      dialog button {
+        color: #ddd;
+        font-size: 19px;
+      }
+      dialog button:hover {
+        background: #2b303a;
+      }
+      #media video {
+        width: 100%;
+        height: min(78vh, 71vw);
+      }
+      #media iframe {
+        display: block;
+        border: none;
+        width: 100%;
+        height: calc(96dvh - 54px);
+      }
+      #media iframe.pending {
+        visibility: hidden;
+      }
+      #pending {
+        position: absolute;
+        inset: 48px 0 0;
+        display: grid;
+        place-items: center;
+        align-content: center;
+        text-align: center;
+        gap: 12px;
+        padding: 24px;
+        font-size: 14px;
+        color: #bdc3cd;
+      }
+      #pending a {
+        color: #b8cdff;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      #pending a:hover {
+        color: #fff;
+      }
+      dialog.full {
+        width: 98vw;
+      }
+      dialog.full .row {
+        padding-block: 1px;
+      }
+      @media (max-width: 850px) {
+        #mosaic {
+          grid-template-columns: 1fr 1fr;
+          grid-template-rows: repeat(4, minmax(0, 1fr));
+          aspect-ratio: 2/3;
+        }
+        header {
+          height: 65px;
+        }
+        h1 {
+          font-size: 20px;
+        }
+        .brand svg {
+          height: 26px;
+        }
+        #study {
+          padding-top: 25px;
+        }
+        .tile .caption {
+          inset: auto 10px 10px;
+          flex-wrap: wrap;
+        }
+        #plots .large {
+          display: none;
+        }
+        #plots .small {
+          display: block;
+        }
+        #plots {
+          margin-top: 10px;
+        }
+        #study .sampling {
+          display: block;
+          font-size: 12px;
+          line-height: 1.5;
+          color: #525d70;
+          margin: 9px 0 0;
+        }
+      }
+      @media (max-width: 560px) {
+        #study .row {
+          grid-template-columns: 1fr auto;
+          gap: 10px;
+        }
+        #protocol {
+          grid-column: 1 / -1;
+          grid-row: 2;
+          justify-self: stretch;
+        }
+        #protocol button {
+          flex: 1;
+          padding-inline: 4px;
+        }
+        nav {
+          gap: 3px;
+        }
+        nav a,
+        nav .sep {
+          display: none;
+        }
+        #toggle span {
+          display: none;
+        }
+        .tile .caption {
+          align-items: start;
+          flex-direction: column;
+          gap: 3px;
+        }
+        .tile:first-child .caption {
+          inset: auto 11px 10px;
+          flex-direction: row;
+          align-items: baseline;
+        }
+        .tile small {
+          font-size: 10px;
+        }
+        #mosaic {
+          gap: 4px;
+        }
+        h2 {
+          font-size: 19px;
+        }
+        .launch {
+          padding: 8px 12px;
+          font-size: 12px;
+          gap: 6px;
+        }
+        footer {
+          align-items: start;
+          gap: 6px;
+          flex-wrap: wrap;
+          padding-top: 12px;
+          font-size: 11px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1 class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 325 64" width="325" height="64" fill="currentColor" role="img" aria-label="Sim2Hand">
+  <path d="M60 4H20.5a17.5 17.5 0 0 0-10.21 31.71L20.025 25.975A4.5 4.5 0 0 1 20.5 17H47Z"/>
+  <path transform="rotate(180 32 32)" d="M60 4H20.5a17.5 17.5 0 0 0-10.21 31.71L20.025 25.975A4.5 4.5 0 0 1 20.5 17H47Z"/>
+  <path d="M29.88 22.88a3 3 0 0 1 4.24 0l7 7a3 3 0 0 1 0 4.24l-7 7a3 3 0 0 1-4.24 0l-7-7a3 3 0 0 1 0-4.24Z" fill="#ff541e"/>
+  <g transform="translate(74 0)"><g fill-rule="evenodd" transform="translate(0 13.52) scale(0.88)">
+    <path transform="translate(0.0 0)" d="M1 30h8.3c.5 4.2 3.6 6.4 9.1 6.4 5 0 8-2.1 8-5.2 0-2.5-1.7-4.1-6.2-5.1l-7-1.5C5.6 23 1.7 19 1.7 12.8 1.7 4.9 8.4-.8 18-.8c9.7 0 16 5.1 16.4 13.1H26c-.5-3.9-3.4-6-8.1-6-4.5 0-7.5 2.1-7.5 5.2 0 2.6 2 4.1 6.2 5l7.1 1.5c7.7 1.6 11.4 5.6 11.4 11.8 0 8.2-6.6 13.6-17 13.6C7.6 43.4 1.4 38.2 1 30Z"/>
+    <path transform="translate(39.5 0)" d="M.4 11h8.2v31H.4ZM-.2 2a4.7 4.7 0 1 1 9.4 0 4.7 4.7 0 1 1-9.4 0Z"/>
+    <path transform="translate(54.3 0)" d="M0 11h8v4.1c1.9-3.2 5-4.9 9.3-4.9 4.4 0 7.6 1.9 9.3 5.4 2.2-3.6 5.8-5.4 10.3-5.4 6.9 0 11 4.6 11 12V42h-8.2V23.8c0-4.1-1.9-6.4-5.6-6.4-3.6 0-6.1 2.7-6.1 6.7V42h-8.2V23.8c0-4.1-1.9-6.4-5.5-6.4-3.6 0-6.1 2.7-6.1 6.7V42H0Z"/>
+    <path transform="translate(107.3 0)" d="M.7 42v-7l15.5-12.9C20.7 18.4 22 16 22 13c0-3.8-2.7-6.3-6.6-6.3-4.2 0-6.8 2.9-6.8 7.3H.3C.3 5.1 6.4-.8 15.5-.8c9.2 0 15.1 5.4 15.1 13.3 0 5.5-2.9 9.6-9.3 14.8l-9 7.2h20.4v7.5Z"/>
+    <path transform="translate(143.5 0)" d="M0 0h8.7v17h18.5V0h8.7v42h-8.7V24.6H8.7V42H0Z"/>
+    <path transform="translate(183.8 0)" d="M0 33.2c0-5.8 4.1-9 12.1-9.9l8.1-.9v-1.2c0-3.1-1.9-4.8-5.4-4.8-3.3 0-5.4 1.5-5.8 4.1H1.2c.5-6.5 5.7-10.3 13.9-10.3 8.5 0 13.3 4.1 13.3 11.7V42h-7.9v-4.1c-1.9 3.1-5.3 4.9-9.8 4.9C4.3 42.8 0 39 0 33.2Zm20.2-5.5-6.8.9c-3.5.5-5.2 1.8-5.2 4.2 0 2.3 1.9 3.8 5 3.8 4.1 0 7-2.7 7-6.5Z"/>
+    <path transform="translate(217.6 0)" d="M0 11h8v4.2c2.1-3.3 5.4-5 9.9-5 7.1 0 11.5 4.6 11.5 12V42h-8.2V24c0-4.2-2.2-6.6-6.1-6.6-4 0-6.9 2.9-6.9 7.3V42H0Z"/>
+    <path transform="translate(251.4 0)" d="M0 26.5c0-9.6 5.8-16.3 14-16.3 4.5 0 8 1.9 10.1 5V-1h8.2v43h-8v-4.4C22.1 41 18.6 42.8 14 42.8c-8.2 0-14-6.7-14-16.3Zm24.4 0c0-5.5-3.2-9.2-8-9.2s-8 3.7-8 9.2c0 5.4 3.2 9.1 8 9.1s8-3.7 8-9.1Z"/>
+  </g></g>
+</svg></h1>
+      <nav>
+        <a href="https://github.com/LaiLi-L/Sim2Hand" target="_blank" rel="noopener">GitHub ↗</a>
+        <span class="sep"></span>
+        <button id="language">中文</button>
+        <button id="toggle">
+          <svg viewBox="0 0 20 20"><path id="state" d="M6 4l10 6-10 6Z" /></svg><span></span>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section id="mosaic" aria-label="Sim2Hand"><button class="tile"><video src="media/Handover.mp4" muted loop playsinline preload="auto" data-poster="5.2"></video><span class="caption"><span data-zh="双臂交接">Dual Panda handover</span><small>Isaac Sim</small></span></button>
+<button class="tile"><video src="media/Stack.mp4" muted loop playsinline preload="auto" data-poster="3.45"></video><span class="caption"><span data-zh="积木堆叠">Stacking</span><small>MuJoCo</small></span></button>
+<button class="tile"><video src="media/TwoArmLift.mp4" muted loop playsinline preload="auto" data-poster="3.75"></video><span class="caption"><span data-zh="双臂协同搬运">Bimanual lift</span><small>MuJoCo</small></span></button>
+<button class="tile"><video src="media/PickPlaceCan.mp4" muted loop playsinline preload="auto" data-poster="4"></video><span class="caption"><span data-zh="易拉罐分拣">Bin sorting</span><small>MuJoCo</small></span></button>
+<button class="tile"><video src="media/Wrist.mp4" muted loop playsinline preload="auto" data-poster="5.2"></video><span class="caption"><span data-zh="腕部视角">Wrist camera</span><small>Isaac Sim</small></span></button></section>
+      <section id="study">
+        <div class="row">
+          <h2 id="studyTitle" data-zh="性能对照">Benchmarks</h2>
+          <div id="protocol" role="group" aria-labelledby="studyTitle">
+            <button aria-pressed="true" aria-controls="plots" data-mode="preview" data-zh="15 Hz 交互预览">15 Hz preview</button>
+            <button aria-pressed="false" aria-controls="plots" data-mode="headless" data-zh="无窗口采集">Headless</button>
+          </div>
+          <button class="launch" id="inspect">
+            <span data-zh="双臂同步回放">Inspect handover</span
+            ><svg viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6" /></svg>
+          </button>
+        </div>
+        <figure id="plots" aria-live="polite"><div data-plot="en"><div data-trial="preview" hidden><div class="large"><svg xmlns="http://www.w3.org/2000/svg" width="1280" height="448" viewBox="0 0 1280 448" role="img">
+<title>Device peak and total time for three paired runs</title>
+<rect width="1280" height="448" rx="10" fill="#fff"/>
+<g id="preview-en" font-family="Inter, Segoe UI, Arial, Microsoft YaHei, sans-serif">
+<text x="28" y="37" font-size="18" fill="#414855" font-weight="550" text-anchor="start">Isaac Sim 5.1   /   Dual Panda   /   RTX 4060 Laptop 8 GB</text>
+<rect x="797" y="22" width="16" height="16" rx="2" fill="#c0c9d5"/>
+<text x="823" y="36" font-size="17" fill="#26303d" font-weight="400" text-anchor="start">Live cameras</text>
+<rect x="1003" y="22" width="16" height="16" rx="2" fill="#3365dd"/>
+<text x="1029" y="36" font-size="17" fill="#26303d" font-weight="400" text-anchor="start">Sim2Hand · serial</text>
+<path d="M28 58 L1252 58" stroke="#e4e8ed" stroke-width="1"/>
+<path d="M640 82 L640 371" stroke="#e4e8ed" stroke-width="1"/>
+<text x="28" y="101" font-size="24" fill="#10161d" font-weight="600" text-anchor="start">Peak device memory</text>
+<text x="602" y="101" font-size="18" fill="#707b8a" font-weight="400" text-anchor="end">MiB</text>
+<text x="28" y="141" font-size="17" fill="#475467" font-weight="500" text-anchor="start">1280 × 960</text>
+<text x="602" y="141" font-size="21" fill="#3365dd" font-weight="600" text-anchor="end">−29.55%</text>
+<rect x="28" y="154" width="429.188" height="23" rx="2" fill="#c0c9d5"/>
+<path d="M439.915 165.5 L470.617 165.5" stroke="#253041" stroke-width="1.5"/>
+<path d="M439.915 160 L439.915 171" stroke="#253041" stroke-width="1.5"/>
+<path d="M470.617 160 L470.617 171" stroke="#253041" stroke-width="1.5"/>
+<circle cx="470.617" cy="165.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="439.915" cy="165.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="457.188" cy="165.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<text x="482.617" y="171" font-size="17" fill="#172131" font-weight="550" text-anchor="start">3,854</text>
+<rect x="28" y="185" width="300.713" height="23" rx="2" fill="#3365dd"/>
+<path d="M327.232 196.5 L339.842 196.5" stroke="#253041" stroke-width="1.5"/>
+<path d="M327.232 191 L327.232 202" stroke="#253041" stroke-width="1.5"/>
+<path d="M339.842 191 L339.842 202" stroke="#253041" stroke-width="1.5"/>
+<circle cx="339.842" cy="196.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="328.713" cy="196.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="327.232" cy="196.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<text x="351.842" y="202" font-size="17" fill="#172131" font-weight="550" text-anchor="start">2,700</text>
+<text x="28" y="262" font-size="17" fill="#475467" font-weight="500" text-anchor="start">320 × 240</text>
+<text x="602" y="262" font-size="21" fill="#3365dd" font-weight="600" text-anchor="end">−6.94%</text>
+<rect x="28" y="275" width="319.447" height="23" rx="2" fill="#c0c9d5"/>
+<path d="M343.807 286.5 L350.956 286.5" stroke="#253041" stroke-width="1.5"/>
+<path d="M343.807 281 L343.807 292" stroke="#253041" stroke-width="1.5"/>
+<path d="M350.956 281 L350.956 292" stroke="#253041" stroke-width="1.5"/>
+<circle cx="350.956" cy="286.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="347.447" cy="286.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="343.807" cy="286.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<text x="362.956" y="292" font-size="17" fill="#172131" font-weight="550" text-anchor="start">2,869</text>
+<rect x="28" y="306" width="293.896" height="23" rx="2" fill="#3365dd"/>
+<path d="M318.047 317.5 L335.991 317.5" stroke="#253041" stroke-width="1.5"/>
+<path d="M318.047 312 L318.047 323" stroke="#253041" stroke-width="1.5"/>
+<path d="M335.991 312 L335.991 323" stroke="#253041" stroke-width="1.5"/>
+<circle cx="335.991" cy="317.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="318.047" cy="317.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="321.896" cy="317.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<text x="347.991" y="323" font-size="17" fill="#172131" font-weight="550" text-anchor="start">2,639</text>
+<path d="M28.0 351 L28.0 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="28.0" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="start">0</text>
+<path d="M150.5 351 L150.5 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="150.5" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="middle">1,100</text>
+<path d="M273.0 351 L273.0 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="273.0" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="middle">2,200</text>
+<path d="M395.5 351 L395.5 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="395.5" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="middle">3,300</text>
+<path d="M518.0 351 L518.0 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="518.0" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="middle">4,400</text>
+<path d="M28 351 L518 351" stroke="#c8cdd5" stroke-width="1"/>
+<text x="668" y="101" font-size="24" fill="#10161d" font-weight="600" text-anchor="start">Time to 900 images</text>
+<text x="1242" y="101" font-size="18" fill="#707b8a" font-weight="400" text-anchor="end">s</text>
+<text x="668" y="141" font-size="17" fill="#475467" font-weight="500" text-anchor="start">1280 × 960</text>
+<text x="1242" y="141" font-size="21" fill="#3365dd" font-weight="600" text-anchor="end">−39.45%</text>
+<rect x="668" y="154" width="375.616" height="23" rx="2" fill="#c0c9d5"/>
+<path d="M1001.674 165.5 L1113.739 165.5" stroke="#253041" stroke-width="1.5"/>
+<path d="M1001.674 160 L1001.674 171" stroke="#253041" stroke-width="1.5"/>
+<path d="M1113.739 160 L1113.739 171" stroke="#253041" stroke-width="1.5"/>
+<circle cx="1043.616" cy="165.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="1001.674" cy="165.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="1113.739" cy="165.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<text x="1125.739" y="171" font-size="17" fill="#172131" font-weight="550" text-anchor="start">1,073.2</text>
+<rect x="668" y="185" width="269.900" height="23" rx="2" fill="#3365dd"/>
+<path d="M841.725 196.5 L941.829 196.5" stroke="#253041" stroke-width="1.5"/>
+<path d="M841.725 191 L841.725 202" stroke="#253041" stroke-width="1.5"/>
+<path d="M941.829 191 L941.829 202" stroke="#253041" stroke-width="1.5"/>
+<circle cx="941.829" cy="196.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="841.725" cy="196.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="937.9" cy="196.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<text x="953.829" y="202" font-size="17" fill="#172131" font-weight="550" text-anchor="start">771.1</text>
+<text x="668" y="262" font-size="17" fill="#475467" font-weight="500" text-anchor="start">320 × 240</text>
+<text x="1242" y="262" font-size="21" fill="#ad500f" font-weight="600" text-anchor="end">+7.43%</text>
+<rect x="668" y="275" width="79.088" height="23" rx="2" fill="#c0c9d5"/>
+<path d="M742.625 286.5 L758.709 286.5" stroke="#253041" stroke-width="1.5"/>
+<path d="M742.625 281 L742.625 292" stroke="#253041" stroke-width="1.5"/>
+<path d="M758.709 281 L758.709 292" stroke="#253041" stroke-width="1.5"/>
+<circle cx="747.088" cy="286.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="758.709" cy="286.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="742.625" cy="286.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<text x="770.709" y="292" font-size="17" fill="#172131" font-weight="550" text-anchor="start">226.0</text>
+<rect x="668" y="306" width="84.967" height="23" rx="2" fill="#3365dd"/>
+<path d="M749.144 317.5 L753.536 317.5" stroke="#253041" stroke-width="1.5"/>
+<path d="M749.144 312 L749.144 323" stroke="#253041" stroke-width="1.5"/>
+<path d="M753.536 312 L753.536 323" stroke="#253041" stroke-width="1.5"/>
+<circle cx="752.967" cy="317.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="753.536" cy="317.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="749.144" cy="317.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<text x="765.536" y="323" font-size="17" fill="#172131" font-weight="550" text-anchor="start">242.8</text>
+<path d="M668.0 351 L668.0 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="668.0" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="start">0</text>
+<path d="M790.5 351 L790.5 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="790.5" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="middle">350</text>
+<path d="M913.0 351 L913.0 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="913.0" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="middle">700</text>
+<path d="M1035.5 351 L1035.5 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="1035.5" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="middle">1,050</text>
+<path d="M1158.0 351 L1158.0 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="1158.0" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="middle">1,400</text>
+<path d="M668 351 L1158 351" stroke="#c8cdd5" stroke-width="1"/>
+<path d="M28 397 L1252 397" stroke="#e4e8ed" stroke-width="1"/>
+<text x="28" y="429" font-size="16" fill="#586371" font-weight="400" text-anchor="start">15 Hz preview  ·  3 cameras  ·  60 sim seconds</text>
+<text x="1252" y="429" font-size="16" fill="#586371" font-weight="400" text-anchor="end">Bars show medians. Dots show runs. Percentages use paired changes (n = 3).</text>
+</g></svg>
+</div><div class="small" role="img" aria-label="Device peak and total time for three paired runs"><svg viewBox="755 0 525 54" aria-hidden="true"><use href="#preview-en"/></svg><svg viewBox="0 68 630 325" aria-hidden="true"><use href="#preview-en"/></svg><svg viewBox="640 68 630 325" aria-hidden="true"><use href="#preview-en"/></svg></div></div><div data-trial="headless" hidden><div class="large"><svg xmlns="http://www.w3.org/2000/svg" width="1280" height="484" viewBox="0 0 1280 484" role="img">
+<title>Device memory and time to 300 images</title><desc>Bars show medians. Dots mark the three trials for each configuration.</desc>
+<rect width="1280" height="484" rx="10" fill="#fff"/>
+<g id="headless-en" font-family="Inter,Segoe UI,Arial,Microsoft YaHei,sans-serif" font-variant-numeric="tabular-nums">
+<text x="28" y="37" font-size="17" font-weight="550" text-anchor="start" fill="#475467">Isaac Sim 5.1   /   Dual Panda   /   RTX 4060 Laptop 8 GiB</text>
+<rect x="702" y="22" width="16" height="16" rx="2" fill="#c5cfdb"/>
+<text x="728" y="36" font-size="17" font-weight="500" text-anchor="start" fill="#475467">Live RGB</text>
+<rect x="864" y="22" width="16" height="16" rx="2" fill="#64748b"/>
+<text x="890" y="36" font-size="17" font-weight="500" text-anchor="start" fill="#475467">Serial workers</text>
+<rect x="1060" y="22" width="16" height="16" rx="2" fill="#3064dc"/>
+<text x="1086" y="36" font-size="17" font-weight="500" text-anchor="start" fill="#475467">Reused worker</text>
+<path d="M28 58H1252 M430 84V410 M850 84V410 M28 433H1252" stroke="#e4e8ed" stroke-width="1" fill="none"/>
+<text x="28" y="99" font-size="23" font-weight="600" text-anchor="start" fill="#101828">Capture peak</text>
+<text x="398" y="99" font-size="17" font-weight="500" text-anchor="end" fill="#475467">MiB</text>
+<text x="28" y="132" font-size="16" font-weight="550" text-anchor="start" fill="#475467">1280 × 960</text>
+<rect x="28" y="144" width="277.45" height="21" rx="2" fill="#c5cfdb"/>
+<path d="M304.64 154.5H305.47" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="304.64" cy="154.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="305.45" cy="154.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="305.47" cy="154.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="398" y="160" font-size="16" font-weight="550" text-anchor="end" fill="#172131">3,675</text>
+<rect x="28" y="175" width="63.43" height="21" rx="2" fill="#64748b"/>
+<path d="M91.33 185.5H91.5" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="91.33" cy="185.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="91.43" cy="185.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="91.5" cy="185.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="398" y="191" font-size="16" font-weight="550" text-anchor="end" fill="#172131">840</text>
+<rect x="28" y="206" width="63.47" height="21" rx="2" fill="#3064dc"/>
+<path d="M91.43 216.5H91.5" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="91.43" cy="216.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="91.47" cy="216.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="91.5" cy="216.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="398" y="222" font-size="16" font-weight="550" text-anchor="end" fill="#172131">841</text>
+<text x="28" y="264" font-size="16" font-weight="550" text-anchor="start" fill="#475467">320 × 240</text>
+<rect x="28" y="276" width="185.21" height="21" rx="2" fill="#c5cfdb"/>
+<path d="M213.18 286.5H222.88" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="213.18" cy="286.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="213.21" cy="286.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="222.88" cy="286.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="398" y="292" font-size="16" font-weight="550" text-anchor="end" fill="#172131">2,453</text>
+<rect x="28" y="307" width="65.85" height="21" rx="2" fill="#64748b"/>
+<path d="M93.73 317.5H93.85" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="93.73" cy="317.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="93.85" cy="317.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="93.85" cy="317.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="398" y="323" font-size="16" font-weight="550" text-anchor="end" fill="#172131">872</text>
+<rect x="28" y="338" width="65.84" height="21" rx="2" fill="#3064dc"/>
+<path d="M93.75 348.5H93.87" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="93.75" cy="348.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="93.84" cy="348.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="93.87" cy="348.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="398" y="354" font-size="16" font-weight="550" text-anchor="end" fill="#172131">872</text>
+<path d="M28 377h302" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<path d="M28.0 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="28.0" y="402" font-size="14" font-weight="400" text-anchor="start" fill="#64748b">0</text>
+<path d="M103.5 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="103.5" y="402" font-size="14" font-weight="400" text-anchor="middle" fill="#64748b">1,000</text>
+<path d="M179.0 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="179.0" y="402" font-size="14" font-weight="400" text-anchor="middle" fill="#64748b">2,000</text>
+<path d="M254.5 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="254.5" y="402" font-size="14" font-weight="400" text-anchor="middle" fill="#64748b">3,000</text>
+<path d="M330.0 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="330.0" y="402" font-size="14" font-weight="400" text-anchor="middle" fill="#64748b">4,000</text>
+<text x="448" y="99" font-size="23" font-weight="600" text-anchor="start" fill="#101828">Workflow peak</text>
+<text x="818" y="99" font-size="17" font-weight="500" text-anchor="end" fill="#475467">MiB</text>
+<text x="448" y="132" font-size="16" font-weight="550" text-anchor="start" fill="#475467">1280 × 960</text>
+<rect x="448" y="144" width="277.45" height="21" rx="2" fill="#c5cfdb"/>
+<path d="M724.64 154.5H725.47" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="724.64" cy="154.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="725.45" cy="154.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="725.47" cy="154.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="818" y="160" font-size="16" font-weight="550" text-anchor="end" fill="#172131">3,675</text>
+<rect x="448" y="175" width="207.02" height="21" rx="2" fill="#64748b"/>
+<path d="M654.66 185.5H664.45" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="654.66" cy="185.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="655.02" cy="185.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="664.45" cy="185.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="818" y="191" font-size="16" font-weight="550" text-anchor="end" fill="#172131">2,742</text>
+<rect x="448" y="206" width="206.56" height="21" rx="2" fill="#3064dc"/>
+<path d="M654.56 216.5H655.28" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="654.56" cy="216.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="654.56" cy="216.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="655.28" cy="216.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="818" y="222" font-size="16" font-weight="550" text-anchor="end" fill="#172131">2,736</text>
+<text x="448" y="264" font-size="16" font-weight="550" text-anchor="start" fill="#475467">320 × 240</text>
+<rect x="448" y="276" width="185.21" height="21" rx="2" fill="#c5cfdb"/>
+<path d="M633.18 286.5H642.88" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="633.18" cy="286.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="633.21" cy="286.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="642.88" cy="286.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="818" y="292" font-size="16" font-weight="550" text-anchor="end" fill="#172131">2,453</text>
+<rect x="448" y="307" width="180.87" height="21" rx="2" fill="#64748b"/>
+<path d="M626.63 317.5H636.25" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="626.63" cy="317.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="628.87" cy="317.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="636.25" cy="317.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="818" y="323" font-size="16" font-weight="550" text-anchor="end" fill="#172131">2,396</text>
+<rect x="448" y="338" width="178.52" height="21" rx="2" fill="#3064dc"/>
+<path d="M626.48 348.5H628.84" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="626.48" cy="348.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="626.52" cy="348.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="628.84" cy="348.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="818" y="354" font-size="16" font-weight="550" text-anchor="end" fill="#172131">2,364</text>
+<path d="M448 377h302" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<path d="M448.0 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="448.0" y="402" font-size="14" font-weight="400" text-anchor="start" fill="#64748b">0</text>
+<path d="M523.5 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="523.5" y="402" font-size="14" font-weight="400" text-anchor="middle" fill="#64748b">1,000</text>
+<path d="M599.0 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="599.0" y="402" font-size="14" font-weight="400" text-anchor="middle" fill="#64748b">2,000</text>
+<path d="M674.5 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="674.5" y="402" font-size="14" font-weight="400" text-anchor="middle" fill="#64748b">3,000</text>
+<path d="M750.0 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="750.0" y="402" font-size="14" font-weight="400" text-anchor="middle" fill="#64748b">4,000</text>
+<text x="868" y="99" font-size="23" font-weight="600" text-anchor="start" fill="#101828">Time to 300 images</text>
+<text x="1238" y="99" font-size="17" font-weight="500" text-anchor="end" fill="#475467">s</text>
+<text x="868" y="132" font-size="16" font-weight="550" text-anchor="start" fill="#475467">1280 × 960</text>
+<rect x="868" y="144" width="189.26" height="21" rx="2" fill="#c5cfdb"/>
+<path d="M1027.66 154.5H1108.81" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="1027.66" cy="154.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="1057.26" cy="154.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="1108.81" cy="154.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="1238" y="160" font-size="16" font-weight="550" text-anchor="end" fill="#172131">313.3</text>
+<rect x="868" y="175" width="224.84" height="21" rx="2" fill="#64748b"/>
+<path d="M1088.74 185.5H1131.44" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="1088.74" cy="185.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="1092.84" cy="185.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="1131.44" cy="185.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="1238" y="191" font-size="16" font-weight="550" text-anchor="end" fill="#172131">372.2</text>
+<rect x="868" y="206" width="182.53" height="21" rx="2" fill="#3064dc"/>
+<path d="M1043.68 216.5H1057.45" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="1043.68" cy="216.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="1050.53" cy="216.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="1057.45" cy="216.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="1238" y="222" font-size="16" font-weight="550" text-anchor="end" fill="#172131">302.2</text>
+<text x="868" y="264" font-size="16" font-weight="550" text-anchor="start" fill="#475467">320 × 240</text>
+<rect x="868" y="276" width="65.21" height="21" rx="2" fill="#c5cfdb"/>
+<path d="M931.18 286.5H944.13" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="931.18" cy="286.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="933.21" cy="286.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="944.13" cy="286.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="1238" y="292" font-size="16" font-weight="550" text-anchor="end" fill="#172131">108.0</text>
+<rect x="868" y="307" width="159.37" height="21" rx="2" fill="#64748b"/>
+<path d="M1020.57 317.5H1036.71" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="1020.57" cy="317.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="1027.37" cy="317.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="1036.71" cy="317.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="1238" y="323" font-size="16" font-weight="550" text-anchor="end" fill="#172131">263.9</text>
+<rect x="868" y="338" width="98.29" height="21" rx="2" fill="#3064dc"/>
+<path d="M965.43 348.5H971.84" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="965.43" cy="348.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="966.29" cy="348.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="971.84" cy="348.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="1238" y="354" font-size="16" font-weight="550" text-anchor="end" fill="#172131">162.7</text>
+<path d="M868 377h302" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<path d="M868.0 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="868.0" y="402" font-size="14" font-weight="400" text-anchor="start" fill="#64748b">0</text>
+<path d="M943.5 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="943.5" y="402" font-size="14" font-weight="400" text-anchor="middle" fill="#64748b">125</text>
+<path d="M1019.0 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="1019.0" y="402" font-size="14" font-weight="400" text-anchor="middle" fill="#64748b">250</text>
+<path d="M1094.5 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="1094.5" y="402" font-size="14" font-weight="400" text-anchor="middle" fill="#64748b">375</text>
+<path d="M1170.0 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="1170.0" y="402" font-size="14" font-weight="400" text-anchor="middle" fill="#64748b">500</text>
+<text x="28" y="463" font-size="16" font-weight="400" text-anchor="start" fill="#475467">Headless  ·  3 views  ·  20 sim seconds</text>
+<text x="1252" y="463" font-size="16" font-weight="400" text-anchor="end" fill="#475467">Bars show medians. Dots mark the three trials for each configuration.</text>
+</g></svg>
+</div><div class="small" role="img" aria-label="Device memory and time to 300 images"><svg viewBox="675 0 605 54" aria-hidden="true"><use href="#headless-en"/></svg><svg viewBox="10 63 420 360" aria-hidden="true"><use href="#headless-en"/></svg><svg viewBox="430 63 420 360" aria-hidden="true"><use href="#headless-en"/></svg><svg viewBox="850 63 420 360" aria-hidden="true"><use href="#headless-en"/></svg></div></div></div><div data-plot="zh"><div data-trial="preview" hidden><div class="large"><svg xmlns="http://www.w3.org/2000/svg" width="1280" height="448" viewBox="0 0 1280 448" role="img">
+<title>三轮配对实验的整卡峰值显存和总耗时</title>
+<rect width="1280" height="448" rx="10" fill="#fff"/>
+<g id="preview-zh" font-family="Inter, Segoe UI, Arial, Microsoft YaHei, sans-serif">
+<text x="28" y="37" font-size="18" fill="#414855" font-weight="550" text-anchor="start">Isaac Sim 5.1   /   Dual Panda   /   RTX 4060 Laptop 8 GB</text>
+<rect x="797" y="22" width="16" height="16" rx="2" fill="#c0c9d5"/>
+<text x="823" y="36" font-size="17" fill="#26303d" font-weight="400" text-anchor="start">三路在线</text>
+<rect x="1003" y="22" width="16" height="16" rx="2" fill="#3365dd"/>
+<text x="1029" y="36" font-size="17" fill="#26303d" font-weight="400" text-anchor="start">Sim2Hand 逐路补图</text>
+<path d="M28 58 L1252 58" stroke="#e4e8ed" stroke-width="1"/>
+<path d="M640 82 L640 371" stroke="#e4e8ed" stroke-width="1"/>
+<text x="28" y="101" font-size="24" fill="#10161d" font-weight="600" text-anchor="start">整卡峰值显存</text>
+<text x="602" y="101" font-size="18" fill="#707b8a" font-weight="400" text-anchor="end">MiB</text>
+<text x="28" y="141" font-size="17" fill="#475467" font-weight="500" text-anchor="start">1280 × 960</text>
+<text x="602" y="141" font-size="21" fill="#3365dd" font-weight="600" text-anchor="end">−29.55%</text>
+<rect x="28" y="154" width="429.188" height="23" rx="2" fill="#c0c9d5"/>
+<path d="M439.915 165.5 L470.617 165.5" stroke="#253041" stroke-width="1.5"/>
+<path d="M439.915 160 L439.915 171" stroke="#253041" stroke-width="1.5"/>
+<path d="M470.617 160 L470.617 171" stroke="#253041" stroke-width="1.5"/>
+<circle cx="470.617" cy="165.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="439.915" cy="165.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="457.188" cy="165.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<text x="482.617" y="171" font-size="17" fill="#172131" font-weight="550" text-anchor="start">3,854</text>
+<rect x="28" y="185" width="300.713" height="23" rx="2" fill="#3365dd"/>
+<path d="M327.232 196.5 L339.842 196.5" stroke="#253041" stroke-width="1.5"/>
+<path d="M327.232 191 L327.232 202" stroke="#253041" stroke-width="1.5"/>
+<path d="M339.842 191 L339.842 202" stroke="#253041" stroke-width="1.5"/>
+<circle cx="339.842" cy="196.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="328.713" cy="196.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="327.232" cy="196.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<text x="351.842" y="202" font-size="17" fill="#172131" font-weight="550" text-anchor="start">2,700</text>
+<text x="28" y="262" font-size="17" fill="#475467" font-weight="500" text-anchor="start">320 × 240</text>
+<text x="602" y="262" font-size="21" fill="#3365dd" font-weight="600" text-anchor="end">−6.94%</text>
+<rect x="28" y="275" width="319.447" height="23" rx="2" fill="#c0c9d5"/>
+<path d="M343.807 286.5 L350.956 286.5" stroke="#253041" stroke-width="1.5"/>
+<path d="M343.807 281 L343.807 292" stroke="#253041" stroke-width="1.5"/>
+<path d="M350.956 281 L350.956 292" stroke="#253041" stroke-width="1.5"/>
+<circle cx="350.956" cy="286.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="347.447" cy="286.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="343.807" cy="286.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<text x="362.956" y="292" font-size="17" fill="#172131" font-weight="550" text-anchor="start">2,869</text>
+<rect x="28" y="306" width="293.896" height="23" rx="2" fill="#3365dd"/>
+<path d="M318.047 317.5 L335.991 317.5" stroke="#253041" stroke-width="1.5"/>
+<path d="M318.047 312 L318.047 323" stroke="#253041" stroke-width="1.5"/>
+<path d="M335.991 312 L335.991 323" stroke="#253041" stroke-width="1.5"/>
+<circle cx="335.991" cy="317.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="318.047" cy="317.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="321.896" cy="317.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<text x="347.991" y="323" font-size="17" fill="#172131" font-weight="550" text-anchor="start">2,639</text>
+<path d="M28.0 351 L28.0 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="28.0" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="start">0</text>
+<path d="M150.5 351 L150.5 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="150.5" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="middle">1,100</text>
+<path d="M273.0 351 L273.0 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="273.0" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="middle">2,200</text>
+<path d="M395.5 351 L395.5 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="395.5" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="middle">3,300</text>
+<path d="M518.0 351 L518.0 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="518.0" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="middle">4,400</text>
+<path d="M28 351 L518 351" stroke="#c8cdd5" stroke-width="1"/>
+<text x="668" y="101" font-size="24" fill="#10161d" font-weight="600" text-anchor="start">产出 900 张图的总耗时</text>
+<text x="1242" y="101" font-size="18" fill="#707b8a" font-weight="400" text-anchor="end">s</text>
+<text x="668" y="141" font-size="17" fill="#475467" font-weight="500" text-anchor="start">1280 × 960</text>
+<text x="1242" y="141" font-size="21" fill="#3365dd" font-weight="600" text-anchor="end">−39.45%</text>
+<rect x="668" y="154" width="375.616" height="23" rx="2" fill="#c0c9d5"/>
+<path d="M1001.674 165.5 L1113.739 165.5" stroke="#253041" stroke-width="1.5"/>
+<path d="M1001.674 160 L1001.674 171" stroke="#253041" stroke-width="1.5"/>
+<path d="M1113.739 160 L1113.739 171" stroke="#253041" stroke-width="1.5"/>
+<circle cx="1043.616" cy="165.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="1001.674" cy="165.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="1113.739" cy="165.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<text x="1125.739" y="171" font-size="17" fill="#172131" font-weight="550" text-anchor="start">1,073.2</text>
+<rect x="668" y="185" width="269.900" height="23" rx="2" fill="#3365dd"/>
+<path d="M841.725 196.5 L941.829 196.5" stroke="#253041" stroke-width="1.5"/>
+<path d="M841.725 191 L841.725 202" stroke="#253041" stroke-width="1.5"/>
+<path d="M941.829 191 L941.829 202" stroke="#253041" stroke-width="1.5"/>
+<circle cx="941.829" cy="196.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="841.725" cy="196.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="937.9" cy="196.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<text x="953.829" y="202" font-size="17" fill="#172131" font-weight="550" text-anchor="start">771.1</text>
+<text x="668" y="262" font-size="17" fill="#475467" font-weight="500" text-anchor="start">320 × 240</text>
+<text x="1242" y="262" font-size="21" fill="#ad500f" font-weight="600" text-anchor="end">+7.43%</text>
+<rect x="668" y="275" width="79.088" height="23" rx="2" fill="#c0c9d5"/>
+<path d="M742.625 286.5 L758.709 286.5" stroke="#253041" stroke-width="1.5"/>
+<path d="M742.625 281 L742.625 292" stroke="#253041" stroke-width="1.5"/>
+<path d="M758.709 281 L758.709 292" stroke="#253041" stroke-width="1.5"/>
+<circle cx="747.088" cy="286.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="758.709" cy="286.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="742.625" cy="286.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<text x="770.709" y="292" font-size="17" fill="#172131" font-weight="550" text-anchor="start">226.0</text>
+<rect x="668" y="306" width="84.967" height="23" rx="2" fill="#3365dd"/>
+<path d="M749.144 317.5 L753.536 317.5" stroke="#253041" stroke-width="1.5"/>
+<path d="M749.144 312 L749.144 323" stroke="#253041" stroke-width="1.5"/>
+<path d="M753.536 312 L753.536 323" stroke="#253041" stroke-width="1.5"/>
+<circle cx="752.967" cy="317.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="753.536" cy="317.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="749.144" cy="317.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<text x="765.536" y="323" font-size="17" fill="#172131" font-weight="550" text-anchor="start">242.8</text>
+<path d="M668.0 351 L668.0 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="668.0" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="start">0</text>
+<path d="M790.5 351 L790.5 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="790.5" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="middle">350</text>
+<path d="M913.0 351 L913.0 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="913.0" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="middle">700</text>
+<path d="M1035.5 351 L1035.5 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="1035.5" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="middle">1,050</text>
+<path d="M1158.0 351 L1158.0 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="1158.0" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="middle">1,400</text>
+<path d="M668 351 L1158 351" stroke="#c8cdd5" stroke-width="1"/>
+<path d="M28 397 L1252 397" stroke="#e4e8ed" stroke-width="1"/>
+<text x="28" y="429" font-size="16" fill="#586371" font-weight="400" text-anchor="start">15 Hz 预览  ·  3 路相机  ·  60 仿真秒</text>
+<text x="1252" y="429" font-size="16" fill="#586371" font-weight="400" text-anchor="end">条形为中位数，圆点为各次结果。百分比取三轮配对变化的中位数。</text>
+</g></svg>
+</div><div class="small" role="img" aria-label="三轮配对实验的整卡峰值显存和总耗时"><svg viewBox="755 0 525 54" aria-hidden="true"><use href="#preview-zh"/></svg><svg viewBox="0 68 630 325" aria-hidden="true"><use href="#preview-zh"/></svg><svg viewBox="640 68 630 325" aria-hidden="true"><use href="#preview-zh"/></svg></div></div><div data-trial="headless" hidden><div class="large"><svg xmlns="http://www.w3.org/2000/svg" width="1280" height="484" viewBox="0 0 1280 484" role="img">
+<title>整卡显存与产出 300 张图像的总时间</title><desc>条形为中位数，圆点为每种配置的三次实测。</desc>
+<rect width="1280" height="484" rx="10" fill="#fff"/>
+<g id="headless-zh" font-family="Inter,Segoe UI,Arial,Microsoft YaHei,sans-serif" font-variant-numeric="tabular-nums">
+<text x="28" y="37" font-size="17" font-weight="550" text-anchor="start" fill="#475467">Isaac Sim 5.1   /   Dual Panda   /   RTX 4060 Laptop 8 GiB</text>
+<rect x="702" y="22" width="16" height="16" rx="2" fill="#c5cfdb"/>
+<text x="728" y="36" font-size="17" font-weight="500" text-anchor="start" fill="#475467">三路在线</text>
+<rect x="864" y="22" width="16" height="16" rx="2" fill="#64748b"/>
+<text x="890" y="36" font-size="17" font-weight="500" text-anchor="start" fill="#475467">逐路独立启动</text>
+<rect x="1060" y="22" width="16" height="16" rx="2" fill="#3064dc"/>
+<text x="1086" y="36" font-size="17" font-weight="500" text-anchor="start" fill="#475467">复用渲染进程</text>
+<path d="M28 58H1252 M430 84V410 M850 84V410 M28 433H1252" stroke="#e4e8ed" stroke-width="1" fill="none"/>
+<text x="28" y="99" font-size="23" font-weight="600" text-anchor="start" fill="#101828">采集阶段峰值</text>
+<text x="398" y="99" font-size="17" font-weight="500" text-anchor="end" fill="#475467">MiB</text>
+<text x="28" y="132" font-size="16" font-weight="550" text-anchor="start" fill="#475467">1280 × 960</text>
+<rect x="28" y="144" width="277.45" height="21" rx="2" fill="#c5cfdb"/>
+<path d="M304.64 154.5H305.47" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="304.64" cy="154.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="305.45" cy="154.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="305.47" cy="154.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="398" y="160" font-size="16" font-weight="550" text-anchor="end" fill="#172131">3,675</text>
+<rect x="28" y="175" width="63.43" height="21" rx="2" fill="#64748b"/>
+<path d="M91.33 185.5H91.5" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="91.33" cy="185.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="91.43" cy="185.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="91.5" cy="185.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="398" y="191" font-size="16" font-weight="550" text-anchor="end" fill="#172131">840</text>
+<rect x="28" y="206" width="63.47" height="21" rx="2" fill="#3064dc"/>
+<path d="M91.43 216.5H91.5" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="91.43" cy="216.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="91.47" cy="216.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="91.5" cy="216.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="398" y="222" font-size="16" font-weight="550" text-anchor="end" fill="#172131">841</text>
+<text x="28" y="264" font-size="16" font-weight="550" text-anchor="start" fill="#475467">320 × 240</text>
+<rect x="28" y="276" width="185.21" height="21" rx="2" fill="#c5cfdb"/>
+<path d="M213.18 286.5H222.88" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="213.18" cy="286.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="213.21" cy="286.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="222.88" cy="286.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="398" y="292" font-size="16" font-weight="550" text-anchor="end" fill="#172131">2,453</text>
+<rect x="28" y="307" width="65.85" height="21" rx="2" fill="#64748b"/>
+<path d="M93.73 317.5H93.85" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="93.73" cy="317.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="93.85" cy="317.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="93.85" cy="317.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="398" y="323" font-size="16" font-weight="550" text-anchor="end" fill="#172131">872</text>
+<rect x="28" y="338" width="65.84" height="21" rx="2" fill="#3064dc"/>
+<path d="M93.75 348.5H93.87" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="93.75" cy="348.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="93.84" cy="348.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="93.87" cy="348.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="398" y="354" font-size="16" font-weight="550" text-anchor="end" fill="#172131">872</text>
+<path d="M28 377h302" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<path d="M28.0 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="28.0" y="402" font-size="14" font-weight="400" text-anchor="start" fill="#64748b">0</text>
+<path d="M103.5 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="103.5" y="402" font-size="14" font-weight="400" text-anchor="middle" fill="#64748b">1,000</text>
+<path d="M179.0 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="179.0" y="402" font-size="14" font-weight="400" text-anchor="middle" fill="#64748b">2,000</text>
+<path d="M254.5 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="254.5" y="402" font-size="14" font-weight="400" text-anchor="middle" fill="#64748b">3,000</text>
+<path d="M330.0 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="330.0" y="402" font-size="14" font-weight="400" text-anchor="middle" fill="#64748b">4,000</text>
+<text x="448" y="99" font-size="23" font-weight="600" text-anchor="start" fill="#101828">全流程峰值</text>
+<text x="818" y="99" font-size="17" font-weight="500" text-anchor="end" fill="#475467">MiB</text>
+<text x="448" y="132" font-size="16" font-weight="550" text-anchor="start" fill="#475467">1280 × 960</text>
+<rect x="448" y="144" width="277.45" height="21" rx="2" fill="#c5cfdb"/>
+<path d="M724.64 154.5H725.47" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="724.64" cy="154.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="725.45" cy="154.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="725.47" cy="154.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="818" y="160" font-size="16" font-weight="550" text-anchor="end" fill="#172131">3,675</text>
+<rect x="448" y="175" width="207.02" height="21" rx="2" fill="#64748b"/>
+<path d="M654.66 185.5H664.45" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="654.66" cy="185.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="655.02" cy="185.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="664.45" cy="185.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="818" y="191" font-size="16" font-weight="550" text-anchor="end" fill="#172131">2,742</text>
+<rect x="448" y="206" width="206.56" height="21" rx="2" fill="#3064dc"/>
+<path d="M654.56 216.5H655.28" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="654.56" cy="216.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="654.56" cy="216.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="655.28" cy="216.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="818" y="222" font-size="16" font-weight="550" text-anchor="end" fill="#172131">2,736</text>
+<text x="448" y="264" font-size="16" font-weight="550" text-anchor="start" fill="#475467">320 × 240</text>
+<rect x="448" y="276" width="185.21" height="21" rx="2" fill="#c5cfdb"/>
+<path d="M633.18 286.5H642.88" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="633.18" cy="286.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="633.21" cy="286.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="642.88" cy="286.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="818" y="292" font-size="16" font-weight="550" text-anchor="end" fill="#172131">2,453</text>
+<rect x="448" y="307" width="180.87" height="21" rx="2" fill="#64748b"/>
+<path d="M626.63 317.5H636.25" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="626.63" cy="317.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="628.87" cy="317.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="636.25" cy="317.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="818" y="323" font-size="16" font-weight="550" text-anchor="end" fill="#172131">2,396</text>
+<rect x="448" y="338" width="178.52" height="21" rx="2" fill="#3064dc"/>
+<path d="M626.48 348.5H628.84" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="626.48" cy="348.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="626.52" cy="348.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="628.84" cy="348.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="818" y="354" font-size="16" font-weight="550" text-anchor="end" fill="#172131">2,364</text>
+<path d="M448 377h302" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<path d="M448.0 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="448.0" y="402" font-size="14" font-weight="400" text-anchor="start" fill="#64748b">0</text>
+<path d="M523.5 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="523.5" y="402" font-size="14" font-weight="400" text-anchor="middle" fill="#64748b">1,000</text>
+<path d="M599.0 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="599.0" y="402" font-size="14" font-weight="400" text-anchor="middle" fill="#64748b">2,000</text>
+<path d="M674.5 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="674.5" y="402" font-size="14" font-weight="400" text-anchor="middle" fill="#64748b">3,000</text>
+<path d="M750.0 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="750.0" y="402" font-size="14" font-weight="400" text-anchor="middle" fill="#64748b">4,000</text>
+<text x="868" y="99" font-size="23" font-weight="600" text-anchor="start" fill="#101828">产出 300 张图像</text>
+<text x="1238" y="99" font-size="17" font-weight="500" text-anchor="end" fill="#475467">s</text>
+<text x="868" y="132" font-size="16" font-weight="550" text-anchor="start" fill="#475467">1280 × 960</text>
+<rect x="868" y="144" width="189.26" height="21" rx="2" fill="#c5cfdb"/>
+<path d="M1027.66 154.5H1108.81" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="1027.66" cy="154.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="1057.26" cy="154.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="1108.81" cy="154.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="1238" y="160" font-size="16" font-weight="550" text-anchor="end" fill="#172131">313.3</text>
+<rect x="868" y="175" width="224.84" height="21" rx="2" fill="#64748b"/>
+<path d="M1088.74 185.5H1131.44" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="1088.74" cy="185.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="1092.84" cy="185.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="1131.44" cy="185.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="1238" y="191" font-size="16" font-weight="550" text-anchor="end" fill="#172131">372.2</text>
+<rect x="868" y="206" width="182.53" height="21" rx="2" fill="#3064dc"/>
+<path d="M1043.68 216.5H1057.45" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="1043.68" cy="216.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="1050.53" cy="216.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="1057.45" cy="216.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="1238" y="222" font-size="16" font-weight="550" text-anchor="end" fill="#172131">302.2</text>
+<text x="868" y="264" font-size="16" font-weight="550" text-anchor="start" fill="#475467">320 × 240</text>
+<rect x="868" y="276" width="65.21" height="21" rx="2" fill="#c5cfdb"/>
+<path d="M931.18 286.5H944.13" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="931.18" cy="286.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="933.21" cy="286.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="944.13" cy="286.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="1238" y="292" font-size="16" font-weight="550" text-anchor="end" fill="#172131">108.0</text>
+<rect x="868" y="307" width="159.37" height="21" rx="2" fill="#64748b"/>
+<path d="M1020.57 317.5H1036.71" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="1020.57" cy="317.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="1027.37" cy="317.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="1036.71" cy="317.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="1238" y="323" font-size="16" font-weight="550" text-anchor="end" fill="#172131">263.9</text>
+<rect x="868" y="338" width="98.29" height="21" rx="2" fill="#3064dc"/>
+<path d="M965.43 348.5H971.84" stroke="#1f2937" stroke-width="1.4" fill="none"/>
+<circle cx="965.43" cy="348.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="966.29" cy="348.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<circle cx="971.84" cy="348.5" r="3" fill="#fff" stroke="#253041" stroke-width="1.3"/>
+<text x="1238" y="354" font-size="16" font-weight="550" text-anchor="end" fill="#172131">162.7</text>
+<path d="M868 377h302" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<path d="M868.0 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="868.0" y="402" font-size="14" font-weight="400" text-anchor="start" fill="#64748b">0</text>
+<path d="M943.5 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="943.5" y="402" font-size="14" font-weight="400" text-anchor="middle" fill="#64748b">125</text>
+<path d="M1019.0 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="1019.0" y="402" font-size="14" font-weight="400" text-anchor="middle" fill="#64748b">250</text>
+<path d="M1094.5 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="1094.5" y="402" font-size="14" font-weight="400" text-anchor="middle" fill="#64748b">375</text>
+<path d="M1170.0 377v5" stroke="#c8cdd5" stroke-width="1" fill="none"/>
+<text x="1170.0" y="402" font-size="14" font-weight="400" text-anchor="middle" fill="#64748b">500</text>
+<text x="28" y="463" font-size="16" font-weight="400" text-anchor="start" fill="#475467">无窗口  ·  3 路相机  ·  20 仿真秒</text>
+<text x="1252" y="463" font-size="16" font-weight="400" text-anchor="end" fill="#475467">条形为中位数，圆点为每种配置的三次实测。</text>
+</g></svg>
+</div><div class="small" role="img" aria-label="整卡显存与产出 300 张图像的总时间"><svg viewBox="675 0 605 54" aria-hidden="true"><use href="#headless-zh"/></svg><svg viewBox="10 63 420 360" aria-hidden="true"><use href="#headless-zh"/></svg><svg viewBox="430 63 420 360" aria-hidden="true"><use href="#headless-zh"/></svg><svg viewBox="850 63 420 360" aria-hidden="true"><use href="#headless-zh"/></svg></div></div></div></figure>
+        <p
+          class="sampling"
+          data-trial="preview"
+          data-zh="双 Panda · RTX 4060 Laptop 8 GB · 15 Hz 预览 · 60 仿真秒。圆点为三次实测，条形为中位数，百分比为配对变化的中位数。"
+        >
+          Dual Panda · RTX 4060 Laptop 8 GB · 15 Hz preview · 60 s of simulation. Dots show three trials,
+          bars show medians and percentages show median paired changes.
+        </p>
+        <p class="sampling" data-trial="headless" hidden
+          data-zh="双 Panda · RTX 4060 Laptop 8 GB · 20 仿真秒 · 300 张图像。条形为中位数，圆点为各次实测。">
+          Dual Panda · RTX 4060 Laptop 8 GB · 20 simulated seconds · 300 images. Bars show medians and dots show individual runs.
+        </p>
+      </section>
+    </main>
+    <footer>
+      <span>Windows 11 · D3D12 · 1280 × 960 / 320 × 240</span
+      ><a
+        id="methods" href="https://github.com/LaiLi-L/Sim2Hand/blob/v1.2.0/docs/handover.md#measured-results"
+        target="_blank"
+        rel="noopener"
+        data-zh="方法与逐次结果 ↗"
+        >Methods &amp; trials ↗</a
+      >
+    </footer>
+    <dialog id="media">
+      <div class="row"><span id="title"></span><button id="close" aria-label="Close">×</button></div>
+      <div id="host"></div>
+      <div id="pending" role="status" hidden>
+        <span id="loading" data-zh="正在打开回放…">Opening player…</span>
+        <div id="download" hidden>
+          <p data-zh="同步回放需要完整的离线演示文件。">
+            The synchronized player requires the full offline demo.
+          </p>
+          <a
+            href="https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0-demo.html"
+            data-zh="下载离线演示"
+            target="_blank"
+            rel="noopener"
+            >Download offline demo</a
+          >
+        </div>
+      </div>
+    </dialog>
+    <script id="episode" type="text/plain">
+      __EPISODE__
+    </script>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        cards = [...document.querySelectorAll(".tile")];
+      const videos = cards.map((btn) => btn.querySelector("video"));
+      let zh = location.hash === "#zh" || (!location.hash && navigator.language.startsWith("zh"));
+      let play = !matchMedia("(prefers-reduced-motion:reduce)").matches;
+      let src = null,
+        loadTimer;
+      let activeTrial = "preview";
+      function protocol(mode) {
+        activeTrial = mode;
+        document.querySelectorAll("[data-mode]").forEach((button) =>
+          button.setAttribute("aria-pressed", String(button.dataset.mode === mode))
+        );
+        document.querySelectorAll("[data-trial]").forEach((node) => {
+          node.hidden = node.dataset.trial !== mode;
+        });
+        const page = zh
+          ? "research.md#" + (mode === "headless" ? "自有宿主对照" : "双-panda-交接")
+          : mode === "headless" ? "portable.md#portable-capture-benchmarks" : "handover.md#measured-results";
+        $("methods").href = "https://github.com/LaiLi-L/Sim2Hand/blob/v1.2.0/docs/" + page;
+      }
+      document.querySelectorAll("[data-mode]").forEach((button) => {
+        button.onclick = () => protocol(button.dataset.mode);
+      });
+      function locale() {
+        document.documentElement.lang = zh ? "zh-CN" : "en";
+        document.querySelectorAll("[data-zh]").forEach((el) => {
+          el.dataset.en ??= el.textContent;
+          el.textContent = zh ? el.dataset.zh : el.dataset.en;
+        });
+        document
+          .querySelectorAll("[data-plot]")
+          .forEach((el) => (el.hidden = el.dataset.plot !== (zh ? "zh" : "en")));
+        $("language").textContent = zh ? "EN" : "中文";
+        $("close").setAttribute("aria-label", zh ? "关闭" : "Close");
+        protocol(activeTrial);
+      }
+      function sync() {
+        const label = play ? (zh ? "全部暂停" : "Pause all") : zh ? "全部播放" : "Play all";
+        $("toggle").querySelector("span").textContent = label;
+        $("toggle").setAttribute("aria-label", label);
+        $("state").setAttribute("d", play ? "M4 3h4v14H4zM12 3h4v14h-4z" : "M5 3l12 7-12 7Z");
+        videos.forEach((v) => {
+          if (play && !document.hidden && !$("media").open)
+            v.play().catch(() => {
+              if (play && !document.hidden && !$("media").open) {
+                play = false;
+                sync();
+              }
+            });
+          else v.pause();
+        });
+      }
+      $("language").onclick = () => {
+        zh = !zh;
+        locale();
+        sync();
+      };
+      $("toggle").onclick = () => {
+        play = !play;
+        sync();
+      };
+      document.addEventListener("visibilitychange", sync);
+      function open(view, label, full) {
+        $("host").replaceChildren(view);
+        $("title").textContent = label;
+        $("media").classList.toggle("full", full);
+        $("media").showModal();
+        sync();
+      }
+      function handover() {
+        const screen = document.createElement("iframe");
+        screen.className = "pending";
+        screen.title = "Sim2Hand";
+        screen.setAttribute("sandbox", "allow-scripts");
+        const data = $("episode").textContent.trim(),
+          hash = zh ? "#zh" : "#en";
+        if (data && !data.startsWith("__")) {
+          const raw = atob(data);
+          const bytes = Uint8Array.from(raw, (c) => c.charCodeAt(0));
+          src = URL.createObjectURL(new Blob([bytes], { type: "text/html;charset=UTF-8" }));
+          screen.src = src + hash;
+        } else screen.src = "results/panda/showcase.html" + hash;
+        $("loading").hidden = false;
+        $("download").hidden = true;
+        $("pending").hidden = false;
+        loadTimer = setTimeout(() => {
+          $("loading").hidden = true;
+          $("download").hidden = false;
+        }, 3000);
+        open(screen, zh ? "双臂交接" : "Dual Panda handover", true);
+      }
+      window.addEventListener("message", (e) => {
+        const frame = $("host").querySelector("iframe");
+        if (!frame || e.source !== frame.contentWindow || e.data !== "sim2hand.player.ready") return;
+        clearTimeout(loadTimer);
+        frame.classList.remove("pending");
+        $("pending").hidden = true;
+      });
+      $("inspect").onclick = handover;
+      cards.forEach((btn, j) => {
+        btn.onclick = () => {
+          const clip = videos[j].cloneNode(false);
+          clip.controls = true;
+          clip.muted = true;
+          clip.loop = true;
+          clip.currentTime = videos[j].currentTime;
+          open(clip, btn.innerText.split("\n").join(" · "), false);
+          if (play) clip.play().catch(() => {});
+        };
+      });
+      $("close").onclick = () => $("media").close();
+      $("media").addEventListener("close", () => {
+        clearTimeout(loadTimer);
+        $("pending").hidden = true;
+        $("host").replaceChildren();
+        if (src) {
+          URL.revokeObjectURL(src);
+          src = null;
+        }
+        sync();
+      });
+      $("media").addEventListener("click", (e) => {
+        if (e.target === $("media")) $("media").close();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.code === "Space" && e.target === document.body && !$("media").open) {
+          e.preventDefault();
+          $("toggle").click();
+        }
+      });
+      locale();
+      for (const v of videos) {
+        v.muted = true;
+        // In the single-file demo the video metadata can arrive before this script.
+        const poster = () => {
+          if (!play) v.currentTime = Number(v.dataset.poster);
+        };
+        if (v.readyState >= 1) poster();
+        else v.addEventListener("loadedmetadata", poster, { once: true });
+      }
+      sync();
+    </script>
+  </body>
+</html>

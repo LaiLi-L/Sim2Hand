@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    __FAVICON__
+    <title>Sim2Hand · 示范工作台</title>
+    <style>
+      __STYLE__
+    </style>
+  </head>
+  <body>
+    <header class="chrome">
+      <button id="skip" class="sr">跳到运行操作</button>
+      <div class="brand">__BRAND__<i>Studio</i></div>
+      <nav aria-label="工作流" inert>
+        <button data-op="collect" class="tab">__ICON_capture__采集示范</button>
+        <button data-op="render" class="tab">__ICON_layers__离线补图</button>
+        <button data-op="inspect" class="tab">__ICON_chart__检查数据</button>
+        <button data-op="doctor" class="tab">__ICON_chip__显存诊断</button>
+      </nav>
+      <div class="tools">
+        <small class="local"><span class="dot"></span>仅在本机运行</small>
+        <button class="flat" id="language"></button>
+        <button class="flat" id="exit">__ICON_exit__关闭工作台</button>
+      </div>
+    </header>
+    <section id="job" class="panel status" hidden aria-live="polite">
+      <div class="row">
+        <h2 id="jobTitle"></h2>
+        <div class="row">
+          <div id="follow" class="row"></div>
+          <button id="dismiss" class="tool" aria-label="隐藏任务状态" title="隐藏任务状态" hidden>__ICON_close__</button>
+        </div>
+      </div>
+      <div class="statusBody" id="jobBody"></div>
+      <progress id="progress" hidden aria-labelledby="jobTitle"></progress>
+      <div id="diagnosis" hidden>
+        <div id="diagbars"></div>
+        <div id="diagnostic" class="diagnostic"></div>
+        <details class="hostHelp" id="optionalSetup" hidden></details>
+      </div>
+    </section>
+    <section id="viewer" class="panel" hidden>
+      <div class="row reportBar">
+        <h2 id="viewerTitle">检查报告</h2>
+        <div class="tabs" id="outputs" hidden>
+          <button class="tab" data-output="report" aria-controls="report">检查报告</button>
+          <button class="tab" data-output="playback" aria-controls="report">同步回放</button>
+        </div>
+        <div class="row">
+          <a id="newTab" target="_blank" rel="noopener">单独打开 ↗</a
+          ><a id="saveReport" download="sim2hand.html">下载 HTML</a
+          ><button class="flat" id="hideViewer">收起</button>
+        </div>
+      </div>
+      <iframe id="report" title="关联图像与轨迹报告" sandbox="allow-scripts"></iframe>
+    </section>
+    <main class="desk" aria-busy="true" inert>
+      <div id="workspace">
+        <aside class="settings">
+          <div class="strip row">
+            <h1 id="title" tabindex="-1">参数设置</h1>
+            <button class="flat" id="import">__ICON_upload__载入配置</button>
+            <input id="file" type="file" accept="application/json,.json" hidden />
+          </div>
+          <section class="panel" id="form">
+            <div class="block" id="backendBlock">
+              <div class="row">
+                <h2>选择环境</h2>
+                <small id="envMode">运行公共示例</small>
+              </div>
+              <div class="choices" id="backends">
+                <button class="on" data-backend="cpu">CPU 入门</button
+                ><button data-backend="isaac">Isaac Sim</button
+                ><button data-backend="robosuite">MuJoCo</button>
+              </div>
+              <button data-backend="host" id="boundHost" hidden></button>
+              <p class="help" id="envHint"></p>
+              <details class="hostHelp" id="hostHelp">
+                <summary>接入自己的脚本</summary>
+                <p>在终端生成示例，无需安装仿真器。</p>
+                <div class="command"><code>s2h init --out quickstart</code></div>
+                <p>按 quickstart/README.md 配置所选环境，在当前目录继续。</p>
+                <h3>Isaac Sim</h3>
+                <p>先在 CPU 检查相机配置，再用工作台打开可信脚本。</p>
+                <div class="command"><code>s2h preflight quickstart/cameras.json <span>--mount</span> pusher</code></div>
+                <div class="command"><code>s2h ui <span>--host</span> quickstart/isaac.py</code></div>
+                <h3>MuJoCo</h3>
+                <p>安装 mujoco 后在 CPU 录制关节状态和控制命令，再生成检查报告。</p>
+                <div class="command"><code>python quickstart/mujoco.py <span>--out</span> runs/arm</code></div>
+                <div class="command"><code>s2h inspect runs/arm <span>--html</span> runs/arm/report.html</code></div>
+                <p>已有控制循环？参考对应脚本的 record()，接入适配器和录制钩子，保留自己的仿真步进。</p>
+              </details>
+            </div>
+            <div class="block" id="inputBlock" hidden>
+              <label for="source">选择源数据</label
+              ><select id="source"></select>
+              <div class="hint" id="sourceHint"></div>
+            </div>
+            <div class="block" id="exportOptions" hidden>
+              <label class="check"><input type="checkbox" id="exportCheck" aria-describedby="exportHint" />预检 LeRobot 数据配对</label>
+              <p class="hint" id="exportHint">原始录制只检查状态和动作。选择已合并的数据可同时检查图像。无需安装 LeRobot。</p>
+              <div id="legacyField" hidden>
+                <label class="check"><input type="checkbox" id="legacyAck" />仅限 Cobot RGB，我确认数据在控制更新后稀疏采样</label>
+              </div>
+              <div id="exportTaskField" hidden>
+                <label for="exportTask">任务描述（可选）</label>
+                <input id="exportTask" type="text" placeholder="沿用录制时的任务" />
+              </div>
+            </div>
+            <details class="block" id="renderOptions" hidden>
+              <summary><span>渲染设置</span> <small id="renderMode"></small></summary>
+              <label class="check"><input type="checkbox" id="reuse" aria-describedby="reuseHint" />复用渲染进程</label>
+              <p class="hint" id="reuseHint">相同分辨率的视角依次共用一台训练相机，减少重复启动。显存吃紧时，取消勾选以逐路独立启动。</p>
+            </details>
+            <div class="block" id="doctorBlock" hidden>
+              <h2>检查电脑能否采集</h2>
+              <p class="help">默认仅读取设备、环境和可用资源，不启动仿真器。</p>
+              <label class="check"><input id="probe" type="checkbox" />用所选场景逐级测量显存</label>
+              <p class="hint">探针打开 Isaac 窗口，依次测量预览、每路相机和图像写入。忙碌或余量不足时停止。</p>
+              <div id="probeSelection" hidden>
+                <label for="probeSource">场景来源</label>
+                <select id="probeSource"></select>
+                <p class="hint" id="setupHint" hidden>运行已绑定脚本的初始化代码，到第一次挂接时退出。探针在独立进程里测量临时场景。</p>
+              </div>
+              <details class="hostHelp" id="watchOptions" hidden>
+                <summary>连续读图测试</summary>
+                <div class="grid2">
+                  <div class="field">
+                    <label for="watchFrames">观测组数</label>
+                    <input id="watchFrames" type="number" min="1" max="600" value="24">
+                  </div>
+                  <div class="field">
+                    <label for="targetHz">目标频率 / Hz</label>
+                    <input id="targetHz" type="number" min="0.001" max="1000" step="any" placeholder="跟随采集">
+                  </div>
+                </div>
+                <p>每组读回全部相机。至少 16 组可检查显存趋势。</p>
+              </details>
+            </div>
+            <div class="field" id="variantSet" hidden>
+              <label for="variant">示例场景</label
+              ><select id="variant">
+                <option value="panda">双 Panda · 空中交接与分拣</option>
+                <option value="desk">桌面抓放 · 双腕相机</option>
+                <option value="bench">侧视工位 · 横梁挂载</option>
+              </select>
+            </div>
+            <div class="block" id="configBlock">
+              <div class="row">
+                <h2>录制设置</h2>
+                <small id="freq"></small>
+              </div>
+              <div id="isaacSettings" hidden>
+                <div class="field">
+                  <label for="preset">运行方式</label
+                  ><select id="preset">
+                    <option value="low-vram">低显存 · 保留交互预览</option>
+                    <option value="minimal">最小开销 · 无窗口脚本</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid2">
+                <div class="field">
+                  <label for="steps">控制步数</label
+                  ><input id="steps" type="number" step="1" min="1" max="36000" value="180" />
+                </div>
+                <div class="field">
+                  <label for="hz">状态采样率</label>
+                  <div class="unit">
+                    <input id="hz" type="number" min="0.1" max="60" step=".1" value="20" /><span>Hz</span>
+                  </div>
+                </div>
+              </div>
+              <div class="field" id="previewSet" hidden>
+                <div class="row"><label for="fps">预览刷新上限</label><code id="fpsText"></code></div>
+                <input aria-label="预览刷新率" type="range" id="fps" min="0" max="60" step="any" value="15" />
+              </div>
+              <details id="advanced">
+                <summary>高级设置</summary>
+                <div id="savePreviewField" hidden>
+                  <label class="check"><input type="checkbox" id="savePreview" aria-describedby="previewWarning" />录制视口用于回放</label>
+                  <p class="hint">增加读回开销。集齐三路图像后可同步回放，最多 180 个采样点。</p>
+                </div>
+                <div class="grid2">
+                  <div class="field">
+                    <label for="queue">队列帧数上限</label
+                    ><input type="number" id="queue" value="128" min="1" max="65536" />
+                  </div>
+                  <div class="field">
+                    <label for="bytes">队列容量 / MiB</label
+                    ><input type="number" id="bytes" value="8" min=".01" max="512" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="timeout">写盘背压超时 / 秒</label
+                  ><input type="number" id="timeout" value="5" min=".1" max="120" />
+                </div>
+              </details>
+            </div>
+            <div class="field" id="widthSet" hidden>
+              <label for="width">训练图像分辨率</label
+              ><select id="width">
+                <option value="320">320 × 240</option>
+                <option value="640">640 × 480</option>
+                <option value="960">960 × 720</option>
+                <option value="1280">1280 × 960</option>
+              </select>
+            </div>
+            <div class="block" id="cameraBlock" hidden>
+              <div class="row">
+                <h2 id="camTitle">训练相机</h2>
+                <small id="camSize"></small>
+              </div>
+              <div id="cameras"></div>
+              <div class="hint" id="camHint" role="status"></div>
+              <button id="deferTraining" class="flat" hidden>仅将训练专用相机改为补图</button>
+              <details id="optics" class="hostHelp" hidden>
+                <summary>调整补图机位</summary>
+                <div class="field"><label for="lens">相机</label><select id="lens"></select></div>
+                <div class="field"><label for="mount">挂点</label><select id="mount"></select></div>
+                <div class="grid2">
+                  <div class="field"><label for="lensWidth">宽度 / px</label>
+                    <input id="lensWidth" type="number" min="16" max="8192" step="1"></div>
+                  <div class="field"><label for="lensHeight">高度 / px</label>
+                    <input id="lensHeight" type="number" min="16" max="8192" step="1"></div>
+                </div>
+                <div class="field"><label for="focal">焦距 / px</label>
+                  <input id="focal" type="number" step="any" min="0.001"></div>
+                <div class="row" id="scaleButtons">
+                  <small>保持视角</small>
+                  <button class="flat" data-scale="0.5">½×</button>
+                  <button class="flat" data-scale="1">1×</button>
+                  <button class="flat" data-scale="2">2×</button>
+                </div>
+                <div class="field"><label for="eye">位置 · x, y, z / m</label><input id="eye" autocomplete="off"></div>
+                <div class="field"><label for="aim">瞄准点 · x, y, z / m</label><input id="aim" autocomplete="off"></div>
+                <details id="clipSettings">
+                  <summary>方向与裁剪</summary>
+                  <div class="field"><label for="viewUp">向上方向 · x, y, z</label>
+                    <input id="viewUp" autocomplete="off"></div>
+                  <div class="grid2">
+                    <div class="field"><label for="clipNear">近裁剪 / m</label>
+                      <input id="clipNear" type="number" step="any" min="0"></div>
+                    <div class="field"><label for="clipFar">远裁剪 / m</label>
+                      <input id="clipFar" type="number" step="any" min="0"></div>
+                  </div>
+                </details>
+                <p>坐标相对于挂点。修改仅用于这一版补图。涉及策略输入时，请单独验证。</p>
+                <button id="resetLens" class="flat">恢复原机位</button>
+              </details>
+            </div>
+            <details id="budgetBlock" class="block" hidden>
+              <summary><span>资源预留</span> <small id="budgetLabel"></small></summary>
+              <div class="grid2">
+                <div class="field">
+                  <label for="reserve">显存预留 / MiB</label>
+                  <input id="reserve" type="number" step="1" min="0" value="1200" />
+                </div>
+                <div class="field">
+                  <label for="disk">磁盘预留 / MiB</label>
+                  <input id="disk" type="number" step="1" min="0" value="1024" />
+                </div>
+              </div>
+              <p class="help">检查启动时的可用余量。工作台与配置中的预留值取较大者。</p>
+            </details>
+          </section>
+        </aside>
+        <div class="stage" id="stage">
+          <div class="strip row">
+            <strong id="sceneName" tabindex="-1">CPU</strong>
+            <div class="row">
+              <small id="reference" hidden>参考帧 · 非实时</small>
+              <button class="tool" id="toggleTiming" aria-pressed="false" aria-label="采样时序" title="采样时序" hidden>__ICON_clock__</button>
+            </div>
+          </div>
+          <section class="canvas">
+            <section id="timing" hidden aria-label="采样时序">
+              <div class="timingHead">
+                <div><small>控制编号</small><output id="tickId" for="cycle"></output></div>
+                <div><small>目标时间</small><output id="targetTime" for="cycle"></output></div>
+                <div><small>采样时间</small><output id="sampleTime" for="cycle"></output></div>
+              </div>
+              <div class="timingChart">
+                <div class="row"><strong>控制步 <code id="tickWindow"></code></strong><code id="controlRate"></code></div>
+                <svg id="ticks" viewBox="0 0 480 122" preserveAspectRatio="none" aria-hidden="true"></svg>
+                <div class="row"><strong>采样点</strong><code id="recordRate"></code></div>
+              </div>
+              <div class="frameBar">
+                <button class="tool" id="prevSample" aria-label="上一个样本" title="上一个样本">__ICON_prev__</button>
+                <input id="cycle" type="range" min="0" value="0" step="1" aria-label="预览样本" />
+                <button class="tool" id="nextSample" aria-label="下一个样本" title="下一个样本">__ICON_next__</button>
+                <output id="cycleId" for="cycle"></output>
+              </div>
+              <small>到达目标时间后，在第一个已完成的控制步采样。</small>
+            </section>
+            <div id="views" hidden>
+              <button class="cameraShot" data-angle="preview" aria-pressed="true">
+                <img src="data:image/jpeg;base64,__PANDA_PREVIEW__" alt="" /><span>操作视口</span
+                ><b id="mode-preview"></b>
+              </button>
+              <button class="cameraShot" data-angle="high" aria-pressed="false">
+                <img src="data:image/jpeg;base64,__PANDA_HIGH__" alt="" /><span>俯视</span
+                ><b id="mode-high"></b>
+              </button>
+              <button class="cameraShot" data-angle="left" aria-pressed="false">
+                <img src="data:image/jpeg;base64,__PANDA_LEFT__" alt="" /><span>左侧</span
+                ><b id="mode-left"></b>
+              </button>
+              <button class="cameraShot" data-angle="right" aria-pressed="false">
+                <img src="data:image/jpeg;base64,__PANDA_RIGHT__" alt="" /><span>右侧</span
+                ><b id="mode-right"></b>
+              </button>
+            </div>
+            <section id="framing" hidden>
+              <div class="frameBar">
+                <label for="viewSelect">取景预览</label><select id="viewSelect"></select>
+                <small id="frameSpecs"></small>
+              </div>
+              <div class="frameArea"><canvas id="points" role="img" aria-label="物体和关节挂点投影"></canvas></div>
+              <div id="frameLegend"></div>
+              <div class="frameBar">
+                <button type="button" id="playPoints" aria-pressed="false">播放</button>
+                <output id="pointId" for="scrub"></output>
+                <input id="scrub" type="range" aria-label="预览样本" min="0" step="1" />
+                <output id="pointTime" for="scrub"></output>
+              </div>
+              <div class="frameInfo">
+                <button type="button" id="nextOutside" hidden></button>
+                <small id="frameNote"></small>
+              </div>
+            </section>
+            <svg
+              id="drawing"
+              class="diagram"
+              viewBox="0 0 356 144"
+              role="img"
+              aria-label="工作流示意图"
+            ></svg>
+            <div id="emptyPlan" hidden>
+              __ICON_folder__
+              <p id="planNotice"></p>
+              <button id="captureFirst">前往采集 __ICON_arrow__</button>
+            </div>
+          </section>
+          <section class="panel codePanel">
+            <div class="row">
+              <div class="tabs">
+                <button class="on" data-tab="cli">终端</button><button data-tab="python">Python</button
+                ><button data-tab="json">JSON</button>
+              </div>
+              <div class="row">
+                <button class="flat" id="copy" disabled>__ICON_copy__<span id="copyLabel" aria-live="polite">复制</span></button>
+                <button class="tool" id="expandCode" aria-pressed="false" aria-label="展开代码" title="展开代码">__ICON_solo__</button>
+              </div>
+            </div>
+            <pre id="code" tabindex="0" aria-label="命令与配置" aria-describedby="codeNote"></pre>
+            <small id="codeNote"></small>
+          </section>
+        </div>
+        <aside class="rail">
+          <section class="preview" id="plan">
+            <div class="strip row">
+              <h2>运行计划</h2>
+              <span class="chip" id="chip">CPU</span>
+            </div>
+            <h2 id="summary"></h2>
+            <div class="stats" id="stats"></div>
+            <div id="distribution" hidden>
+              <div class="row"><span id="liveCount"></span><span id="laterCount"></span></div>
+              <div class="split" aria-hidden="true"><i></i></div>
+            </div>
+            <p id="explanation"></p>
+            <p id="previewWarning" class="hint" role="status" hidden></p>
+            <button id="probePlan" class="flat" hidden>__ICON_chip__诊断此场景</button>
+          </section>
+          <section class="panel fileList">
+            <div class="row">
+              <h2>工作区数据 <small id="total"></small></h2>
+              <button class="flat" id="refresh">__ICON_refresh__刷新</button>
+            </div>
+            <div class="directory">__ICON_folder__<code id="root"></code></div>
+            <input type="search" id="filter" hidden placeholder="按名称或类型筛选" aria-label="按名称或类型筛选" autocomplete="off" />
+            <div id="library"></div>
+          </section>
+        </aside>
+      </div>
+      <div class="controls">
+        <div id="outputBlock">
+          <label for="out">输出名称</label>
+          <input type="text" id="out" placeholder="我的第一条示范" maxlength="80" autocomplete="off" aria-describedby="outHint" />
+          <small id="outHint"></small>
+        </div>
+        <div class="hint" id="error" hidden role="alert"></div>
+        <div class="actions">
+          <button class="tool" id="jump" aria-label="预览与代码" title="预览与代码">__ICON_eye__</button>
+          <button class="primary" id="start" disabled><span id="runLabel">开始采集</span>__ICON_arrow__</button
+          ><button id="download" disabled>导出配置</button>
+        </div>
+      </div>
+    </main>
+    <script>
+      __LOCALE__;
+      __STUDIO_LOGIC__;
+    </script>
+  </body>
+</html>

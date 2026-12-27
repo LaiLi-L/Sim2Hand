@@ -1,0 +1,22 @@
+.venv*/
+.work/
+*.local.json
+runs/
+benchmarks/*/
+!benchmarks/protocols/
+*.egg-info/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+*.inprogress
+*.log
+*.hdf5
+*.h5
+*.usd*
+SIM2HAND.md
+# Release bundles carry the camera archives and self-contained playback files.
+docs/results/**/*.zip
+docs/results/**/showcase.html

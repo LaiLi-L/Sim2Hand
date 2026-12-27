@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'"
+    />
+    __FAVICON__
+    <title>Sim2Hand · 轨迹检查</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #181b21;
+        background: #f5f6f8;
+        font:
+          14px/1.6 system-ui,
+          "Microsoft YaHei",
+          sans-serif;
+      }
+      main,
+      header > div {
+        max-width: 1200px;
+        margin: auto;
+        padding: 0 4vw;
+      }
+      header {
+        background: #181a1f;
+        color: white;
+      }
+      header > div,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      header > div {
+        height: 62px;
+      }
+      strong {
+        font-size: 18px;
+        letter-spacing: -0.4px;
+      }
+      strong b {
+        color: #8ab1ff;
+      }
+      em {
+        font: 12px monospace;
+        color: #b7beca;
+        letter-spacing: 1px;
+      }
+      h1 {
+        font-size: clamp(21px, 3.2vw, 34px);
+        line-height: 1.3;
+        letter-spacing: -1px;
+        margin: 8px 0 16px;
+      }
+      h2 {
+        font-size: 16px;
+        margin: 0;
+      }
+      small,
+      .muted {
+        color: #596474;
+        font-size: 12px;
+      }
+      .title {
+        padding: 26px 0 6px;
+      }
+      .tag {
+        letter-spacing: 1.2px;
+        font: bold 11px monospace;
+        color: #275bca;
+      }
+      .card {
+        background: white;
+        border: 1px solid #e0e4eb;
+        padding: 20px;
+        border-radius: 9px;
+        margin: 0 0 16px;
+        min-width: 0;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        margin: 0 0 18px;
+        gap: 12px;
+      }
+      .metric {
+        border-left: 2px solid #9abaf5;
+        padding-left: 14px;
+      }
+      .metric b {
+        display: block;
+        font:
+          600 22px/1.5 ui-monospace,
+          monospace;
+      }
+      button,
+      select {
+        background: white;
+        padding: 7px 11px;
+        border: 1px solid #d5dae1;
+        border-radius: 7px;
+        cursor: pointer;
+        color: inherit;
+        max-width: 100%;
+      }
+      button:hover {
+        background: #edf3ff;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      input {
+        accent-color: #3469df;
+        flex: 1;
+        min-width: 100px;
+      }
+      output,
+      code {
+        font:
+          13px ui-monospace,
+          monospace;
+        overflow-wrap: anywhere;
+      }
+      #frames {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+        gap: 10px;
+        margin: 16px 0;
+      }
+      #frames[data-views="single"] {
+        width: min(100%, 640px, 56vh);
+        margin-inline: auto;
+      }
+      #frames[data-views="grid"] {
+        max-height: max(320px, 53vh);
+        overflow-y: auto;
+      }
+      .camera-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        max-width: 100%;
+      }
+      #camera { max-width: min(220px, 100%); text-overflow: ellipsis }
+      .focus-view {
+        display: block;
+        width: 100%;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        padding: 0;
+        cursor: zoom-in;
+      }
+      .focus-view[aria-pressed="true"] { cursor: zoom-out }
+      .focus-view:focus-visible {
+        outline: 3px solid #86b4ff;
+        outline-offset: -3px;
+      }
+      figure {
+        margin: 0;
+        position: relative;
+        background: #16191e;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      img {
+        width: 100%;
+        display: block;
+        aspect-ratio: 4/3;
+        object-fit: contain;
+      }
+      figcaption {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 4px 8px;
+        font: 12px monospace;
+        color: white;
+        overflow-wrap: anywhere;
+        padding: 8px 10px;
+      }
+      figcaption [data-source] { color: #afcaff; font: 500 12px system-ui }
+      figcaption [data-source="live"] { color: #75dec0 }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 218px;
+        touch-action: pan-y;
+      }
+      #scene {
+        height: 248px;
+        background: #191c22;
+        border-radius: 9px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 16px;
+      }
+      .legend {
+        display: flex;
+        gap: 18px;
+        font-size: 12px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+      i {
+        display: inline-block;
+        width: 12px;
+        height: 3px;
+        vertical-align: middle;
+        margin-right: 5px;
+      }
+      dl {
+        margin: 12px 0 0;
+      }
+      dt {
+        font-size: 12px;
+        color: #596474;
+        margin-top: 12px;
+      }
+      dd {
+        margin: 3px 0;
+        overflow-wrap: anywhere;
+      }
+      .note {
+        background: #fff5df;
+        border-left: 3px solid #cf821f;
+        padding: 10px 14px;
+        margin: 10px 0;
+        overflow-wrap: anywhere;
+      }
+      .good {
+        background: #ddf4ec;
+        color: #06634e;
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-size: 12px;
+      }
+      #raw {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font: 12px/1.7 monospace;
+      }
+      #exportPlan summary { cursor: pointer; font-weight: 600; overflow-wrap: anywhere }
+      @media (min-width: 731px) {
+        #training, #caps {
+          display: grid;
+          grid-template-columns: minmax(132px, 22%) minmax(0, 1fr);
+          gap: 8px 18px;
+          border-top: 1px solid #e3e7ed;
+          padding-top: 14px;
+        }
+        #training > *, #caps > * { margin: 0; align-self: baseline }
+      }
+      footer {
+        padding: 10px 0 32px;
+        color: #596474;
+      }
+      @media (max-width: 730px) {
+        .metrics {
+          grid-template-columns: 1fr 1fr;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+        .card {
+          padding: 14px;
+        }
+        em {
+          letter-spacing: 0;
+        }
+        .row {
+          gap: 8px;
+        }
+        .metric b {
+          font-size: 18px;
+        }
+      }
+      header strong svg { display: block; height: 26px; width: auto; }
+      header strong {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      #language {
+        font: 600 12px system-ui;
+        color: #e1e7f1;
+        background: transparent;
+        border: 1px solid #626877;
+        padding: 4px 9px;
+      }
+      @media (max-width: 490px) {
+        header em {
+          display: none;
+        }
+      }
+      @media (max-width: 610px) {
+        #frames[data-views="grid"] {
+          grid-template-columns: none;
+          grid-auto-flow: column;
+          grid-auto-columns: 88%;
+          overflow-x: auto;
+          scroll-snap-type: x mandatory;
+        }
+        figure { scroll-snap-align: start }
+      }
+      #anomalies { margin: 12px 0; padding: 12px 14px; border-left: 3px solid #b86225; background: #fff8ec }
+      #anomalies p { margin: 4px 0 8px; font-size: 13px }
+      #jump { display: flex; gap: 6px; flex-wrap: wrap }
+      #jump button { font-variant-numeric: tabular-nums; font-size: 12px; padding: 4px 9px }
+      #jump button[aria-pressed="true"] { background: #784214; border-color:#784214; color: white }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <strong>__BRAND__</strong>
+        <div class="row"><em>INSPECTOR / OFFLINE</em><button id="language"></button></div>
+      </div>
+    </header>
+    <main>
+      <section class="title">
+        <div class="row">
+          <div class="tag" id="profile"></div>
+          <span class="good" id="status"></span>
+        </div>
+        <h1 id="task"></h1>
+      </section>
+      <section class="metrics" id="metrics"></section>
+      <details id="exportPlan" class="card" hidden>
+        <summary id="exportNumbers"></summary>
+        <dl id="training"></dl>
+      </details>
+      <section class="card">
+        <div class="row">
+          <div class="camera-heading">
+            <h2 id="label">逐帧检查</h2>
+            <select id="camera" hidden aria-label="选择视角"><option>全部视角</option></select>
+          </div>
+          <output id="clock"></output>
+        </div>
+        <div id="anomalies" hidden>
+          <strong id="anomalyTitle"></strong>
+          <p>跳转到对应的真实样本。先按分段核查时间戳和源控制步，再判断是否适合导出。</p>
+          <div id="jump"></div>
+        </div>
+        <div id="frames"></div>
+        <div class="row">
+          <button id="back" aria-label="上一帧">←</button><button id="play">播放</button
+          ><input type="range" id="seek" min="0" value="0" aria-label="采样位置" /><button
+            id="next"
+            aria-label="下一帧"
+          >
+            →</button
+          ><output id="sample"></output>
+        </div>
+        <small id="hint"></small>
+      </section>
+      <section class="grid">
+        <div class="card">
+          <div class="row">
+            <h2>状态与命令</h2>
+            <select id="axis" aria-label="选择通道"></select>
+          </div>
+          <div class="legend">
+            <span><i style="background: #305fcd"></i>实测状态</span
+            ><span id="cmd"><i style="background: #d85c20"></i>下发命令</span>
+          </div>
+          <canvas id="plot"></canvas><output id="readout"></output>
+          <div class="muted" id="semantics"></div>
+        </div>
+        <div class="card">
+          <div class="row">
+            <h2>时间与来源</h2>
+            <code id="segment"></code>
+          </div>
+          <dl id="details"></dl>
+        </div>
+      </section>
+      <section class="card">
+        <h2>数据能用于哪些操作</h2>
+        <dl id="caps"></dl>
+        <div id="warnings"></div>
+      </section>
+      <details class="card">
+        <summary>查看所选样本的原始数值</summary>
+        <pre id="raw"></pre>
+      </details>
+      <footer>
+        ← → 切换样本 · 曲线只显示代表帧，检查覆盖范围见报告。
+      </footer>
+    </main>
+    <script type="application/json" id="data">
+      __S2H_PAYLOAD__
+    </script>
+    <script>
+      "use strict";
+      __LOCALE__;
+
+      const $ = (id) => document.getElementById(id),
+        el = (tag, txt, parent) => {
+          const node = document.createElement(tag);
+          node.textContent = txt;
+          parent.append(node);
+          return node;
+        },
+        d = JSON.parse($("data").textContent),
+        images = d.thumbnails,
+        hasImages = Object.keys(images).length > 0,
+        rows = d.samples.filter((r) => !hasImages || images[r.id]),
+        fmt = (x, n = 3) => (x == null ? tr("未知") : Number(x).toFixed(n));
+      const pair = (id, k, v) => {
+        el("dt", k, $(id));
+        el("dd", v, $(id));
+      };
+      // Translate only the package's known status strings. Tasks, joint names,
+      // raw keys and external messages must retain their original spelling.
+      const known = new Map(Object.entries(messages).map(([zh, en]) => [en, zh]));
+      const describe = value => english ? value : (known.get(value) ?? value);
+      $("profile").textContent =
+        (d.synthetic ? tr("SYNTHETIC  /  合成示例") : d.backend || d.profile).toUpperCase() +
+        "  ·  " +
+        d.format;
+      $("task").textContent = d.task || tr("示范轨迹");
+      if (d.export_check) {
+        const plan = d.export_check;
+        $("exportPlan").hidden = false;
+        $("exportNumbers").textContent = [
+          tr("LeRobot 预检"), countLabel(plan.frames, " 行可导出"),
+          countLabel(plan.episodes, " 个分段"), countLabel(plan.rgb_images, " 张配对图像"),
+          tr("未调用加载器")
+        ].join("  ·  ");
+        pair("training", tr("导出任务"), plan.task);
+        pair("training", tr("每段行数"), plan.episode_lengths.join(" / "));
+        pair("training", tr("无下一条命令的段尾观测"), plan.omitted_terminal);
+        pair("training", tr("动作配对"), describe(plan.phase));
+        pair("training", tr("目标加载器"), plan.target);
+        const rate = plan.limitation.match(/^One ([\d.e+-]+) Hz command at each sampled observation\. Intermediate commands remain in the source episode\.$/);
+        const scope = !english && rate
+          ? "每个观测只配一条 " + rate[1] + " Hz 控制命令。其间的所有命令仍保留在原始轨迹中。"
+          : describe(plan.limitation);
+        pair("training", tr("适用范围"), scope);
+      }
+      $("status").textContent = d.errors?.length
+        ? tr("存在异常")
+        : d.missed || d.missing_ticks
+          ? tr("发现时钟缺口")
+          : d.anomaly_count ? tr("采样间隔需复核") : tr("结构检查通过");
+      for (const [label, value] of [
+        [tr("采样帧"), d.frames],
+        [tr("记录频率"), d.nominal_fps + " Hz"],
+        [tr("状态 / 动作"), d.state_dim + "D / " + d.action_dim + "D"],
+        [tr("已解码图像"), d.decoded || tr("未检查")],
+      ]) {
+        const m = el("div", "", $("metrics"));
+        m.className = "metric";
+        el("small", label, m);
+        el("b", value, m);
+      }
+      const panda = d.profile === "panda" || d.backend === "robosuite",
+        comparable = !panda && d.action_dim === d.state_dim &&
+          (!d.action_names || !d.joints || d.action_names.every((name,k)=>name===d.joints[k]));
+      $("cmd").hidden = !comparable;
+      $("semantics").textContent =
+        d.action_semantics + (panda ? tr(" · 关节状态与 OSC 命令单位不同，可分别切换通道。") : "");
+      for (let j = 0; j < d.state_dim; j++) {
+        const opt = el(
+          "option",
+          d.joints?.[j] ||
+            (j >= d.state_dim / 2 ? tr("右臂") : tr("左臂")) +
+              " · " +
+              (j % (d.state_dim / 2) === d.state_dim / 2 - 1
+                ? tr("夹爪")
+                : tr("关节 ") + ((j % (d.state_dim / 2)) + 1)),
+          $("axis"),
+        );
+        opt.value = j;
+      }
+      if (!comparable)
+        for (let j = 0; j < d.action_dim; j++) {
+          const label =
+            d.action_names?.[j] ||
+            (panda
+              ? (j >= 7 ? tr("右臂") : tr("左臂")) +
+                " · " +
+                ["dx", "dy", "dz", "rx", "ry", "rz", tr("夹爪")][j % 7]
+              : tr("通道 ") + j);
+          el("option", tr("命令 · ") + label, $("axis")).value = j + d.state_dim;
+        }
+      pair("details", tr("观测相位"), describe(d.phase));
+      if (d.image_layout === "recording" || d.image_layout === "merged")
+        pair("details", tr("训练图像"), d.image_layout === "recording"
+          ? tr("在线录制，待合并") : tr("已合并，来源见各相机标注"));
+      pair("details", tr("动作字段"), d.action_key);
+      pair(
+        "details",
+        tr("采样间隔范围"),
+        d.dt_range ? d.dt_range.map((t) => fmt(t * 1000, 2)).join(" – ") + " ms" : tr("未知"),
+      );
+      pair("details", tr("完整命令数"), d.controls ?? tr("历史文件未提供"));
+      pair("details", tr("漏采期限"), d.missed ?? tr("未知"));
+      if (d.queue) {
+        pair("details", tr("状态写入队列峰值"), d.queue.peak_frames+" / "+d.queue.frame_limit);
+        if (Number.isInteger(d.queue.waits))
+          pair("details",tr("背压等待"),d.queue.waits+" ×  ·  "+fmt(1000*d.queue.blocked_s,2)+" ms");
+      }
+      for (const [key, label] of Object.entries({
+        inspectable: tr("检查"),
+        renderable: tr("重新渲染"),
+        action_replayable: tr("动作回放"),
+        trainable: tr("训练数据读取"),
+      }))
+        pair("caps", label, describe(d.capabilities[key]));
+      for (const note of [
+        ...(d.errors || []),
+        ...d.notes.map(describe),
+        ...(d.negative ? [tr("错位反例已拒绝 · ") + d.negative.reason] : []),
+      ])
+        el("div", note, $("warnings")).className = "note";
+      const pics = [], camera = $("camera");
+      function selectView(index) {
+        camera.selectedIndex = index;
+        $("frames").dataset.views = index || pics.length === 1 ? "single" : "grid";
+        pics.forEach(({figure, button, img}, i) => {
+          const active = index === i + 1;
+          figure.hidden = index !== 0 && !active;
+          if (button) {
+            button.setAttribute("aria-pressed", String(active));
+            button.setAttribute("aria-label", active ? tr("全部视角") : tr("只看 ") + img.alt);
+          }
+        });
+      }
+      if (hasImages) {
+        camera.hidden = d.cameras.length < 2;
+        for (const [i, name] of d.cameras.entries()) {
+          const f = el("figure", "", $("frames"));
+          const button = camera.hidden ? null : el("button", "", f);
+          if (button) {
+            el("option", name, camera);
+            button.className = "focus-view";
+            button.onclick = () => {
+              selectView(camera.selectedIndex ? 0 : i + 1);
+              show(pos);
+              f.scrollIntoView({block: "nearest", inline: "nearest"});
+            };
+          }
+          const img = el("img", "", button || f);
+          img.alt = name;
+          pics.push({img, figure: f, button});
+          const caption = el("figcaption", "", f);
+          el("span", name, caption);
+          const source = d.image_sources?.[name];
+          if (source === "live" || source === "offline")
+            el("span", source === "live" ? tr("在线采集") : tr("离线补图"), caption).dataset.source = source;
+        }
+        selectView(0);
+        camera.onchange = () => {
+          selectView(camera.selectedIndex);
+          show(pos);
+        };
+      } else if (d.profile === "synthetic_cartesian") {
+        el("canvas", "", $("frames")).id = "scene";
+        $("label").textContent = tr("桌面坐标示意 · 合成数据");
+      } else el("div", tr("本次仅展示状态与命令，尚未附加训练图像。"), $("frames")).className = "note";
+      $("hint").textContent =
+        tr("显示 ") +
+        rows.length +
+        " / " +
+        countLabel(d.frames, " 个样本。播放按代表帧浏览，实际时间见右上角。");
+      function surface(id) {
+        let c = $(id),
+          w = c.clientWidth,
+          h = c.clientHeight,
+          scale = Math.min(2, devicePixelRatio || 1);
+        c.width = w * scale;
+        c.height = h * scale;
+        let g = c.getContext("2d");
+        g.scale(scale, scale);
+        g.font = "11px monospace";
+        return [g, w, h];
+      }
+      function scene(r) {
+        let [g, w, h] = surface("scene"),
+          s = Math.min(w / 0.88, h / 0.48);
+        g.translate(w / 2, h / 2);
+        g.strokeStyle = "#363b46";
+        for (let i = -10; i <= 10; i++) {
+          g.beginPath();
+          g.moveTo((i * s) / 10, -h);
+          g.lineTo((i * s) / 10, h);
+          g.moveTo(-w, (i * s) / 10);
+          g.lineTo(w, (i * s) / 10);
+          g.stroke();
+        }
+        for (let j of [0, 3]) {
+          g.strokeStyle = j ? "#91baf6" : "#56dcc1";
+          g.lineWidth = 2;
+          g.beginPath();
+          for (let p of rows.filter((p) => p.id <= r.id)) g.lineTo(p.q[j] * s, -p.q[j + 1] * s);
+          g.stroke();
+          g.fillStyle = g.strokeStyle;
+          let x = r.q[j] * s,
+            y = -r.q[j + 1] * s;
+          g.fillText(j ? "R" : "L", x - 3, y - 23);
+          for (let sign of [-1, 1]) g.fillRect(x + sign * s * r.q[j + 2] - 2, y - 13, 4, 26);
+        }
+        let o = r.objects[0];
+        g.fillStyle = "#ffbb63";
+        g.fillRect(o[0] * s - 7, -o[1] * s - 7, 14, 14);
+      }
+      function plot(r) {
+        let [g, w, h] = surface("plot"),
+          index = +$("axis").value,
+          isAction = index >= d.state_dim,
+          j = isAction ? index - d.state_dim : index,
+          series = comparable ? ["q", "action"] : [isAction ? "action" : "q"],
+          vals = d.samples.flatMap((p) => series.map((k) => p[k][j])),
+          lo = Math.min(...vals),
+          hi = Math.max(...vals);
+        $("cmd").hidden = !comparable && !isAction;
+        $("cmd").previousElementSibling.hidden = isAction;
+        let pad = Math.max((hi - lo) * 0.12, 0.0001);
+        lo -= pad;
+        hi += pad;
+        const x = (p) => 62 + ((w - 72) * p.id) / Math.max(1, d.frames - 1),
+          y = (v) => h - 26 - ((v - lo) / (hi - lo)) * (h - 46);
+        for (let i = 0; i < 5; i++) {
+          let v = lo + (i * (hi - lo)) / 4;
+          g.fillStyle = "#5e6879";
+          g.fillText(fmt(v, 4), 0, y(v) + 4);
+          g.strokeStyle = "#e3e7ed";
+          g.beginPath();
+          g.moveTo(59, y(v));
+          g.lineTo(w, y(v));
+          g.stroke();
+        }
+        series.forEach((k) => {
+          g.beginPath();
+          g.lineWidth = 2;
+          g.strokeStyle = k === "action" ? "#d85c20" : "#305fcd";
+          let prev = null;
+          for (let p of d.samples) {
+            if (prev === null || prev !== p.segment) g.moveTo(x(p), y(p[k][j]));
+            else g.lineTo(x(p), y(p[k][j]));
+            prev = p.segment;
+          }
+          g.stroke();
+        });
+        g.lineWidth = 1;
+        g.strokeStyle = "#1e273a";
+        g.beginPath();
+        g.moveTo(x(r), 12);
+        g.lineTo(x(r), h - 16);
+        g.stroke();
+        g.fillText("#" + r.id, Math.min(w - 40, x(r) - 5), h - 3);
+        $("readout").textContent = series
+          .map((k) => (k === "q" ? "q " : "u ") + fmt(r[k][j], 5))
+          .join("   ·   ");
+      }
+      let pos = 0,
+        timer;
+      const flags = d.anomalies || [];
+      if (flags.length) {
+        $("anomalies").hidden = false;
+        $("anomalyTitle").textContent = tr("时间异常") + "  ·  " + flags.length +
+          " / " + d.anomaly_count;
+        for (const a of flags) {
+          const idx = rows.findIndex(r=>r.id===a.id);
+          const label = [
+            a.id == null ? "seg " + a.segment : "#" + a.id,
+            a.code==="tail" ? tr("段尾缺口") : "",
+            a.dt_s != null ? fmt(1000*a.dt_s,2)+" ms" : "",
+            a.missing_ticks ? tr("缺步 ") + a.missing_ticks : "",
+            a.missed ? tr("漏采 ") + a.missed : ""
+          ].filter(Boolean).join(" · ");
+          const button = el("button",label,$("jump"));
+          button.disabled = idx < 0;
+          button.dataset.index = String(idx);
+          button.onclick = () => {
+            if (timer) $("play").click();
+            show(idx);
+          };
+        }
+      }
+      languageState = () => pos;
+      function show(idx) {
+        pos = Math.max(0, Math.min(rows.length - 1, idx));
+        let r = rows[pos];
+        for(const b of $("jump").children) b.setAttribute("aria-pressed",String(+b.dataset.index===pos));
+        $("seek").value = pos;
+        $("back").disabled = !pos;
+        $("next").disabled = pos === rows.length - 1;
+        $("sample").textContent = "sample #" + r.id;
+        $("clock").textContent =
+          "t = " + fmt(r.t, 4) + " s" + (r.control != null ? "   ·   cmd #" + r.control : "");
+        $("segment").textContent = r.segment != null ? "seg " + r.segment : "";
+        $("raw").textContent = JSON.stringify(r, null, 2);
+        if (hasImages) pics.forEach(({img, figure}, k) => {
+          if (!figure.hidden) img.src = "data:image/jpeg;base64," + images[r.id][k];
+        });
+        else if ($("scene")) scene(r);
+        plot(r);
+      }
+      $("seek").max = rows.length - 1;
+      $("seek").oninput = (e) => show(+e.target.value);
+      $("axis").onchange = () => show(pos);
+      $("back").onclick = () => show(pos - 1);
+      $("next").onclick = () => show(pos + 1);
+      $("play").onclick = () => {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+          $("play").textContent = tr("播放");
+        } else {
+          $("play").textContent = tr("暂停");
+          timer = setInterval(() => show((pos + 1) % rows.length), 195);
+        }
+      };
+      $("plot").onclick = (e) => {
+        let id = ((e.offsetX - 62) / Math.max(1, $("plot").clientWidth - 72)) * (d.frames - 1);
+        show(rows.reduce((k, p, i) => (Math.abs(p.id - id) < Math.abs(rows[k].id - id) ? i : k), 0));
+      };
+      addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && camera.selectedIndex > 0) {
+          selectView(0);
+          show(pos);
+          return;
+        }
+        if (["INPUT", "SELECT"].includes(e.target.tagName)) return;
+        if (e.key === "ArrowLeft") show(pos - 1);
+        if (e.key === "ArrowRight") show(pos + 1);
+      });
+      addEventListener("resize", () => show(pos));
+      show(Number(fragment?.[2] ?? 0));
+    </script>
+  </body>
+</html>

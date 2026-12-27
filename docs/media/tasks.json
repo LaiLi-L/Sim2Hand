@@ -1,0 +1,35 @@
+[
+  {
+    "task": "Stack",
+    "controls": 137,
+    "physics_steps": 3425,
+    "hz": 20,
+    "seconds": 6.85,
+    "final_success": true,
+    "success_frames": 23,
+    "first_success": 114,
+    "native_qpos_exact": true
+  },
+  {
+    "task": "TwoArmLift",
+    "controls": 92,
+    "physics_steps": 2300,
+    "hz": 20,
+    "seconds": 4.6,
+    "final_success": true,
+    "success_frames": 33,
+    "first_success": 59,
+    "native_qpos_exact": true
+  },
+  {
+    "task": "PickPlaceCan",
+    "controls": 171,
+    "physics_steps": 4275,
+    "hz": 20,
+    "seconds": 8.55,
+    "final_success": true,
+    "success_frames": 20,
+    "first_success": 151,
+    "native_qpos_exact": true
+  }
+]

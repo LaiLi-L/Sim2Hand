@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+    />
+    __FAVICON__
+    <title>Sim2Hand · 回放</title>
+    <style>
+      __STYLE__
+    </style>
+  </head>
+  <body>
+    <header class="chrome">
+      <div class="brand">__BRAND__</div>
+      <div class="crumb">__ICON_film__<span>回放</span></div>
+      <div class="tools">
+        <span id="pass"><i class="dot"></i><span id="outcome"></span></span>
+        <span class="sep"></span>
+        <button class="tool" id="about" title="数据来源和播放说明" aria-label="数据来源和播放说明">
+          __ICON_info__
+        </button>
+        <button class="tool" id="keys" title="快捷键" aria-label="快捷键">__ICON_keyboard__</button>
+        <button class="flat" id="language"></button>
+      </div>
+    </header>
+    <main id="deck">
+      <section class="monitor">
+        <div class="row toolbar">
+          <div class="row">
+            <h1 id="task"></h1>
+            <span id="simName">Isaac Sim</span>
+          </div>
+          <div class="row layoutTools">
+            <div class="row switcher">
+              <button
+                class="tool"
+                id="focus"
+                title="主视角与缩略图"
+                aria-label="主视角与缩略图"
+                aria-pressed="true"
+              >
+                __ICON_focus__
+              </button>
+              <button class="tool" id="grid" title="四宫格 (G)" aria-label="四宫格" aria-pressed="false">
+                __ICON_grid__
+              </button>
+              <button class="tool" id="solo" title="单视角 (F)" aria-label="单视角" aria-pressed="false">
+                __ICON_solo__
+              </button>
+            </div>
+            <button
+              class="tool"
+              id="togglePanel"
+              aria-controls="inspector"
+              aria-pressed="true"
+              aria-label="帧信息"
+              title="帧信息"
+            >
+              __ICON_panel__
+            </button>
+          </div>
+        </div>
+        <div class="visual" id="visual" data-view="focus">
+          <figure data-camera="0" role="button" tabindex="0" aria-pressed="true" aria-label="操作视角">
+            <img id="preview" alt="操作视角" draggable="false" />
+            <figcaption>操作视角</figcaption>
+            <span class="tag"><small>1</small></span
+            ><span class="src"></span>
+          </figure>
+          <figure data-camera="1" role="button" tabindex="0" aria-pressed="false" aria-label="俯视">
+            <img id="high" alt="俯视" draggable="false" />
+            <figcaption>俯视</figcaption>
+            <span class="tag"><small>2</small></span
+            ><span class="src"></span>
+          </figure>
+          <figure data-camera="2" role="button" tabindex="0" aria-pressed="false" aria-label="左腕相机">
+            <img id="left" alt="左腕相机" draggable="false" />
+            <figcaption>左腕相机</figcaption>
+            <span class="tag"><small>3</small></span
+            ><span class="src"></span>
+          </figure>
+          <figure data-camera="3" role="button" tabindex="0" aria-pressed="false" aria-label="右腕相机">
+            <img id="right" alt="右腕相机" draggable="false" />
+            <figcaption>右腕相机</figcaption>
+            <span class="tag"><small>4</small></span
+            ><span class="src"></span>
+          </figure>
+        </div>
+      </section>
+      <aside id="inspector">
+        <div class="row sideTitle">
+          <h2>帧信息</h2>
+          <span class="sample">#<b id="id"></b></span>
+        </div>
+        <div class="readouts">
+          <section class="moment">
+            <div class="row gripTitle"><span id="material"></span><strong id="contact"></strong></div>
+            <div id="grips" class="grips" hidden>
+              <span><i class="finger"></i><i class="finger"></i><span>左夹爪</span></span>
+              <span><i class="finger"></i><i class="finger"></i><span>右夹爪</span></span>
+            </div>
+            <div class="row chartTitle"><span id="heightLabel">方块高度</span><b id="z"></b></div>
+            <svg id="motion" role="img" aria-label="工件高度随仿真时间的变化"></svg>
+          </section>
+          <section class="numbers">
+            <div class="row"><span>仿真时间</span><b id="sim"></b></div>
+            <div class="row"><span>控制编号</span><b id="control"></b></div>
+            <div class="row"><span>物理步</span><b id="tick"></b></div>
+          </section>
+          <section class="memory">
+            <div class="row chartTitle"><span>整卡显存</span><b id="now"></b></div>
+            <svg id="graph" role="img" aria-label="采集进程起点至退出的整卡显存曲线及最近样本"></svg>
+            <div class="row limits"><small id="elapsed"></small><small id="peak"></small></div>
+          </section>
+        </div>
+      </aside>
+    </main>
+    <footer class="transport">
+      <div class="row buttons">
+        <div class="row playing">
+          <button class="tool" id="back" aria-label="上一帧" title="上一帧">__ICON_prev__</button>
+          <button class="primary" id="play" aria-label="播放" title="播放">
+            <span>__ICON_play__</span><span hidden>__ICON_pause__</span>
+          </button>
+          <button class="tool" id="forward" aria-label="下一帧" title="下一帧">__ICON_next__</button>
+          <button class="tool" id="loop" aria-label="循环" title="循环 (L)" aria-pressed="false">
+            __ICON_loop__
+          </button>
+          <time class="mono"><b id="timecode"></b><span id="duration"></span></time>
+          <select id="speed" aria-label="回放速度">
+            <option value=".25">0.25×</option>
+            <option value=".5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+          </select>
+        </div>
+        <div class="row chapters">
+          <select id="phase" aria-label="交接工件" hidden></select>
+          <div class="row jumps">
+            <button id="grasp">夹持</button><button id="handover" hidden>交接</button
+            ><button id="release">释放</button>
+          </div>
+        </div>
+      </div>
+      <div class="track" id="track">
+        <div id="scale"></div>
+        <canvas id="strip" aria-hidden="true"></canvas>
+        <div id="marks"></div>
+        <i id="needle"></i><output id="hover" hidden></output>
+        <input id="slider" type="range" min="0" value="0" aria-label="示范采样点" />
+      </div>
+      <div class="row legend">
+        <div id="summary"></div>
+        <span class="tips"
+          ><kbd>1–4</kbd> <span>切换视角</span><kbd>← →</kbd> <span>逐帧</span><kbd>Space</kbd>
+          <span>播放</span></span
+        >
+      </div>
+    </footer>
+    <dialog id="help">
+      <div class="row">
+        <h2 id="helpTitle"></h2>
+        <button class="tool" id="dismiss" aria-label="关闭">__ICON_close__</button>
+      </div>
+      <div id="keyList" hidden></div>
+      <section id="details">
+        <div class="row"><b>采集</b><span id="captureInfo">原有 Kit 视口 · 训练相机 0 路</span></div>
+        <div class="row">
+          <b id="viewsTitle">训练图像</b><span id="viewsInfo">独立进程 · 每次 1 路</span>
+        </div>
+        <p>通过相同采样编号关联视口、俯视和双腕图像。时间轴使用仿真时间，显存曲线使用实际墙钟时间。</p>
+        <p id="pandaNote" hidden>
+          双 Panda
+          用相向的夹爪交接工件。高度指当前工件中心到桌面的距离。接触栏显示采样时最后一个物理步的双指接触，任务判定使用完整的
+          120 Hz 接触记录。
+        </p>
+        <p>
+          预览来自可见视口的额外同步读回，冻结物理后获取。显存使用同一台机器的单调时钟，将回读时刻匹配至最近的
+          NVML 观测。包含系统和桌面占用，采样峰值为下界。本次演示单独运行，不计入 A–F 性能实验。
+        </p>
+        <p id="at"></p>
+        <p><span>轨迹摘要</span><code id="sha"></code></p>
+        <p><span>渲染版本</span><code id="ver"></code></p>
+      </section>
+    </dialog>
+    <script id="data" type="application/json">
+      __PAYLOAD__
+    </script>
+    <script>
+      "use strict";
+      __LOCALE__;
+      __PLAYER__
+    </script>
+  </body>
+</html>

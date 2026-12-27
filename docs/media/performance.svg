@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="448" viewBox="0 0 1280 448" role="img">
+<title>Device peak and total time for three paired runs</title>
+<rect width="1280" height="448" rx="10" fill="#fff"/>
+<g font-family="Inter, Segoe UI, Arial, Microsoft YaHei, sans-serif">
+<text x="28" y="37" font-size="18" fill="#414855" font-weight="550" text-anchor="start">Isaac Sim 5.1   /   Dual Panda   /   RTX 4060 Laptop 8 GB</text>
+<rect x="797" y="22" width="16" height="16" rx="2" fill="#c0c9d5"/>
+<text x="823" y="36" font-size="17" fill="#26303d" font-weight="400" text-anchor="start">Live cameras</text>
+<rect x="1003" y="22" width="16" height="16" rx="2" fill="#3365dd"/>
+<text x="1029" y="36" font-size="17" fill="#26303d" font-weight="400" text-anchor="start">Sim2Hand · serial</text>
+<path d="M28 58 L1252 58" stroke="#e4e8ed" stroke-width="1"/>
+<path d="M640 82 L640 371" stroke="#e4e8ed" stroke-width="1"/>
+<text x="28" y="101" font-size="24" fill="#10161d" font-weight="600" text-anchor="start">Peak device memory</text>
+<text x="602" y="101" font-size="18" fill="#707b8a" font-weight="400" text-anchor="end">MiB</text>
+<text x="28" y="141" font-size="17" fill="#475467" font-weight="500" text-anchor="start">1280 × 960</text>
+<text x="602" y="141" font-size="21" fill="#3365dd" font-weight="600" text-anchor="end">−29.55%</text>
+<rect x="28" y="154" width="429.188" height="23" rx="2" fill="#c0c9d5"/>
+<path d="M439.915 165.5 L470.617 165.5" stroke="#253041" stroke-width="1.5"/>
+<path d="M439.915 160 L439.915 171" stroke="#253041" stroke-width="1.5"/>
+<path d="M470.617 160 L470.617 171" stroke="#253041" stroke-width="1.5"/>
+<circle cx="470.617" cy="165.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="439.915" cy="165.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="457.188" cy="165.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<text x="482.617" y="171" font-size="17" fill="#172131" font-weight="550" text-anchor="start">3,854</text>
+<rect x="28" y="185" width="300.713" height="23" rx="2" fill="#3365dd"/>
+<path d="M327.232 196.5 L339.842 196.5" stroke="#253041" stroke-width="1.5"/>
+<path d="M327.232 191 L327.232 202" stroke="#253041" stroke-width="1.5"/>
+<path d="M339.842 191 L339.842 202" stroke="#253041" stroke-width="1.5"/>
+<circle cx="339.842" cy="196.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="328.713" cy="196.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="327.232" cy="196.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<text x="351.842" y="202" font-size="17" fill="#172131" font-weight="550" text-anchor="start">2,700</text>
+<text x="28" y="262" font-size="17" fill="#475467" font-weight="500" text-anchor="start">320 × 240</text>
+<text x="602" y="262" font-size="21" fill="#3365dd" font-weight="600" text-anchor="end">−6.94%</text>
+<rect x="28" y="275" width="319.447" height="23" rx="2" fill="#c0c9d5"/>
+<path d="M343.807 286.5 L350.956 286.5" stroke="#253041" stroke-width="1.5"/>
+<path d="M343.807 281 L343.807 292" stroke="#253041" stroke-width="1.5"/>
+<path d="M350.956 281 L350.956 292" stroke="#253041" stroke-width="1.5"/>
+<circle cx="350.956" cy="286.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="347.447" cy="286.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="343.807" cy="286.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<text x="362.956" y="292" font-size="17" fill="#172131" font-weight="550" text-anchor="start">2,869</text>
+<rect x="28" y="306" width="293.896" height="23" rx="2" fill="#3365dd"/>
+<path d="M318.047 317.5 L335.991 317.5" stroke="#253041" stroke-width="1.5"/>
+<path d="M318.047 312 L318.047 323" stroke="#253041" stroke-width="1.5"/>
+<path d="M335.991 312 L335.991 323" stroke="#253041" stroke-width="1.5"/>
+<circle cx="335.991" cy="317.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="318.047" cy="317.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="321.896" cy="317.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<text x="347.991" y="323" font-size="17" fill="#172131" font-weight="550" text-anchor="start">2,639</text>
+<path d="M28.0 351 L28.0 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="28.0" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="start">0</text>
+<path d="M150.5 351 L150.5 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="150.5" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="middle">1,100</text>
+<path d="M273.0 351 L273.0 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="273.0" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="middle">2,200</text>
+<path d="M395.5 351 L395.5 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="395.5" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="middle">3,300</text>
+<path d="M518.0 351 L518.0 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="518.0" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="middle">4,400</text>
+<path d="M28 351 L518 351" stroke="#c8cdd5" stroke-width="1"/>
+<text x="668" y="101" font-size="24" fill="#10161d" font-weight="600" text-anchor="start">Time to 900 images</text>
+<text x="1242" y="101" font-size="18" fill="#707b8a" font-weight="400" text-anchor="end">s</text>
+<text x="668" y="141" font-size="17" fill="#475467" font-weight="500" text-anchor="start">1280 × 960</text>
+<text x="1242" y="141" font-size="21" fill="#3365dd" font-weight="600" text-anchor="end">−39.45%</text>
+<rect x="668" y="154" width="375.616" height="23" rx="2" fill="#c0c9d5"/>
+<path d="M1001.674 165.5 L1113.739 165.5" stroke="#253041" stroke-width="1.5"/>
+<path d="M1001.674 160 L1001.674 171" stroke="#253041" stroke-width="1.5"/>
+<path d="M1113.739 160 L1113.739 171" stroke="#253041" stroke-width="1.5"/>
+<circle cx="1043.616" cy="165.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="1001.674" cy="165.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="1113.739" cy="165.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<text x="1125.739" y="171" font-size="17" fill="#172131" font-weight="550" text-anchor="start">1,073.2</text>
+<rect x="668" y="185" width="269.900" height="23" rx="2" fill="#3365dd"/>
+<path d="M841.725 196.5 L941.829 196.5" stroke="#253041" stroke-width="1.5"/>
+<path d="M841.725 191 L841.725 202" stroke="#253041" stroke-width="1.5"/>
+<path d="M941.829 191 L941.829 202" stroke="#253041" stroke-width="1.5"/>
+<circle cx="941.829" cy="196.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="841.725" cy="196.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="937.9" cy="196.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<text x="953.829" y="202" font-size="17" fill="#172131" font-weight="550" text-anchor="start">771.1</text>
+<text x="668" y="262" font-size="17" fill="#475467" font-weight="500" text-anchor="start">320 × 240</text>
+<text x="1242" y="262" font-size="21" fill="#ad500f" font-weight="600" text-anchor="end">+7.43%</text>
+<rect x="668" y="275" width="79.088" height="23" rx="2" fill="#c0c9d5"/>
+<path d="M742.625 286.5 L758.709 286.5" stroke="#253041" stroke-width="1.5"/>
+<path d="M742.625 281 L742.625 292" stroke="#253041" stroke-width="1.5"/>
+<path d="M758.709 281 L758.709 292" stroke="#253041" stroke-width="1.5"/>
+<circle cx="747.088" cy="286.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="758.709" cy="286.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="742.625" cy="286.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<text x="770.709" y="292" font-size="17" fill="#172131" font-weight="550" text-anchor="start">226.0</text>
+<rect x="668" y="306" width="84.967" height="23" rx="2" fill="#3365dd"/>
+<path d="M749.144 317.5 L753.536 317.5" stroke="#253041" stroke-width="1.5"/>
+<path d="M749.144 312 L749.144 323" stroke="#253041" stroke-width="1.5"/>
+<path d="M753.536 312 L753.536 323" stroke="#253041" stroke-width="1.5"/>
+<circle cx="752.967" cy="317.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="753.536" cy="317.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<circle cx="749.144" cy="317.5" r="3.0" fill="white" stroke="#263447" stroke-width="1.3"/>
+<text x="765.536" y="323" font-size="17" fill="#172131" font-weight="550" text-anchor="start">242.8</text>
+<path d="M668.0 351 L668.0 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="668.0" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="start">0</text>
+<path d="M790.5 351 L790.5 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="790.5" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="middle">350</text>
+<path d="M913.0 351 L913.0 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="913.0" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="middle">700</text>
+<path d="M1035.5 351 L1035.5 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="1035.5" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="middle">1,050</text>
+<path d="M1158.0 351 L1158.0 356" stroke="#c8cdd5" stroke-width="1"/>
+<text x="1158.0" y="376" font-size="14" fill="#6a7480" font-weight="400" text-anchor="middle">1,400</text>
+<path d="M668 351 L1158 351" stroke="#c8cdd5" stroke-width="1"/>
+<path d="M28 397 L1252 397" stroke="#e4e8ed" stroke-width="1"/>
+<text x="28" y="429" font-size="16" fill="#586371" font-weight="400" text-anchor="start">15 Hz preview  ·  3 cameras  ·  60 sim seconds</text>
+<text x="1252" y="429" font-size="16" fill="#586371" font-weight="400" text-anchor="end">Bars show medians. Dots show runs. Percentages use paired changes (n = 3).</text>
+</g></svg>

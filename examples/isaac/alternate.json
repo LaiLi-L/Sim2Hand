@@ -1,0 +1,14 @@
+[
+  {
+    "id": "inspection",
+    "parent": "world",
+    "offset": [0.58, -0.72, 0.61],
+    "look_at": [-0.045, 0.005, 0.105],
+    "resolution": [320, 240],
+    "fx_px": 296.0,
+    "projection": "pinhole",
+    "axes": "USD -Z forward, +Y up",
+    "consumers": ["training"],
+    "mode": "deferred"
+  }
+]

@@ -1,0 +1,453 @@
+{
+  "schema": "s2h.calibration.v1",
+  "width": 320,
+  "height": 240,
+  "trajectory_sha256": "1e4588bf0c0845675af8ad8fcc64362695eaffb2f6fe659a68a9481d0edada6e",
+  "settings": {
+    "source": "9e8609dba1e2ab9964b74f71841c4094182ead51402d89881219d1c7cb63ccfb",
+    "quality": {
+      "renderer": "PathTracing",
+      "spp": 8,
+      "denoiser": true,
+      "anti_aliasing": 0,
+      "subframes": 2,
+      "warmup": 3,
+      "jpeg": 90,
+      "implementation": "desk-r2",
+      "axes": "USD",
+      "pose_tolerance": [
+        0.001,
+        0.001,
+        0.001,
+        0.5
+      ]
+    },
+    "graphics": "d3d12",
+    "isaac": "5.1.0-rc.19+release.26219.9c81211b.gl",
+    "cameras": [
+      {
+        "id": "high",
+        "parent": "world",
+        "offset": [
+          0,
+          -0.79,
+          0.74
+        ],
+        "look_at": [
+          0,
+          0,
+          0.105
+        ],
+        "resolution": [
+          320,
+          240
+        ],
+        "fx_px": 290.0,
+        "projection": "pinhole",
+        "axes": "USD -Z forward, +Y up",
+        "consumers": [
+          "training"
+        ],
+        "mode": "deferred"
+      },
+      {
+        "id": "left",
+        "parent": "left_tool",
+        "offset": [
+          0.016,
+          -0.22,
+          0.025
+        ],
+        "look_at": [
+          0.016,
+          -0.055,
+          -0.14
+        ],
+        "resolution": [
+          320,
+          240
+        ],
+        "fx_px": 150.0,
+        "projection": "pinhole",
+        "axes": "USD -Z forward, +Y up",
+        "consumers": [
+          "training"
+        ],
+        "mode": "deferred"
+      },
+      {
+        "id": "right",
+        "parent": "right_tool",
+        "offset": [
+          -0.05,
+          -0.22,
+          0.025
+        ],
+        "look_at": [
+          -0.05,
+          -0.055,
+          -0.14
+        ],
+        "resolution": [
+          320,
+          240
+        ],
+        "fx_px": 150.0,
+        "projection": "pinhole",
+        "axes": "USD -Z forward, +Y up",
+        "consumers": [
+          "training"
+        ],
+        "mode": "deferred"
+      }
+    ]
+  },
+  "views": {
+    "online": {
+      "render_id": "ef9fb0ed48281dabed977dbddfdf6223cd1fabda32bf43ad0fca08cda0f0004f",
+      "positive": {
+        "high": {
+          "camera": "high",
+          "source_ids": 57,
+          "decoded": 57,
+          "max_errors": [
+            0.0,
+            0.0,
+            1.4442509599461356e-08,
+            0.0
+          ],
+          "physics_delta": 0,
+          "alignment": {
+            "eligible": 36,
+            "p95_px": 0.18656694292768883,
+            "best_lag": 0,
+            "median_px": {
+              "-1": 9.345185101348012,
+              "0": 0.10233807301701661,
+              "1": 9.345185101348012
+            },
+            "ids": [
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44
+            ]
+          }
+        },
+        "left": {
+          "camera": "left",
+          "source_ids": 57,
+          "decoded": 57,
+          "max_errors": [
+            0.0,
+            0.0,
+            1.4442509599461356e-08,
+            0.0
+          ],
+          "physics_delta": 0,
+          "alignment": {
+            "eligible": 22,
+            "p95_px": 1.5196020429788661,
+            "best_lag": 0,
+            "median_px": {
+              "-1": 29.781418707856236,
+              "0": 0.9792949770554512,
+              "1": 29.910699537373148
+            },
+            "ids": [
+              2,
+              3,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44
+            ]
+          }
+        },
+        "right": {
+          "camera": "right",
+          "source_ids": 57,
+          "decoded": 57,
+          "max_errors": [
+            0.0,
+            0.0,
+            1.4442509599461356e-08,
+            0.0
+          ],
+          "physics_delta": 0,
+          "alignment": {
+            "eligible": 16,
+            "p95_px": 1.2190894512813872,
+            "best_lag": 0,
+            "median_px": {
+              "-1": 29.781928808311857,
+              "0": 0.9313657453764327,
+              "1": 29.781928808311857
+            },
+            "ids": [
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34
+            ]
+          }
+        }
+      },
+      "rejected": {
+        "high_early": "Visual phase mismatch: lag=1, p95=9.482px, medians={-1: 18.68997753818029, 0: 9.346249215460354, 1: 0.10233807301701661}",
+        "high_late": "Visual phase mismatch: lag=-1, p95=9.482px, medians={-1: 0.10233807301701661, 0: 9.346249215460354, 1: 18.68997753818029}",
+        "left_early": "Visual phase mismatch: lag=1, p95=31.109px, medians={-1: 59.41851545643124, 0: 29.781418707856236, 1: 0.9792949770554512}",
+        "left_late": "Visual phase mismatch: lag=-1, p95=31.109px, medians={-1: 0.9792949770554512, 0: 29.781418707856236, 1: 59.550086451449715}",
+        "left_swapped": "Insufficient visible motion evidence: 2/10 usable samples",
+        "right_early": "Visual phase mismatch: lag=1, p95=30.778px, medians={-1: 59.74613959297932, 0: 29.977358405202555, 1: 0.9313657453764327}",
+        "right_late": "Visual phase mismatch: lag=-1, p95=30.778px, medians={-1: 0.9313657453764327, 0: 29.977358405202555, 1: 59.74613959297932}",
+        "right_swapped": "Insufficient visible motion evidence: 2/10 usable samples"
+      },
+      "opposite_mount": {
+        "left": {
+          "agrees_with": "right",
+          "best_lag": 0,
+          "p95_px": 1.2190894512813872
+        },
+        "right": {
+          "agrees_with": "left",
+          "best_lag": 0,
+          "p95_px": 1.5196020429788661
+        }
+      }
+    },
+    "serial": {
+      "render_id": "fc7e9fc6bab72f0e41117928af68478189d0980ea1a7d4f01e13ffbce72e1a3a",
+      "positive": {
+        "high": {
+          "camera": "high",
+          "source_ids": 57,
+          "decoded": 57,
+          "max_errors": [
+            0.0,
+            0.0,
+            1.4442509599461356e-08,
+            0.0
+          ],
+          "physics_delta": 0,
+          "alignment": {
+            "eligible": 36,
+            "p95_px": 0.1864901039379159,
+            "best_lag": 0,
+            "median_px": {
+              "-1": 9.34509290183852,
+              "0": 0.11175573875410091,
+              "1": 9.34509290183852
+            },
+            "ids": [
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44
+            ]
+          }
+        },
+        "left": {
+          "camera": "left",
+          "source_ids": 57,
+          "decoded": 57,
+          "max_errors": [
+            0.0,
+            0.0,
+            1.4442509599461356e-08,
+            0.0
+          ],
+          "physics_delta": 0,
+          "alignment": {
+            "eligible": 22,
+            "p95_px": 1.518516115075355,
+            "best_lag": 0,
+            "median_px": {
+              "-1": 29.781436689022243,
+              "0": 0.9768386544251406,
+              "1": 29.917335440836112
+            },
+            "ids": [
+              2,
+              3,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44
+            ]
+          }
+        },
+        "right": {
+          "camera": "right",
+          "source_ids": 57,
+          "decoded": 57,
+          "max_errors": [
+            0.0,
+            0.0,
+            1.4442509599461356e-08,
+            0.0
+          ],
+          "physics_delta": 0,
+          "alignment": {
+            "eligible": 16,
+            "p95_px": 1.253783474553649,
+            "best_lag": 0,
+            "median_px": {
+              "-1": 29.78402327841466,
+              "0": 0.9247797845580837,
+              "1": 29.78402327841466
+            },
+            "ids": [
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34
+            ]
+          }
+        }
+      },
+      "rejected": {
+        "high_early": "Visual phase mismatch: lag=1, p95=9.479px, medians={-1: 18.690067962810595, 0: 9.346329808800707, 1: 0.11175573875410091}",
+        "high_late": "Visual phase mismatch: lag=-1, p95=9.479px, medians={-1: 0.11175573875410091, 0: 9.346329808800707, 1: 18.690067962810595}",
+        "left_early": "Visual phase mismatch: lag=1, p95=31.109px, medians={-1: 59.41188923687659, 0: 29.781436689022243, 1: 0.9768386544251406}",
+        "left_late": "Visual phase mismatch: lag=-1, p95=31.109px, medians={-1: 0.9768386544251406, 0: 29.781436689022243, 1: 59.5500954443024}",
+        "left_swapped": "Insufficient visible motion evidence: 2/10 usable samples",
+        "right_early": "Visual phase mismatch: lag=1, p95=30.767px, medians={-1: 59.74666346393137, 0: 29.978457790598537, 1: 0.9247797845580837}",
+        "right_late": "Visual phase mismatch: lag=-1, p95=30.767px, medians={-1: 0.9247797845580837, 0: 29.978457790598537, 1: 59.74666346393137}",
+        "right_swapped": "Insufficient visible motion evidence: 2/10 usable samples"
+      },
+      "opposite_mount": {
+        "left": {
+          "agrees_with": "right",
+          "best_lag": 0,
+          "p95_px": 1.253783474553649
+        },
+        "right": {
+          "agrees_with": "left",
+          "best_lag": 0,
+          "p95_px": 1.518516115075355
+        }
+      }
+    }
+  }
+}

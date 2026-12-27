@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.zip -text
+*.whl -text
+*.png -text
+*.gif -text
+*.jpg -text
+*.mp4 -text
+# Public measurements and generated reports have byte-level checksums.
+docs/results/** -text

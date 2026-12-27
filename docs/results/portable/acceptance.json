@@ -1,0 +1,607 @@
+{
+  "schema": "s2h.acceptance.v1",
+  "scope": "Windows, Isaac Sim 5.1 and CPU data loaders. Summary of local checks. Models, scene snapshots and historical recordings are excluded.",
+  "cycles": [
+    {
+      "iteration": 0,
+      "training_views": 3,
+      "samples": 2,
+      "physics_steps": 48,
+      "host_prim_count": 5,
+      "same_prim_paths": true
+    },
+    {
+      "iteration": 1,
+      "training_views": 0,
+      "samples": 2,
+      "physics_steps": 48,
+      "host_prim_count": 5,
+      "same_prim_paths": true
+    },
+    {
+      "iteration": 2,
+      "training_views": 1,
+      "samples": 2,
+      "physics_steps": 48,
+      "host_prim_count": 5,
+      "same_prim_paths": true
+    },
+    {
+      "iteration": 3,
+      "training_views": 2,
+      "samples": 2,
+      "physics_steps": 48,
+      "host_prim_count": 5,
+      "same_prim_paths": true
+    },
+    {
+      "iteration": 4,
+      "training_views": 3,
+      "samples": 2,
+      "physics_steps": 48,
+      "host_prim_count": 5,
+      "same_prim_paths": true
+    }
+  ],
+  "recovery": {
+    "after_camera": "table-eye",
+    "failed_camera": "finger_cam",
+    "partial_samples": 7,
+    "reused": [
+      "table-eye"
+    ],
+    "matching_ids": true,
+    "decoded_each": 64,
+    "first_sha256_after": "8c660e96526a71ceceba3cb8a85af3bb1c803198ac69f779ca23d8e41290c398",
+    "prior_sha256": "8c660e96526a71ceceba3cb8a85af3bb1c803198ac69f779ca23d8e41290c398"
+  },
+  "calibration": {
+    "320": {
+      "render_id": "20379d3395aad266af27a3444ce7b552c9cc6ae3f6a70dfb0d95a614a12e2b77",
+      "positive": {
+        "high": {
+          "camera": "high",
+          "source_ids": 57,
+          "decoded": 57,
+          "max_errors": [
+            0.0,
+            0.0,
+            7.450580596923828e-08,
+            2.4148365394514667e-06
+          ],
+          "physics_delta": 0,
+          "alignment": {
+            "eligible": 29,
+            "p95_px": 0.29498800985995227,
+            "best_lag": 0,
+            "median_px": {
+              "-1": 7.257178808921567,
+              "0": 0.17893477886029246,
+              "1": 7.141386066758881
+            },
+            "ids": [
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35
+            ]
+          }
+        },
+        "left": {
+          "camera": "left",
+          "source_ids": 57,
+          "decoded": 57,
+          "max_errors": [
+            0.0,
+            0.0,
+            7.450580596923828e-08,
+            2.4148365394514667e-06
+          ],
+          "physics_delta": 0,
+          "alignment": {
+            "eligible": 31,
+            "p95_px": 0.7778930666317575,
+            "best_lag": 0,
+            "median_px": {
+              "-1": 27.47270818676018,
+              "0": 0.3220212533991561,
+              "1": 27.435694358763712
+            },
+            "ids": [
+              2,
+              3,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35
+            ]
+          }
+        },
+        "right": {
+          "camera": "right",
+          "source_ids": 57,
+          "decoded": 57,
+          "max_errors": [
+            0.0,
+            0.0,
+            7.450580596923828e-08,
+            2.4148365394514667e-06
+          ],
+          "physics_delta": 0,
+          "alignment": {
+            "eligible": 31,
+            "p95_px": 0.6031795366465895,
+            "best_lag": 0,
+            "median_px": {
+              "-1": 13.825657131382448,
+              "0": 0.5060695918632239,
+              "1": 14.481615069866315
+            },
+            "ids": [
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              53,
+              54
+            ]
+          }
+        }
+      },
+      "rejected": {
+        "high_early": "Visual phase mismatch: lag=1, p95=7.417px, medians={-1: 14.437521360858312, 0: 7.257178808921567, 1: 0.17893477886029246}",
+        "high_late": "Visual phase mismatch: lag=-1, p95=7.386px, medians={-1: 0.17445836673382278, 0: 7.141386066758881, 1: 14.28588779225234}",
+        "left_early": "Visual phase mismatch: lag=1, p95=32.506px, medians={-1: 53.244757669814696, 0: 27.47722446549855, 1: 0.3220212533991561}",
+        "left_late": "Visual phase mismatch: lag=-1, p95=31.297px, medians={-1: 0.3220212533991561, 0: 27.435209166386137, 1: 52.88256007540754}",
+        "left_swapped": "Visual phase mismatch: lag=-1, p95=118.881px, medians={-1: 86.99467313213114, 0: 90.21810024670208, 1: 93.41580874194015}",
+        "right_early": "Visual phase mismatch: lag=1, p95=21.426px, medians={-1: 26.91278727729163, 0: 13.825657131382448, 1: 0.48722839971473186}",
+        "right_late": "Visual phase mismatch: lag=-1, p95=21.119px, medians={-1: 0.48722839971473186, 0: 14.481615069866315, 1: 27.283500926790236}",
+        "right_swapped": "Visual phase mismatch: lag=1, p95=119.418px, medians={-1: 93.45244560604003, 0: 90.22978183339076, 1: 87.50790404870763}"
+      },
+      "opposite_mount": {
+        "left": {
+          "agrees_with": "right",
+          "best_lag": 0,
+          "p95_px": 0.6031795366465895
+        },
+        "right": {
+          "agrees_with": "left",
+          "best_lag": 0,
+          "p95_px": 0.7778930666317575
+        }
+      }
+    },
+    "1280": {
+      "render_id": "bf0363a2c563534a525ef662fa56b32a183d861e19556bf8cfd9547f94beec87",
+      "positive": {
+        "high": {
+          "camera": "high",
+          "source_ids": 57,
+          "decoded": 57,
+          "max_errors": [
+            0.0,
+            0.0,
+            7.450580596923828e-08,
+            2.4148365394514667e-06
+          ],
+          "physics_delta": 0,
+          "alignment": {
+            "eligible": 29,
+            "p95_px": 0.4199583646315349,
+            "best_lag": 0,
+            "median_px": {
+              "-1": 28.800963962999994,
+              "0": 0.32952286882773546,
+              "1": 28.815477525312126
+            },
+            "ids": [
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35
+            ],
+            "reference_p95_px": 0.10498959115788373,
+            "limit_px": 8.0,
+            "resolution": [
+              1280,
+              960
+            ],
+            "reference_resolution": [
+              320,
+              240
+            ]
+          }
+        },
+        "left": {
+          "camera": "left",
+          "source_ids": 57,
+          "decoded": 57,
+          "max_errors": [
+            0.0,
+            0.0,
+            7.450580596923828e-08,
+            2.4148365394514667e-06
+          ],
+          "physics_delta": 0,
+          "alignment": {
+            "eligible": 31,
+            "p95_px": 2.8983930795377613,
+            "best_lag": 0,
+            "median_px": {
+              "-1": 109.4488612232161,
+              "0": 1.3065882698835456,
+              "1": 109.0455277069259
+            },
+            "ids": [
+              2,
+              3,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35
+            ],
+            "reference_p95_px": 0.7245982698844403,
+            "limit_px": 8.0,
+            "resolution": [
+              1280,
+              960
+            ],
+            "reference_resolution": [
+              320,
+              240
+            ]
+          }
+        },
+        "right": {
+          "camera": "right",
+          "source_ids": 57,
+          "decoded": 57,
+          "max_errors": [
+            0.0,
+            0.0,
+            7.450580596923828e-08,
+            2.4148365394514667e-06
+          ],
+          "physics_delta": 0,
+          "alignment": {
+            "eligible": 31,
+            "p95_px": 1.7692929634191878,
+            "best_lag": 0,
+            "median_px": {
+              "-1": 55.50135084693564,
+              "0": 1.591392406035235,
+              "1": 57.038170714528796
+            },
+            "ids": [
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              53,
+              54
+            ],
+            "reference_p95_px": 0.44232324085479696,
+            "limit_px": 8.0,
+            "resolution": [
+              1280,
+              960
+            ],
+            "reference_resolution": [
+              320,
+              240
+            ]
+          }
+        }
+      },
+      "rejected": {
+        "high_early": "Visual phase mismatch: lag=1, p95=29.194px, medians={-1: 57.55376059637729, 0: 28.800963962999994, 1: 0.32952286882773546}",
+        "high_late": "Visual phase mismatch: lag=-1, p95=29.309px, medians={-1: 0.36639254232126917, 0: 28.8163510222061, 1: 57.608393556150766}",
+        "left_early": "Visual phase mismatch: lag=1, p95=130.237px, medians={-1: 212.82444771127882, 0: 109.44994651076652, 1: 1.3065882698835456}",
+        "left_late": "Visual phase mismatch: lag=-1, p95=125.647px, medians={-1: 1.3065882698835456, 0: 109.04212059975171, 1: 211.59429569862547}",
+        "left_swapped": "Visual phase mismatch: lag=-1, p95=475.726px, medians={-1: 348.1775461971577, 0: 360.7194967628038, 1: 373.8819338066251}",
+        "right_early": "Visual phase mismatch: lag=1, p95=85.690px, medians={-1: 108.11633844365014, 0: 55.50135084693564, 1: 1.591392406035235}",
+        "right_late": "Visual phase mismatch: lag=-1, p95=84.315px, medians={-1: 1.5832419952203889, 0: 57.038170714528796, 1: 109.68198258067689}",
+        "right_swapped": "Visual phase mismatch: lag=1, p95=477.883px, medians={-1: 373.811109661518, 0: 361.01534155508335, 1: 349.56374943680385}"
+      },
+      "opposite_mount": {
+        "left": {
+          "agrees_with": "right",
+          "best_lag": 0,
+          "p95_px": 1.7692929634191878
+        },
+        "right": {
+          "agrees_with": "left",
+          "best_lag": 0,
+          "p95_px": 2.8983930795377613
+        }
+      }
+    }
+  },
+  "loader": {
+    "versions": {
+      "lerobot": "0.3.3",
+      "datasets": "3.6.0",
+      "torch": "2.6.0+cpu",
+      "torchvision": "0.21.0+cpu",
+      "h5py": "3.14.0",
+      "numpy": "1.26.4",
+      "Pillow": "11.3.0",
+      "pyarrow": "18.1.0"
+    },
+    "horizon": 16,
+    "source_and_mask_checks": true,
+    "cases": {
+      "cart": {
+        "profile": "mujoco_qpos_v1",
+        "fps": 20,
+        "rows": [
+          39,
+          39
+        ],
+        "images": 0,
+        "camera_ids": [],
+        "omitted": 2,
+        "max_timestamp_error_s": 4.768371719698905e-08,
+        "source_sha256": "8ee26023ef7d72022ba4eea597aaa3b213d361c94788b63a343e6ec3c9fd3ec4",
+        "render_id": null
+      },
+      "mujoco": {
+        "profile": "dual_panda_joint16_osc14_left_first_v2",
+        "fps": 20,
+        "rows": [
+          119
+        ],
+        "images": 0,
+        "camera_ids": [],
+        "omitted": 1,
+        "max_timestamp_error_s": 1.9073528534363504e-07,
+        "source_sha256": "fef102146e7b1024bcbbe1c72f79e38a65a8e2877738311bb25d5cb0e2e6841a",
+        "render_id": null
+      },
+      "cell": {
+        "profile": "isaac_portable_v1",
+        "fps": 20,
+        "rows": [
+          31
+        ],
+        "images": 62,
+        "camera_ids": [
+          "table-eye",
+          "finger_cam"
+        ],
+        "omitted": 1,
+        "max_timestamp_error_s": 5.4016709327697754e-08,
+        "source_sha256": "4ee0c3f07cbaeb0b2645033fdb9d2407eff2ea41d1f0a82113144643c45759f0",
+        "render_id": "0795ae6a3d376ab9c42bf49b4b146072aca055a771f086a6d7c57a3121686d26"
+      },
+      "panda": {
+        "profile": "isaac_portable_v1",
+        "fps": 5,
+        "rows": [
+          99
+        ],
+        "images": 297,
+        "camera_ids": [
+          "high",
+          "left",
+          "right"
+        ],
+        "omitted": 1,
+        "max_timestamp_error_s": 9.387731552124023e-07,
+        "source_sha256": "1ecaae42e3a8737c2ec80d82678d21883649d81386a2082a9c64eaadea6a9b6a",
+        "render_id": "e252a19f52779134bd9a2f4a97c900432b0d17b3eea900f8699fd3bc96c0bf27"
+      },
+      "state": {
+        "profile": "isaac_portable_v1",
+        "fps": 5,
+        "rows": [
+          99
+        ],
+        "images": 0,
+        "camera_ids": [],
+        "omitted": 1,
+        "max_timestamp_error_s": 9.387731552124023e-07,
+        "source_sha256": "1ecaae42e3a8737c2ec80d82678d21883649d81386a2082a9c64eaadea6a9b6a",
+        "render_id": null
+      },
+      "factory": {
+        "profile": "isaac_rigid_v1",
+        "fps": 5,
+        "rows": [
+          14
+        ],
+        "images": 28,
+        "camera_ids": [
+          "cell",
+          "claw"
+        ],
+        "omitted": 1,
+        "max_timestamp_error_s": 1.043081283569336e-07,
+        "source_sha256": "843e6b663128dc6f5923497f1d137a00dbe62d991c8b13c07aaec151dc7f3e31",
+        "render_id": "f8fe97f052c8c348389d3389702252093571f450cf2a923c473f38214b4062a2"
+      },
+      "single": {
+        "profile": "isaac_portable_v1",
+        "fps": 20,
+        "rows": [
+          31
+        ],
+        "images": 31,
+        "camera_ids": [
+          "table-eye"
+        ],
+        "omitted": 1,
+        "max_timestamp_error_s": 5.4016709327697754e-08,
+        "source_sha256": "4ee0c3f07cbaeb0b2645033fdb9d2407eff2ea41d1f0a82113144643c45759f0",
+        "render_id": "d76fd1be68957a0710cb465414dedc6a98c17af55f750d015cef6f7e8c4e9d27"
+      },
+      "resets": {
+        "profile": "isaac_portable_v1",
+        "fps": 20,
+        "rows": [
+          31,
+          31
+        ],
+        "images": 124,
+        "camera_ids": [
+          "table-eye",
+          "finger_cam"
+        ],
+        "omitted": 2,
+        "max_timestamp_error_s": 5.4016709327697754e-08,
+        "source_sha256": "035b12773ff91553c7ff99e52e826c6187ac9a9391f969438d35cae91a39c4b8",
+        "render_id": "9433ed744826703f8c6d70e328af0b83afaf427cb4f112724cc3cb53830d4d95"
+      }
+    }
+  }
+}

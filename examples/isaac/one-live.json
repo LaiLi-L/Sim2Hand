@@ -1,0 +1,9 @@
+{
+  "schema":"s2h.recipe.v1",
+  "operation":"collect",
+  "backend":"isaac",
+  "variant":"desk",
+  "steps":420,
+  "out":"mixed",
+  "config":{"preset":"low-vram","record_hz":5,"preview_fps":15,"consumers":{"high":["policy","training"]}}
+}

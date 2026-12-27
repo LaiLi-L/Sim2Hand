@@ -1,0 +1,77 @@
+[
+  {
+    "id": "high",
+    "parent": "world",
+    "offset": [
+      0,
+      -0.79,
+      0.74
+    ],
+    "look_at": [
+      0,
+      0,
+      0.105
+    ],
+    "resolution": [
+      320,
+      240
+    ],
+    "fx_px": 290.0,
+    "projection": "pinhole",
+    "axes": "USD -Z forward, +Y up",
+    "consumers": [
+      "training"
+    ],
+    "mode": "deferred"
+  },
+  {
+    "id": "left",
+    "parent": "left_tool",
+    "offset": [
+      0.016,
+      -0.22,
+      0.025
+    ],
+    "look_at": [
+      0.016,
+      -0.055,
+      -0.14
+    ],
+    "resolution": [
+      320,
+      240
+    ],
+    "fx_px": 150.0,
+    "projection": "pinhole",
+    "axes": "USD -Z forward, +Y up",
+    "consumers": [
+      "training"
+    ],
+    "mode": "deferred"
+  },
+  {
+    "id": "right",
+    "parent": "right_tool",
+    "offset": [
+      -0.05,
+      -0.22,
+      0.025
+    ],
+    "look_at": [
+      -0.05,
+      -0.055,
+      -0.14
+    ],
+    "resolution": [
+      320,
+      240
+    ],
+    "fx_px": 150.0,
+    "projection": "pinhole",
+    "axes": "USD -Z forward, +Y up",
+    "consumers": [
+      "training"
+    ],
+    "mode": "deferred"
+  }
+]

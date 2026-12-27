@@ -1,0 +1,332 @@
+{
+  "schema": "s2h.reserve.v1",
+  "probe": {
+    "device_peak_mib": 3416.5703125,
+    "duration_s": 27.35429600000498,
+    "readings": 344,
+    "target_ms": 75.0,
+    "max_gap_ms": 193.4944,
+    "estimated_missed": 6,
+    "graphics": "d3d12",
+    "kit_version": "5.1.0-rc.19+release.26219.9c81211b.gl",
+    "focus": "more",
+    "device": {
+      "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "total_mib": 8188,
+      "driver": "617.71"
+    },
+    "status": "budget_stop",
+    "reserve": 4608,
+    "stopped": "three",
+    "scene": "panda_handover_1",
+    "stages": [
+      {
+        "stage": "scene",
+        "settled": 2441.3828125,
+        "free": 5746.6171875,
+        "delta": null,
+        "peak": 2441.3828125,
+        "seconds": 8.471612,
+        "ids": [],
+        "products": 0,
+        "usd": 1,
+        "events": 0,
+        "viewport_events": null,
+        "viewport_calls": null,
+        "tick": 32
+      },
+      {
+        "stage": "preview",
+        "settled": 2308.6328125,
+        "free": 5879.3671875,
+        "delta": -132.75,
+        "peak": 2477.1328125,
+        "seconds": 0.3554921,
+        "ids": [],
+        "products": 0,
+        "usd": 1,
+        "events": 18,
+        "viewport_events": 18,
+        "viewport_calls": 18,
+        "tick": 32
+      },
+      {
+        "stage": "one",
+        "settled": 2824.8828125,
+        "free": 5363.1171875,
+        "delta": 516.25,
+        "peak": 2960.1328125,
+        "seconds": 1.4063825,
+        "ids": [
+          "high"
+        ],
+        "products": 1,
+        "usd": 2,
+        "events": 25,
+        "viewport_events": null,
+        "viewport_calls": null,
+        "tick": 32
+      },
+      {
+        "stage": "two",
+        "settled": 3238.8203125,
+        "free": 4949.1796875,
+        "delta": 413.9375,
+        "peak": 3416.5703125,
+        "seconds": 1.8078512,
+        "ids": [
+          "high",
+          "left"
+        ],
+        "products": 2,
+        "usd": 3,
+        "events": 40,
+        "viewport_events": null,
+        "viewport_calls": null,
+        "tick": 32
+      }
+    ],
+    "phases": [
+      {
+        "stage": "process",
+        "wall_s": 0.2233327,
+        "peak_mib": 441.26953125,
+        "tail_mib": 441.26953125,
+        "n": 2
+      },
+      {
+        "stage": "startup",
+        "wall_s": 11.4562938,
+        "peak_mib": 884.7890625,
+        "tail_mib": 868.3890625,
+        "n": 148
+      },
+      {
+        "stage": "empty",
+        "wall_s": 8.471612,
+        "peak_mib": 2441.3828125,
+        "tail_mib": 2441.3828125,
+        "n": 102
+      },
+      {
+        "stage": "preview",
+        "wall_s": 0.3554921,
+        "peak_mib": 2477.1328125,
+        "tail_mib": 2419.6328125,
+        "n": 4
+      },
+      {
+        "stage": "one",
+        "wall_s": 1.4063825,
+        "peak_mib": 2960.1328125,
+        "tail_mib": 2892.7203125,
+        "n": 18
+      },
+      {
+        "stage": "two",
+        "wall_s": 1.8078512,
+        "peak_mib": 3416.5703125,
+        "tail_mib": 3322.6703125,
+        "n": 24
+      },
+      {
+        "stage": "budget_stop",
+        "wall_s": 0.0007734,
+        "peak_mib": null,
+        "tail_mib": null,
+        "n": 0
+      },
+      {
+        "stage": "drained",
+        "wall_s": 0.0032883,
+        "peak_mib": null,
+        "tail_mib": null,
+        "n": 0
+      },
+      {
+        "stage": "closing",
+        "wall_s": 3.62927,
+        "peak_mib": 3238.8203125,
+        "tail_mib": 441.26953125,
+        "n": 46
+      }
+    ],
+    "cameras": [
+      {
+        "id": "high",
+        "size": [
+          1280,
+          960
+        ],
+        "live": false,
+        "consumers": [
+          "training"
+        ]
+      },
+      {
+        "id": "left",
+        "size": [
+          1280,
+          960
+        ],
+        "live": false,
+        "consumers": [
+          "training"
+        ]
+      },
+      {
+        "id": "right",
+        "size": [
+          1280,
+          960
+        ],
+        "live": false,
+        "consumers": [
+          "training"
+        ]
+      }
+    ],
+    "gate": {
+      "free": 4949.1796875,
+      "margin": 413.9375,
+      "disk": 69432,
+      "disk_limit": 8192
+    }
+  },
+  "oom_observed": false,
+  "workers": [
+    {
+      "cameras": [],
+      "requested_products": 0,
+      "reserve_mib": 4608,
+      "samples": 100,
+      "preview_frames": 244,
+      "n": 775,
+      "peak_mib": 2431.2265625,
+      "minimum_free_mib": 5756.7734375,
+      "max_gap_ms": 110.51889999999999
+    },
+    {
+      "cameras": [
+        "high"
+      ],
+      "requested_products": 1,
+      "reserve_mib": 4608,
+      "samples": 100,
+      "preview_frames": null,
+      "n": 1204,
+      "peak_mib": 2721.97265625,
+      "minimum_free_mib": 5466.02734375,
+      "max_gap_ms": 106.3372
+    },
+    {
+      "cameras": [
+        "left"
+      ],
+      "requested_products": 1,
+      "reserve_mib": 4608,
+      "samples": 100,
+      "preview_frames": null,
+      "n": 1163,
+      "peak_mib": 2705.84765625,
+      "minimum_free_mib": 5482.15234375,
+      "max_gap_ms": 99.7182
+    },
+    {
+      "cameras": [
+        "right"
+      ],
+      "requested_products": 1,
+      "reserve_mib": 4608,
+      "samples": 100,
+      "preview_frames": null,
+      "n": 1167,
+      "peak_mib": 2711.09765625,
+      "minimum_free_mib": 5476.90234375,
+      "max_gap_ms": 100.03739999999999
+    }
+  ],
+  "render_id": "1ed6e3f1145af27eab432715093196d5eadc609c2bf0f05009c1992e4a26e149",
+  "decoded": 300,
+  "quality": {
+    "renderer": "PathTracing",
+    "spp": 8,
+    "denoiser": true,
+    "anti_aliasing": 0,
+    "subframes": 2,
+    "warmup": 3,
+    "jpeg": 90,
+    "implementation": "panda-r1",
+    "axes": "USD",
+    "pose_tolerance": [
+      0.005,
+      0.001,
+      0.001,
+      0.5
+    ]
+  },
+  "trajectory_sha256": "2092314a6d2db01063bd100816fe1c177bbeafd0077177e09105f7e8106dd8bb",
+  "task": {
+    "success": true,
+    "contacts": [
+      401,
+      401,
+      410,
+      410,
+      1681,
+      401,
+      401,
+      410,
+      410,
+      1681
+    ],
+    "transfers": [
+      {
+        "part": "Amber",
+        "giver": "left",
+        "overlap_steps": 42,
+        "overlap_controls": 21,
+        "ordered_handover": true,
+        "unsupported_steps": 0,
+        "peak_height_m": 0.15912677347660065,
+        "offset_m": 4.181504445433006e-05,
+        "released": true,
+        "stable": true,
+        "success": true
+      },
+      {
+        "part": "Teal",
+        "giver": "left",
+        "overlap_steps": 42,
+        "overlap_controls": 21,
+        "ordered_handover": true,
+        "unsupported_steps": 0,
+        "peak_height_m": 0.15913255512714386,
+        "offset_m": 6.045643776785912e-05,
+        "released": true,
+        "stable": true,
+        "success": true
+      }
+    ]
+  },
+  "scope": "One staged memory gate and four independent workers. Sampled device-wide minima and peaks. No physical OOM test.",
+  "without_recorder": {
+    "commands_exact": true,
+    "joints_max_rad": 0.0,
+    "joints_max_m": 0.0,
+    "objects_max_m": 0.0,
+    "objects_max_deg": 2.4148365394514667e-06,
+    "final_position_drift_m": 0.0,
+    "final_rotation_drift_deg": 0.0,
+    "events_exact": true,
+    "events_differ_at": [],
+    "success_pair": [
+      true,
+      true
+    ],
+    "pass": true,
+    "steps": 2400,
+    "controls": 1200,
+    "physical_steps_delta": 0
+  }
+}
