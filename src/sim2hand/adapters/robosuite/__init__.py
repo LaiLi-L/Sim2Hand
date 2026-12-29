@@ -1,4 +1,4 @@
-"""Read-only hooks for robosuite 1.5 dual Panda. No MuJoCo import at package startup."""
+"""Read-only hooks for robosuite. No MuJoCo import at package startup."""
 
 from __future__ import annotations
 import importlib.metadata
@@ -8,6 +8,9 @@ import numpy as np
 
 from ...contracts import PANDA_MODEL, swap_osc
 from ...session import Stamp
+from .episode import record_env
+
+__all__ = ["DualPanda", "demo", "record_env"]
 
 
 class DualPanda:

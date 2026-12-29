@@ -1,0 +1,69 @@
+:root { --label:clamp(142px,24vw,246px); --gutter:clamp(14px,3vw,30px) }
+body { margin:0; min-width:0 }
+header { border-bottom:1px solid var(--line) }
+header>.row, main { width:min(1120px,100%); margin:auto; padding:0 var(--gutter) }
+header>.row { min-height:60px }
+header .brand>svg { height:22px }
+h1 { font-size:14px; font-weight:500; color:var(--mid); white-space:nowrap }
+.intro { margin:24px 0 16px; flex-wrap:wrap }
+.intro>div { min-width:0; max-width:100% }
+.sub { flex-wrap:wrap }
+#mode { color:var(--cyan); font:12px var(--mono) }
+h2 { font-size:clamp(18px,2vw,24px); line-height:1.3; margin-top:4px; font-weight:560; letter-spacing:-.03em; overflow-wrap:anywhere }
+label { color:var(--mid) }
+#segment { margin-left:6px }
+section { background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden }
+small { font-size:12px; color:var(--quiet) }
+.reading { display:grid; grid-template-columns:1.4fr 1fr 1.2fr .85fr; padding:17px var(--gutter); gap:12px; background:var(--bar) }
+.reading>div { min-width:0 }
+.reading strong { display:block; font:500 clamp(17px,2vw,23px) var(--mono); line-height:1.2; letter-spacing:-.04em; margin-top:4px; overflow-wrap:anywhere }
+#value.active { color:var(--cyan) }
+.transport { flex-wrap:wrap; padding:14px var(--gutter) 6px }
+.steps { gap:6px }
+#next { background:var(--soft); border-color:#38507c; color:#bbd5ff }
+#next:hover:not(:disabled) { background:#2d4671; color:white }
+#nearest { font:12px var(--mono); color:var(--mid) }
+#nearest:empty { display:none }
+#query { width:160px }
+.timeline { padding:6px var(--gutter) 12px }
+.axis, .lane { display:grid; grid-template-columns:var(--label) minmax(0,1fr); width:100%; gap:0 }
+.axis { align-items:center; height:32px }
+.axis>div { min-width:0 }
+.axis.foot .row { font:11px var(--mono); color:var(--quiet) }
+#scrub { display:block; margin:0 -6px; width:calc(100% + 12px); max-width:none; height:22px; accent-color:var(--accent); touch-action:none }
+.lane { border:0; background:none; border-radius:0; height:36px; padding:0; border-top:1px solid var(--line); outline-offset:-2px; text-align:left; color:var(--mid); font:12px var(--mono) }
+.lane>span { padding:0 9px 0 2px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.lane[aria-pressed=true] { background:#223043; color:#f4f8ff; box-shadow:inset 2px 0 var(--accent) }
+.lane[aria-pressed=true]>span { padding-left:8px }
+.lane span span { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.2 }
+.lane:last-child { border-bottom:1px solid var(--line) }
+.track { position:relative; height:100%; min-width:0; border-right:1px solid var(--line); cursor:crosshair; touch-action:pan-y; background:repeating-linear-gradient(to right,#3d455266 0,#3d455266 1px,transparent 1px,transparent 10%) }
+.track::after { content:""; position:absolute; top:0; bottom:0; width:1px; left:var(--cursor); background:#f5faff; box-shadow:0 0 3px #10151f }
+.track canvas { display:block; width:100%; height:100%; position:absolute; inset:0 }
+#detail { border-top:1px solid var(--line); padding:13px var(--gutter); flex-wrap:wrap; background:#16181d }
+#detail p { margin-top:3px; font:14px var(--mono); color:var(--mid) }
+#maximum { text-align:right }
+#note, #notice { color:var(--quiet); line-height:1.65; margin:14px 2px 20px; max-width:92ch }
+#notice { color:var(--amber) }
+#empty { color:var(--mid); text-align:center; padding:38px 10px; border-block:1px solid var(--line) }
+@media(max-width:710px) {
+  :root { --label:clamp(97px,31vw,135px) }
+  .reading { grid-template-columns:1.2fr 1fr; padding:13px var(--gutter); gap:12px }
+  .intro { margin:16px 0 12px }
+  .transport { gap:9px }
+  .lane { font-size:11px }
+  .brand>svg,.brand .sep { display:none }
+  header .brand>svg { display:none }
+  .row { column-gap:6px }
+  .steps button { font-size:12px; padding-inline:8px }
+  #maximum { text-align:left }
+  #detail p { font-size:13px }
+  #goFrame { padding:5px 8px }
+  header>.row { min-height:50px }
+}
+@media(max-width:380px) {
+  #goFrame .icon,#next .icon,#peak .icon { display:none }
+  .lane>span { white-space:normal; overflow-wrap:anywhere; max-height:2.45em; line-height:1.2 }
+  h1 { font-size:12px }
+  #goFrame { font-size:12px }
+}

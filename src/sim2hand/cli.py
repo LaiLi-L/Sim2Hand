@@ -8,18 +8,34 @@ import sys
 
 def parser():
     from . import __version__
+    from .tasks import TASKS
     from .config import BENCHMARK_TIMEOUT_S
+    from .tool_cli import add_commands, model_option
     from .preflight import add_arguments as add_preflight_arguments
 
     root = argparse.ArgumentParser(
         prog="s2h",
-        description="Record robot demonstrations, render selected cameras offline and check the resulting data.",
+        description="A lightweight robotics toolkit for MuJoCo and Isaac Sim.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""Quick start
   s2h ui
   s2h demo --backend cpu --out runs/check
   s2h inspect runs/check --html runs/check/report.html
   s2h init --out quickstart
+
+MuJoCo
+  s2h example
+  s2h example flight
+  s2h trace runs/flight/state --list
+  s2h snapshot runs/flight/state --camera chase --frame 50 --out runs/shot
+  s2h trace runs/flight/state --object flight --out runs/path
+  s2h demo --backend mujoco --task push --out runs/push
+  s2h contacts runs/push --out runs/touch
+  s2h scene --backend mujoco --model robot.xml --out runs/robot
+  s2h run --backend mujoco --model robot.xml --controls runs/robot/controls.csv --out runs/trial
+  s2h extract runs/push --format csv --out runs/tables
+
+Camera setup
   s2h preflight quickstart/cameras.json --mount pusher
 
 Isaac Sim
@@ -30,6 +46,19 @@ Isaac Sim
     )
     root.add_argument("--version", action="version", version=f"Sim2Hand {__version__}")
     commands = root.add_subparsers(dest="command", required=True)
+    from .micrave import add_arguments as monitor_arguments
+    from .windows import add_arguments as window_arguments
+
+    monitor_arguments(
+        commands.add_parser(
+            "micrave", help="Pin a small CPU, GPU and memory monitor to the desktop"
+        )
+    )
+    window_arguments(
+        commands.add_parser(
+            "windows", help="Prepare episode-safe observation and action windows"
+        )
+    )
     p = commands.add_parser(
         "init",
         help="Create editable Isaac Sim and MuJoCo scripts without launching either engine",
@@ -67,7 +96,12 @@ Isaac Sim
         type=Path,
         help="Allow a reviewed local RigidScene factory for matching recordings",
     )
+    model_option(p)
+    p.add_argument(
+        "--scene", type=Path, help="Bind one trusted local USD for the scene inspector"
+    )
     runtime_options(p)
+    add_commands(commands)
     p = commands.add_parser(
         "capture", help="Run your trusted Isaac script with s2h.attach(adapter)"
     )
@@ -82,10 +116,18 @@ Isaac Sim
     )
     p.add_argument("path", type=Path)
     p.add_argument("--out", type=Path, required=True, help="New folder or .zip archive")
+    from .presets import setups
+
     p = commands.add_parser(
-        "launch", help="Run or preview a JSON recipe exported by the editor"
+        "launch", help="Run or preview a built-in preset or a Studio JSON recipe"
     )
-    p.add_argument("recipe", type=Path)
+    launch = p.add_mutually_exclusive_group(required=True)
+    launch.add_argument("recipe", type=Path, nargs="?")
+    launch.add_argument("--preset", choices=tuple(setups()), help="Built-in recipe")
+    launch.add_argument(
+        "--list", action="store_true", help="List the available presets"
+    )
+    p.add_argument("--out", help="Use a new run name inside --root")
     p.add_argument("--root", type=Path, default=Path("runs"))
     p.add_argument(
         "--plan-only",
@@ -102,15 +144,27 @@ Isaac Sim
         type=Path,
         help="Explicitly bind a reviewed local RigidScene factory",
     )
+    model_option(p)
+    p.add_argument(
+        "--scene", type=Path, help="Explicitly bind a USD matching the recipe"
+    )
     runtime_options(p)
     p = commands.add_parser("demo", help="Collect a deterministic example")
     camera_width_option(p)
-    p.add_argument("--backend", choices=["cpu", "isaac", "robosuite"], default="cpu")
+    p.add_argument(
+        "--backend", choices=["cpu", "isaac", "robosuite", "mujoco"], default="cpu"
+    )
+    p.add_argument("--task", choices=TASKS, help="Native MuJoCo example")
+    p.add_argument(
+        "--state-only",
+        action="store_true",
+        help="Minimal MuJoCo capture without replay data",
+    )
     p.add_argument("--out", type=Path, required=True)
     p.add_argument(
         "--preset",
-        choices=["low-vram", "minimal"],
-        help="Isaac defaults to low-vram with a visible viewport. Use minimal to run headless.",
+        choices=["low-vram", "minimal", "compact", "batch"],
+        help="Isaac: low-vram for a preview, minimal for headless state. Finish RGB before closing with compact (one view at a time) or batch (all selected views at once).",
     )
     p.add_argument(
         "--steps", type=int, help="Number of control steps, before subsampling"
@@ -136,7 +190,12 @@ Isaac Sim
         type=Path,
         help="One MotionIntent JSONL row per public desk control",
     )
-    p.add_argument("--variant", choices=["desk", "bench", "panda"], default="desk")
+    p.add_argument(
+        "--variant",
+        choices=["desk", "bench", "panda", "tower"],
+        default="desk",
+        help="Isaac scene. The dual Panda tower runs headless.",
+    )
     p.add_argument(
         "--record-hz",
         type=float,
@@ -152,6 +211,12 @@ Isaac Sim
         choices=("high", "left", "right"),
         action="append",
         help="Keep a camera online during capture. Repeat for each live view.",
+    )
+    p.add_argument(
+        "--camera",
+        action="append",
+        metavar="ID",
+        help="Select ordered views for a MuJoCo demo or Isaac compact/batch. Repeat for several cameras.",
     )
     runtime_options(p)
     p = commands.add_parser(
@@ -207,13 +272,14 @@ Isaac Sim
         help="Keep historical sparse Cobot pairs exactly as recorded",
     )
     p = commands.add_parser(
-        "doctor", help="Static preflight. Only --probe-scene starts Kit."
+        "doctor", help="Check your simulator and optionally probe a scene."
     )
-    p.add_argument("--backend", choices=["cpu", "isaac"], default="isaac")
+    p.add_argument("--backend", choices=["cpu", "isaac", "mujoco"], default="isaac")
+    model_option(p)
     p.add_argument(
         "--probe-scene",
         action="store_true",
-        help="Start Kit and measure a scene. Omit this for a read-only environment check.",
+        help="Test MuJoCo rendering or start Kit to measure an Isaac scene.",
     )
     p.add_argument(
         "--host",
@@ -279,6 +345,7 @@ Isaac Sim
         "replay", help="Reconstruct state or replay the full control stream open-loop"
     )
     p.add_argument("path", type=Path)
+    model_option(p)
     p.add_argument("--mode", required=True, choices=("state", "action"))
     p.add_argument("--out", type=Path, required=True)
     runtime_options(p)
@@ -298,9 +365,9 @@ Isaac Sim
     )
     p.add_argument(
         "--preset",
-        choices=["serial", "reuse", "parallel"],
+        choices=["auto", "serial", "reuse", "parallel", "preview"],
         default="serial",
-        help="Start one worker per view (serial, default), share one worker across same-size views in turn (reuse), or render all views at once (parallel).",
+        help="Use serial for isolated views, reuse for one camera at a time, parallel for simultaneous Isaac views, or auto to batch small views. MuJoCo preview limits shadow maps to 512 px.",
     )
     p.add_argument(
         "--camera",
@@ -319,6 +386,11 @@ Isaac Sim
         help="Reconstruct even recorded live views from state. Useful for independent calibration.",
     )
     p.add_argument(
+        "--width",
+        type=int,
+        help="Resize selected views at the same horizontal field of view (32 to 4096)",
+    )
+    p.add_argument(
         "--restorer",
         type=Path,
         help="Run your explicitly trusted RigidScene factory in each Kit worker",
@@ -328,6 +400,7 @@ Isaac Sim
         action="store_true",
         help="Rebuild offline views and keep the previous published version",
     )
+    model_option(p)
     runtime_options(p)
     for name in ("inspect", "validate"):
         p = commands.add_parser(name, help="Inspect an episode or native HDF5")
@@ -352,7 +425,7 @@ def camera_width_option(p):
         type=int,
         choices=WIDTHS,
         default=320,
-        help="Training image width for built-in Isaac scenes. 4:3 at a fixed field of view.",
+        help="Camera width for built-in scenes. 4:3 at a fixed field of view.",
     )
 
 
@@ -399,6 +472,35 @@ def _report_command(path, command="inspect"):
 
 
 def run(a):
+    if a.command == "micrave":
+        from .micrave import run as monitor
+
+        return monitor(a)
+    if a.command == "windows":
+        from .windows import run as windows
+
+        return windows(a)
+    if (
+        a.command
+        in ("scene", "run", "extract", "example", "trace", "snapshot", "contacts")
+        or (a.command in ("demo", "doctor") and a.backend == "mujoco")
+        or (a.command == "demo" and a.backend == "isaac" and a.variant == "tower")
+    ):
+        from .tool_cli import run as tool_run
+
+        return tool_run(a)
+    if a.command == "demo" and a.camera and a.backend != "isaac":
+        raise ValueError("Use --camera with a MuJoCo or Isaac Sim demo")
+    if a.command == "demo" and (a.task or a.state_only):
+        raise ValueError("--task and --state-only require --backend mujoco")
+    if a.command == "doctor" and a.model:
+        raise ValueError("Use --model with --backend mujoco")
+    if a.command in ("render", "replay"):
+        from .mj.replay import is_native
+
+        native = is_native(a.path)
+        if a.model and not native:
+            raise ValueError("--model is for native MuJoCo recordings")
     if a.command == "preflight":
         from .preflight import run as run_preflight
 
@@ -438,7 +540,10 @@ def run(a):
             print(
                 command_line(["-m", "zipfile", "-e", a.out, dest], executable="python")
             )
-        print(command_line(["doctor", "--episode", dest]))
+        if result["profile"] == "mujoco_qpos_v1":
+            print(command_line(["inspect", dest]))
+        else:
+            print(command_line(["doctor", "--episode", dest]))
         return 0
     if (
         a.command in ("demo", "doctor")
@@ -462,6 +567,10 @@ def run(a):
             "--save-preview, --live and --diagnostic require --backend isaac"
         )
     if a.command == "demo":
+        if a.preset in ("compact", "batch") and (
+            a.backend != "isaac" or a.preview_fps not in (None, 0)
+        ):
+            raise ValueError("Compact and batch are headless Isaac presets")
         if a.preset is None:
             a.preset = "low-vram" if a.backend == "isaac" else "minimal"
         if a.preview_fps is None:
@@ -505,6 +614,12 @@ def run(a):
         from .workflow import host_binding
 
         settings = runtime(a)
+        from .toolbox import binding as bind_scene
+
+        if a.model:
+            settings["model"] = bind_scene(a.model)
+        if a.scene:
+            settings["stage"] = bind_scene(a.scene, "stage")
         if a.host:
             settings["binding"] = host_binding(a.host)
         if a.restorer:
@@ -527,7 +642,10 @@ def run(a):
             f"{a.out} · {run['controls']} controls · {run['samples']} samples · {run['profile']}"
         )
         flags, _ = runtime_flags(runtime(a))
-        if run["profile"] in (PORTABLE, PANDA, VERSION):
+        rgb = a.out / "rgb"
+        if (rgb / "render.json").is_file():
+            print(_report_command(rgb, "validate"))
+        elif run["profile"] in (PORTABLE, PANDA, VERSION):
             print(command_line(["render", a.out, "--out", str(a.out) + "-rgb", *flags]))
         else:
             print(_report_command(a.out))
@@ -535,7 +653,21 @@ def run(a):
     if a.command == "launch":
         from .workbench import execute, plan
 
-        request = json.loads(a.recipe.read_text(encoding="utf-8-sig"))
+        from .presets import setups
+
+        if a.list:
+            for name, item in setups().items():
+                print(f"{name:16} {item['en']}")
+            return 0
+        request = (
+            setups()[a.preset]["recipe"]
+            if a.preset
+            else json.loads(a.recipe.read_text(encoding="utf-8-sig"))
+        )
+        if a.out is not None:
+            if not isinstance(request, dict):
+                raise ValueError("Expected a Studio recipe")
+            request["out"] = a.out
         result = (
             plan(request, a.root, runtime=settings)
             if a.plan_only
@@ -549,12 +681,19 @@ def run(a):
         print(json.dumps(result, indent=2, ensure_ascii=False))
         if result.get("report"):
             print(a.root / ".s2h-reports" / (result["report"] + ".html"))
+        if result.get("tool", {}).get("passed") is False:
+            return 1
         status = result.get("doctor", {}).get("status")
         return {"budget_stop": 2, "blocked": 1}.get(status, 0)
     if a.command == "replay":
-        from .replay import replay
+        if native:
+            from .mj import replay
 
-        result = replay(a.path, a.out, mode=a.mode, **runtime(a))
+            result = replay(a.path, a.out, mode=a.mode, model=a.model)
+        else:
+            from .replay import replay
+
+            result = replay(a.path, a.out, mode=a.mode, **runtime(a))
         print(json.dumps(result.get("result", result), indent=2))
         return int(a.mode == "action" and not result["result"]["passed"])
     if a.command == "demo" and a.backend == "robosuite":
@@ -626,24 +765,32 @@ def run(a):
         print(command_line(["summarize", result]))
         return 0
     if a.command == "render":
-        from .render import render
+        from .tool_cli import _views
 
-        cams = (
-            json.loads(a.cameras_json.read_text(encoding="utf-8-sig"))
-            if a.cameras_json
-            else None
-        )
-        result = render(
-            a.path,
-            a.out,
-            cameras=cams,
+        options = dict(
+            cameras=_views(a.cameras_json),
             names=a.camera,
-            online=False if a.rerender_live else None,
+            width=a.width,
             preset=a.preset,
             force=a.force,
-            restorer=a.restorer,
-            **runtime(a),
         )
+        if native:
+            from .mj import render
+
+            if a.rerender_live or a.restorer:
+                raise ValueError("Use --model for an external MuJoCo scene")
+            result = render(a.path, a.out, model=a.model, **options)
+        else:
+            from .render import render
+
+            result = render(
+                a.path,
+                a.out,
+                online=False if a.rerender_live else None,
+                restorer=a.restorer,
+                **options,
+                **runtime(a),
+            )
         print(json.dumps(result, indent=2))
         print("Render complete.")
         print(_report_command(a.out, "validate"))
@@ -802,10 +949,19 @@ def run(a):
         from .workflow import collect
         from .config import Config
 
+        finish = {"compact": "reuse", "batch": "parallel"}.get(a.preset)
+        if a.camera and not finish:
+            raise ValueError(
+                "Select --preset compact or batch to render those cameras before closing"
+            )
+        if finish and (a.live or a.keyboard or a.save_preview):
+            raise ValueError(
+                "Use compact or batch for headless recording without live inputs"
+            )
         cfg = Config(
-            preset=a.preset,
+            preset="minimal" if finish else a.preset,
             record_hz=5 if a.record_hz is None else a.record_hz,
-            preview_fps=a.preview_fps,
+            preview_fps=0 if finish else a.preview_fps,
             cameras=dict.fromkeys(a.live, "live") if a.live else None,
         )
         if a.keyboard:
@@ -823,12 +979,17 @@ def run(a):
             save_preview=a.save_preview,
             keyboard=a.keyboard,
             intents=a.intents,
+            finish=finish,
+            names=a.camera,
             **runtime(a),
         )
         print(json.dumps(result, indent=2))
         from .workbench import command_line, runtime_flags
 
         flags, _ = runtime_flags(runtime(a))
+        if finish:
+            print(_report_command(a.out / "rgb", "validate"))
+            return 0
         print(f"Collected {a.out}. Next:")
         print(
             command_line(
@@ -902,6 +1063,10 @@ def run(a):
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["micrave"]:
+        from .micrave import main as monitor
+
+        return monitor(argv[1:])
     tail = []
     if argv and argv[0] in ("capture", "doctor") and "--" in argv:
         index = argv.index("--")

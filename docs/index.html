@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sim2Hand — Robot simulation tools for MuJoCo and Isaac Sim</title>
+  <meta name="description" content="Explore robot scenes, drive actuators and turn trajectories into camera datasets. Use Sim2Hand in your own Python loop, in a terminal or with Studio.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="canonical" href="https://laili-l.github.io/Sim2Hand/">
+  <link rel="alternate" hreflang="en" href="https://laili-l.github.io/Sim2Hand/?lang=en">
+  <link rel="alternate" hreflang="zh-CN" href="https://laili-l.github.io/Sim2Hand/?lang=zh">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://laili-l.github.io/Sim2Hand/">
+  <meta property="og:title" content="Sim2Hand · Robotics tools for MuJoCo and Isaac Sim">
+  <meta property="og:description" content="Explore 30 tasks, inspect a robot in Studio and turn trajectories into multi-camera training data.">
+  <meta property="og:image" content="https://laili-l.github.io/Sim2Hand/media/social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Two Panda arms holding a bar during a handover">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="media/mark.svg">
+  <link rel="stylesheet" href="home.css">
+  <script src="media/tasks/series.js" defer></script>
+  <script type="application/json" id="starterPresets">{"cpu-check":{"site":"cpu","en":"CPU · First recording","zh":"CPU · 首次录制","recipe":{"schema":"s2h.recipe.v1","out":"cpu-check","operation":"collect","backend":"cpu","steps":180,"config":{"preset":"minimal","record_hz":20,"preview_fps":0}}},"wrist":{"site":"mj","en":"MuJoCo · Wrist and overhead","zh":"MuJoCo · 腕部与全景","recipe":{"schema":"s2h.recipe.v1","out":"wrist","operation":"collect","backend":"mujoco","task":"push","steps":80,"width":320,"record_hz":20,"cameras":["wrist","overview"]}},"flight-rig":{"site":"mj","en":"MuJoCo · Three flight cameras","zh":"MuJoCo · 三机位飞行","recipe":{"schema":"s2h.recipe.v1","out":"flight-rig","operation":"collect","backend":"mujoco","task":"flight","steps":250,"width":320,"record_hz":25,"cameras":["pilot","chase","overview"]}},"orbit-state":{"site":"mj","en":"MuJoCo · State only","zh":"MuJoCo · 仅采集状态","recipe":{"schema":"s2h.recipe.v1","out":"orbit-state","operation":"collect","backend":"mujoco","task":"orbit","steps":250,"record_hz":25,"state_only":true}},"policy":{"site":"gym","en":"Gymnasium · Reacher episodes","zh":"Gymnasium · Reacher 多回合","recipe":{"schema":"s2h.recipe.v1","out":"policy","operation":"example","backend":"mujoco","task":"Reacher-v5","seed":1,"width":320,"images":true}},"panda-light":{"site":"isaac","en":"Isaac Sim · Compact handover","zh":"Isaac Sim · 低显存交接","recipe":{"schema":"s2h.recipe.v1","out":"panda-light","operation":"collect","backend":"isaac","variant":"panda","steps":1200,"width":320,"config":{"preset":"minimal","record_hz":5,"preview_fps":0},"finish":"reuse","cameras":["high","left","right"]}},"desk-batch":{"site":"isaac","en":"Isaac Sim · Three views in parallel","zh":"Isaac Sim · 三路并行补图","recipe":{"schema":"s2h.recipe.v1","out":"desk-batch","operation":"collect","backend":"isaac","variant":"desk","steps":420,"width":320,"config":{"preset":"minimal","record_hz":5,"preview_fps":0},"finish":"parallel","cameras":["high","left","right"]}},"live-wrist":{"site":"isaac","en":"Isaac Sim · Live left wrist","zh":"Isaac Sim · 左腕实时输入","recipe":{"schema":"s2h.recipe.v1","out":"live-wrist","operation":"collect","backend":"isaac","variant":"panda","width":320,"steps":1200,"config":{"preset":"low-vram","record_hz":5,"preview_fps":15,"cameras":{"left":"live"}}}}}</script>
+  <script id="benchData" type="application/json">{"preview":{"1280":{"pairs":3,"memory":[3854.0,2700.0,-29.55],"time":[1073.2,771.1,-39.45],"control":[3123.87,34.22,-98.91]},"320":{"pairs":4,"memory":[2708.0,2267.0,-16.25],"time":[257.1,198.8,-27.62],"control":[453.18,33.79,-93.14]}},"headless":{"1280":{"pairs":3,"memory":[3675.0,2736.0,-25.55],"time":[313.3,302.2,-7.17],"control":[1909.97,35.07,-98.16]},"320":{"pairs":4,"memory":[2228.0,2127.0,-4.5],"time":[72.1,69.7,-6.01],"control":[200.91,33.42,-83.26]}}}</script>
+  <script src="home.js" defer></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6.75 4 20 12 6.75 20Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M7 4h3.5v16H7zm7 0h3.5v16H14z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="world" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 6 6L20 6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+</svg>
+<a class="skip" href="#overview" data-zh="跳至主要内容">Skip to content</a>
+<header>
+  <div class="wrap bar">
+    <a href="#overview" class="wordmark"><img src="media/logo.svg" alt="Sim2Hand" width="325" height="64"></a>
+    <nav id="nav" aria-label="Main" data-label="主导航">
+      <a href="#overview" aria-current="location" data-zh="概览">Overview</a>
+      <a href="#intro" data-zh="简介">Intro</a>
+      <a href="#demos" data-zh="任务演示">Demos</a>
+      <a href="#studio">Studio</a>
+      <a href="#memory" data-zh="显存实测">Benchmarks</a>
+      <a href="#start" data-zh="快速上手">Get started</a>
+    </nav>
+    <div class="right">
+      <button id="locale"><svg><use href="#world"/></svg><span>中文</span></button>
+      <a class="github" href="https://github.com/LaiLi-L/Sim2Hand" aria-label="GitHub">GitHub <svg><use href="#out"/></svg></a>
+      <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu" data-label="菜单"><i></i><i></i></button>
+    </div>
+  </div>
+</header>
+<main>
+  <section id="overview" aria-labelledby="title">
+    <div class="wrap hero">
+      <div class="intro">
+        <h1 id="title"><span data-zh="从这里上手">Start with</span><br><span id="engine" aria-live="polite">MuJoCo</span><span class="dot" data-zh="">.</span></h1>
+        <p data-zh="用 Sim2Hand 检查场景、控制机器人，把一次操作录成多视角训练数据。">Take a robot from its first movement to a multi-camera dataset with Sim2Hand.</p>
+        <div class="actions">
+          <a class="solid" href="#start"><span data-zh="快速上手">Get started</span><svg><use href="#down"/></svg></a>
+          <a class="watch" href="#intro"><span class="ring"><svg><use href="#play"/></svg></span><span data-zh="查看这段动作">See it in motion</span></a>
+        </div>
+      </div>
+      <div class="product">
+        <img src="media/hero-mujoco.webp" id="product" alt="Panda gripper holding a cube above a second cube" width="3200" height="2240" fetchpriority="high">
+        <div class="picker" role="group" aria-label="Simulator" data-label="仿真器">
+          <button data-sim="mj" aria-pressed="true">MuJoCo</button><button data-sim="isaac" aria-pressed="false">Isaac Sim</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="intro" aria-labelledby="introTitle">
+    <div class="about">
+      <h2 id="introTitle" data-zh="认识 Sim2Hand">What is Sim2Hand?</h2>
+      <p data-zh="Sim2Hand 是为 MuJoCo 和 Isaac Sim 设计的轻量工具箱。你可以在 Studio 里打开示例，也可以把录制接口接入已有的 Python 控制循环。">Sim2Hand is a lightweight toolkit for MuJoCo and Isaac Sim. Start with a task in Studio or add a recorder to your Python control loop.</p>
+    </div>
+    <div class="take">
+      <div class="row takeTitle">
+        <div class="tabs" role="group" aria-label="Compare views" data-label="对比机位">
+          <button data-take="mj" aria-pressed="true" data-zh="单臂叠放">Cube stack</button>
+          <button data-take="isaac" aria-pressed="false" data-zh="双臂交接">Bimanual handover</button>
+        </div>
+        <button class="plain" id="openTake" aria-haspopup="dialog"><span data-zh="查看轨迹与接触">Inspect this frame</span><svg><use href="#expand"/></svg></button>
+      </div>
+      <div class="pair">
+        <figure><video id="firstView" muted playsinline preload="none" aria-labelledby="firstLabel"></video><figcaption id="firstLabel"></figcaption></figure>
+        <figure><video id="nextView" muted playsinline preload="none" aria-labelledby="nextLabel"></video><figcaption id="nextLabel"></figcaption></figure>
+      </div>
+      <div class="transport">
+        <button id="playPair" aria-label="Play both views"><svg><use href="#play"/></svg></button>
+        <input id="timeline" type="range" min="0" step="1" value="0" aria-label="Synchronized video frame" data-label="同步视频帧">
+        <output id="pairClock" for="timeline"></output>
+        <button id="coverFrame" data-zh="定位首图">Cover frame</button>
+      </div>
+      <p id="pairNote" hidden data-zh="当前浏览器无法播放示例。可以打开任务详情查看轨迹。">This browser cannot play the clips. Open the task to inspect the trajectory.</p>
+    </div>
+    <div class="steps">
+      <div>
+        <h3 data-zh="检查场景">Inspect a scene</h3>
+        <p data-zh="加载模型，查看关节范围、执行器和相机。运行一段控制指令，确认机器人按预期运动。">Load a model, check joint limits and actuators, then test a control sequence.</p>
+      </div>
+      <div>
+        <h3 data-zh="录制与回放">Record and replay</h3>
+        <p data-zh="逐帧核对动作、接触和相机画面。显存紧张时，可以先录运动状态，再按需补渲染训练视角。">Match actions to contacts and camera frames. When GPU memory is tight, record states and render training views later.</p>
+      </div>
+      <div>
+        <h3 data-zh="切分训练样本">Prepare training data</h3>
+        <p data-zh="按回合划分训练集和验证集，为每条样本选取连续的历史观测和未来动作。">Split by episode and pair a history of observations with the next sequence of actions.</p>
+        <a class="plain" id="samplesZip" href="https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.3.1/Sim2Hand-1.3.1-samples.zip"><span data-zh="下载示例数据">Get sample data</span><svg><use href="#down"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="demos" aria-labelledby="demoTitle">
+    <div class="row titleRow">
+      <h2 id="demoTitle" data-zh="任务演示">Task demos</h2>
+      <div class="filters">
+        <div class="tabs" role="group" aria-label="Filter tasks" data-label="筛选任务">
+          <button data-filter="all" aria-pressed="true" data-zh="全部">All</button>
+          <button data-filter="mj" aria-pressed="false">MuJoCo</button>
+          <button data-filter="isaac" aria-pressed="false">Isaac Sim</button>
+          <button data-filter="suite" aria-pressed="false">robosuite</button>
+          <button data-filter="gym" aria-pressed="false">Gymnasium</button>
+          <button data-filter="control" aria-pressed="false">Control Suite</button>
+        </div>
+        <div class="row galleryTools">
+          <button class="iconOnly" id="findDemo" aria-label="Search demos" data-label="搜索演示" aria-expanded="false" aria-controls="demoQuery" aria-keyshortcuts="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+          <button class="iconOnly" id="motion" aria-label="Pause previews" data-label="暂停预览"><svg><use href="#pause"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="row" id="demoQuery" hidden>
+      <input id="searchDemo" type="search" aria-label="Search demos" data-label="搜索演示" maxlength="80" autocomplete="off" spellcheck="false" aria-controls="gallery">
+      <span id="resultsCount" role="status"></span>
+      <button id="clearDemo" data-zh="重置">Reset</button>
+    </div>
+    <div class="gallery" id="gallery"></div>
+    <noscript><a href="media/tasks/tilt-overview.mp4">MuJoCo</a> · <a href="media/Handover.mp4">Isaac Sim</a></noscript>
+    <button id="more" class="outlined"><span data-zh="显示全部任务">Show all tasks</span> <svg><use href="#down"/></svg></button>
+  </section>
+
+  <section id="studio" class="tint section" aria-labelledby="studioTitle">
+    <div class="wrap studioGrid">
+      <div>
+        <h2 id="studioTitle">Sim2Hand Studio</h2>
+        <p class="lead" data-zh="在本机浏览器中运行仿真任务。调整参数时，Studio 会同步生成可复用的命令与 Python 代码。">Run a simulation from your browser. As you change settings, Studio writes the matching terminal command and Python code.</p>
+        <ol id="steps">
+          <li><button data-shot="studio" aria-pressed="true"><span data-zh="选择仿真器和工具">Choose a simulator and tool</span><svg><use href="#right"/></svg></button></li>
+          <li><button data-shot="chooser" aria-pressed="false"><span data-zh="搜索示例与任务集">Find tasks and suites</span><svg><use href="#right"/></svg></button></li>
+          <li><button data-shot="controls" aria-pressed="false"><span data-zh="设置执行器目标">Set actuator targets</span><svg><use href="#right"/></svg></button></li>
+          <li><button data-shot="inspect" aria-pressed="false"><span data-zh="逐帧检查轨迹">Inspect individual frames</span><svg><use href="#right"/></svg></button></li>
+        </ol>
+        <div class="command"><code id="launch">s2h ui</code><button data-copy="launch" aria-label="Copy command" data-label="复制命令"><svg><use href="#copy"/></svg></button></div>
+      </div>
+      <button id="zoom" aria-label="Enlarge Studio screenshot" data-label="放大 Studio 截图"><img loading="lazy" id="screen" src="media/studio.png" alt="Sim2Hand Studio" width="1400" height="900"><svg><use href="#expand"/></svg></button>
+    </div>
+    <div class="wrap sensorGrid" id="camera">
+      <article>
+        <div class="sensorViews">
+          <button data-measure="0"><img loading="lazy" src="media/tasks/measure-rgb.webp" alt="" width="480" height="360"><span>RGB</span></button>
+          <button data-measure="1"><img loading="lazy" src="media/tasks/measure-depth.webp" alt="" width="480" height="360"><span data-zh="深度">Depth</span></button>
+          <button data-measure="2"><img loading="lazy" src="media/tasks/measure-bodies.webp" alt="" width="480" height="360"><span data-zh="刚体分割">Body labels</span></button>
+        </div>
+        <h3><button data-measure="0"><span data-zh="测量三维距离">Measure in 3D</span><svg><use href="#expand"/></svg></button></h3>
+        <p data-zh="在插装场景中选取两点，测量工件和插槽之间的距离。">Pick two points to measure the distance between the part and its slot.</p>
+      </article>
+      <article>
+        <h3><button id="tryPaths"><img loading="lazy" src="media/tasks/reach-gap.svg" alt="" width="640" height="400"><span data-zh="对照两次伸手">Compare two reaches</span><svg><use href="#expand"/></svg></button></h3>
+        <p data-zh="叠加两个回合的指尖轨迹，找到相距最远的时刻。">Overlay two fingertip paths and find the instant they are farthest apart.</p>
+      </article>
+      <article>
+        <h3><button id="tryContacts"><img loading="lazy" src="media/tasks/handover-contacts.svg" alt="" width="640" height="400"><span data-zh="查看双臂交接">Inspect a handover</span><svg><use href="#expand"/></svg></button></h3>
+        <p data-zh="沿接触时间线找到两只夹爪同时握住工件的瞬间，切回视频逐帧查看。">Find when both grippers hold the part, then check that moment in the video.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="memory" class="wrap section" aria-labelledby="memoryTitle">
+    <div class="row titleRow">
+      <h2 id="memoryTitle" data-zh="Isaac Sim 显存实测">GPU memory in Isaac Sim</h2>
+      <div class="tabs" role="group" aria-label="Camera resolution" data-label="相机分辨率">
+        <button data-size="1280" aria-pressed="true">1280 × 960</button>
+        <button data-size="320" aria-pressed="false">320 × 240</button>
+      </div>
+    </div>
+    <p class="lead" data-zh="采集时只开启操作或控制所需的相机。训练图像可以在录制结束后逐个视角渲染。">Keep the views you need for control live. Render training images one camera at a time from the recorded state.</p>
+    <figure class="study">
+      <div class="studyTools">
+        <div class="tabs" role="group" aria-label="Preview mode" data-label="预览方式">
+          <button data-protocol="preview" aria-pressed="true" data-zh="15 Hz 交互预览">15 Hz preview</button>
+          <button data-protocol="headless" aria-pressed="false" data-zh="无窗口">Headless</button>
+        </div>
+        <div class="legend"><span data-zh="三路实时渲染">Three live cameras</span><span id="deferredLabel">Serial workers</span></div>
+      </div>
+      <div class="plots" aria-live="polite">
+        <div class="plot">
+          <div class="row"><h3 data-zh="峰值显存">Peak GPU memory</h3><b id="vdelta">−29.55%</b></div>
+          <div class="bars">
+            <div class="barChart"><i></i><span id="memA">3,854 MiB</span></div>
+            <div class="barChart"><i></i><span id="memB">2,700 MiB</span></div>
+          </div>
+        </div>
+        <div class="plot">
+          <div class="row"><h3 data-zh="端到端耗时">End-to-end time</h3><b id="tdelta">−39.45%</b></div>
+          <div class="bars">
+            <div class="barChart"><i></i><span id="timeA">1,073.2 s</span></div>
+            <div class="barChart"><i></i><span id="timeB">771.1 s</span></div>
+          </div>
+        </div>
+        <div class="plot">
+          <div class="row"><h3 data-zh="控制周期 P95">P95 control interval</h3><b id="cdelta">−98.91%</b></div>
+          <div class="bars">
+            <div class="barChart"><i></i><span id="controlA">3,123.87 ms</span></div>
+            <div class="barChart"><i></i><span id="controlB">34.22 ms</span></div>
+          </div>
+        </div>
+      </div>
+      <figcaption>
+        <span id="studyWorkload"></span><br>
+        <span data-zh="RTX 4060 Laptop 8 GB · Windows 11 · Isaac Sim 5.1 · D3D12。条形为中位数，百分比为各组配对变化率的中位数。">RTX 4060 Laptop 8 GB · Windows 11 · Isaac Sim 5.1 · D3D12. Bars show medians. Percentages show median paired changes.</span>
+        <span data-zh="控制周期按相邻两次循环启动时间计算，P95 取每次采集的第 95 百分位。">P95 uses the 95th percentile of the time between control loop starts in each run.</span>
+      </figcaption>
+    </figure>
+    <div class="studyLinks">
+      <button class="plain" id="studyOpen" aria-haspopup="dialog"><span data-zh="交接回放与实验图表">Explore the handover and trials</span><svg><use href="#expand"/></svg></button>
+      <a class="plain" id="studyMethod" href="https://github.com/LaiLi-L/Sim2Hand/blob/main/docs/benchmarks.md#preview"><span data-zh="测量方法与数据">Protocol and measurements</span><svg><use href="#out"/></svg></a>
+    </div>
+    <aside id="micrave" aria-labelledby="monitorTitle">
+      <div>
+        <h3 id="monitorTitle">Micrave</h3>
+        <p data-zh="把过去一分钟的 CPU、GPU 和显存曲线放在仿真窗口旁。拖动、缩放或置顶，按 I 调节刷新间隔。">Pin a minute of CPU, GPU and memory history beside your simulator. Move or resize the window and press I to change the refresh interval.</p>
+        <div class="command"><code id="monitorCommand">s2h micrave</code><button data-copy="monitorCommand" aria-label="Copy command" data-label="复制命令"><svg><use href="#copy"/></svg></button></div>
+        <a class="plain" href="https://github.com/LaiLi-L/Sim2Hand/blob/main/docs/micrave.md"><span data-zh="桌面与终端用法">Desktop and terminal guide</span><svg><use href="#out"/></svg></a>
+      </div>
+      <img src="media/micrave.svg" width="380" height="237" alt="Micrave CPU, GPU and VRAM history" data-label="Micrave 的 CPU、GPU 和显存曲线" loading="lazy">
+    </aside>
+  </section>
+  <section id="start" class="section tint" aria-labelledby="installTitle">
+    <div class="wrap startGrid">
+      <div>
+        <h2 id="installTitle" data-zh="快速上手">Get started</h2>
+        <p class="lead" data-zh="在源码中找到 pyproject.toml，打开所在目录的终端。选好环境和任务后，复制命令即可运行。">Open a terminal in the source folder containing pyproject.toml. Choose your Python environment and copy the commands to start.</p>
+        <a class="plain" href="https://github.com/LaiLi-L/Sim2Hand"><span data-zh="获取源码">Get the source</span><svg><use href="#out"/></svg></a>
+      </div>
+      <div>
+        <div class="tabs" role="group" aria-label="Installation" data-label="安装方式">
+          <button data-install="mj" aria-pressed="true">MuJoCo</button>
+          <button data-install="isaac" aria-pressed="false">Isaac Sim</button>
+          <button data-install="gym" aria-pressed="false">Gymnasium</button>
+          <button data-install="suite" aria-pressed="false">robosuite</button>
+          <button data-install="control" aria-pressed="false">Control Suite</button>
+          <button data-install="cpu" aria-pressed="false" data-zh="仅 CPU">CPU only</button>
+        </div>
+        <div id="setupFields">
+          <label><span data-zh="Python 3.11 环境">Python 3.11 environment</span>
+            <select id="platform">
+              <option value="active" data-zh="当前环境">Current environment</option>
+              <option value="uv" data-zh="uv · 隔离运行">uv · Isolated run</option>
+              <option value="win" data-zh="新建 · Windows PowerShell">New · Windows PowerShell</option>
+              <option value="linux" data-zh="新建 · Linux">New · Linux</option>
+              <option value="mac" data-zh="新建 · macOS">New · macOS</option>
+            </select>
+          </label>
+          <label id="exampleField"><span data-zh="任务">Task</span><select id="trial"></select></label>
+          <label id="launchField" hidden><span data-zh="运行方式">Run mode</span>
+            <select id="runMode">
+              <option value="rgb" data-zh="双视角与轨迹">Two views and path</option>
+              <option value="state" data-zh="只录状态 · 无需 OpenGL">States only · No OpenGL</option>
+              <option value="studio" data-zh="在 Studio 中配置">Configure in Studio</option>
+            </select>
+          </label>
+        </div>
+        <div class="command multi"><pre id="commands">python -m pip install ".[mujoco]"
+s2h ui</pre><button data-copy="commands" aria-label="Copy commands" data-label="复制命令"><svg><use href="#copy"/></svg></button></div>
+        <p id="setupHint"></p>
+        <a id="readyRecipe" class="plain" hidden download data-zh="下载 Studio 配置">Download Studio recipe</a>
+        <a id="read" class="plain" href="https://github.com/LaiLi-L/Sim2Hand#quick-start"><span data-zh="阅读使用指南">Read the guide</span><svg><use href="#out"/></svg></a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="wrap row">
+  <a href="#overview" class="wordmark"><img src="media/logo.svg" alt="Sim2Hand" width="325" height="64" loading="lazy"></a>
+  <div><a href="https://github.com/LaiLi-L/Sim2Hand">GitHub</a><a href="https://github.com/LaiLi-L/Sim2Hand/blob/main/LICENSE">MIT</a><span>v1.3.1</span></div>
+</footer>
+
+<dialog id="player" aria-labelledby="taskName">
+  <div class="dialogGrid">
+    <div class="viewer">
+      <video id="clip" loop muted playsinline preload="metadata" controls></video>
+      <div class="row cameraRow">
+        <div id="angles" role="group" aria-label="Camera" data-label="视角"></div>
+        <div class="frames" role="group" aria-label="Step through frames" data-label="逐帧查看">
+          <button id="backFrame" aria-label="Previous frame" data-label="上一帧" aria-keyshortcuts=","><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 3v12M14 4 7 9l7 5Z"/></svg></button>
+          <span id="fps"></span>
+          <button id="nextFrame" aria-label="Next frame" data-label="下一帧" aria-keyshortcuts="."><svg class="turn" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 3v12M14 4 7 9l7 5Z"/></svg></button>
+        </div>
+      </div>
+      <div id="signal" hidden>
+        <div class="readout">
+          <span id="metric"></span><strong id="reading"></strong>
+          <span id="elapsed"></span>
+          <button id="viewContacts" hidden data-zh="接触">Contacts</button>
+          <button id="viewPath" data-zh="三维轨迹">3D path</button>
+          <a id="samples" download aria-label="Download measurements as CSV" data-label="下载测量数据 CSV">CSV<svg aria-hidden="true"><use href="#down"/></svg></a>
+        </div>
+        <div class="scope">
+          <div class="scale" aria-hidden="true"><span id="high"></span><span id="low"></span></div>
+          <div class="graph">
+            <svg aria-hidden="true" viewBox="0 0 600 56" preserveAspectRatio="none">
+              <path id="boundaries"></path><path id="curve"></path>
+            </svg>
+            <i id="cursor" aria-hidden="true"></i>
+            <input id="scrub" type="range" min="0" step="1" value="0" aria-label="Seek by measurement" data-label="沿曲线逐帧定位">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <div class="row"><span id="taskSim"></span><button class="iconOnly dismiss" autofocus aria-label="Close" data-label="关闭"><svg><use href="#close"/></svg></button></div>
+      <h2 id="taskName"></h2><p id="goal"></p>
+      <div id="moments" role="group" aria-label="Jump to a moment" data-label="跳转到关键帧"></div>
+      <div class="row"><h3 data-zh="在本地运行">Run locally</h3><button data-copy="run" aria-label="Copy commands" data-label="复制命令"><svg><use href="#copy"/></svg></button></div>
+      <pre id="run"></pre>
+      <div class="ways">
+        <button id="stepsMode" aria-pressed="false"></button>
+        <a id="recipe" download data-zh="下载 Studio 配置">Download Studio recipe</a>
+      </div>
+      <p id="recipeHint" hidden role="status"></p>
+      <div class="row bottom"><a href="#start" id="setup" data-zh="安装说明">Installation</a><div>
+        <button class="iconOnly" id="previous" aria-label="Previous task" data-label="上一个任务"><svg class="turn"><use href="#right"/></svg></button>
+        <button class="iconOnly" id="next" aria-label="Next task" data-label="下一个任务"><svg><use href="#right"/></svg></button>
+      </div></div>
+    </div>
+  </div>
+</dialog>
+<dialog id="large" aria-label="Sim2Hand Studio">
+  <button class="iconOnly dismiss" autofocus aria-label="Close" data-label="关闭"><svg><use href="#close"/></svg></button>
+  <img id="zoomed" alt="Sim2Hand Studio">
+</dialog>
+<dialog id="lab" aria-label="Handover and trials" data-label="交接与实验图表">
+  <div class="row"><span data-zh="交接回放与实验图表">Handover and trials</span><button class="iconOnly dismiss" autofocus aria-label="Close" data-label="关闭"><svg><use href="#close"/></svg></button></div>
+  <div id="studyFrame"></div>
+</dialog>
+<dialog id="sensor" aria-labelledby="sensorTitle">
+  <div class="row"><span id="sensorTitle"></span><button class="iconOnly dismiss" autofocus aria-label="Close" data-label="关闭"><svg><use href="#close"/></svg></button></div>
+  <div id="measurement"></div>
+</dialog>
+<div role="status" id="notice"></div>
+</body>
+</html>

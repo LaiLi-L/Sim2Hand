@@ -31,6 +31,8 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "docs/results/portable"
+MEASURED = ROOT / "docs/results/reuse/measurement-source.zip"
+MEASURED_DIGEST = "b1e82f45d02489964c899778f4e6cd1d00630c25029f808fb9c8389d9d09cbb9"
 MODES = ("live", "deferred")
 VIEWS = ("high", "left", "right")
 WIDTHS = (320, 1280)
@@ -42,7 +44,7 @@ ROTATIONS = [list(THREE[i:] + THREE[:i]) for i in range(len(THREE))]
 PROTOCOLS = {
     "s2h.portable-study.v1": (("1.0.0",), MODES, ORDER, "s2h.portable-results.v1"),
     "s2h.portable-study.v2": (
-        ("1.1.0", "1.2.0"),
+        ("1.1.0", "1.2.0", "1.3.0", "1.3.1"),
         THREE,
         ROTATIONS,
         "s2h.portable-results.v2",
@@ -343,10 +345,15 @@ def cost_per_run(pairs, mode):
     return dict(capture=capture, passes=passes, other=other, total=total)
 
 
-def matches_script(path, expected):
+def matches_script(path, expected, *, historical=False):
     # Existing protocols hashed the bytes on the host that ran the study.
     # Accept either checkout convention, never arbitrary whitespace changes.
-    normalized = path.read_bytes().replace(b"\r\n", b"\n")
+    if historical:
+        require(digest(MEASURED) == MEASURED_DIGEST, "Measured source archive differs")
+        with ZipFile(MEASURED) as z:
+            normalized = z.read(path.relative_to(ROOT).as_posix())
+    else:
+        normalized = path.read_bytes().replace(b"\r\n", b"\n")
     return expected in (
         sha256(normalized).hexdigest(),
         sha256(normalized.replace(b"\n", b"\r\n")).hexdigest(),
@@ -401,7 +408,12 @@ def recompute(archive, widths=WIDTHS):
             ("adapter_sha256", "portable.py"),
         ]:
             require(
-                matches_script(ROOT / "examples" / "isaac" / name, protocol[key]),
+                matches_script(
+                    ROOT / "examples" / "isaac" / name,
+                    protocol[key],
+                    historical=protocol["software"]
+                    in ("1.0.0", "1.1.0", "1.2.0", "1.3.0"),
+                ),
                 "Host example changed: " + name,
             )
         pairs = []
@@ -558,9 +570,21 @@ def workload_hashes(root=ROOT, package=Path(sim2hand.__file__).resolve().parent)
     }
 
 
-def check_source(dest):
+def check_source(dest, *, installed=False):
     receipt = json.loads((dest / "acceptance.json").read_bytes())
     recorded = receipt["source_sha256_lf"]
+    if not installed:
+        require(digest(MEASURED) == MEASURED_DIGEST, "Measured source archive differs")
+        with ZipFile(MEASURED) as z:
+            require(
+                sorted(z.namelist()) == sorted(recorded), "Measured source list differs"
+            )
+            for name, expected in recorded.items():
+                require(
+                    sha256(z.read(name)).hexdigest() == expected,
+                    "Measured source differs at " + name,
+                )
+        return len(recorded)
     current = workload_hashes()
     # The reader gained one legacy import branch after timing. Verify both
     # complete files. Receipt text is never executed or written into a package.
@@ -630,17 +654,29 @@ if __name__ == "__main__":
         "--build", type=Path, nargs=2, metavar=("STUDY_320", "STUDY_1280")
     )
     parser.add_argument("--results", type=Path, default=RESULTS)
-    parser.add_argument(
+    sources = parser.add_mutually_exclusive_group()
+    sources.add_argument(
         "--check-source",
         action="store_true",
-        help="Also check installed capture and render sources against the release's trial snapshot",
+        help="Verify the archived workload files against the hashes recorded at measurement time",
+    )
+    sources.add_argument(
+        "--check-installed",
+        action="store_true",
+        help="Compare the installed package and local examples with the historical workload",
     )
     args = parser.parse_args()
-    if args.check_source and args.build:
-        parser.error("Use --check-source with a published study, without --build")
+    if (args.check_source or args.check_installed) and args.build:
+        parser.error("Check sources against a published study, without --build")
     if args.build:
         assemble(args.build, args.results)
-    if args.check_source:
-        print("Verified", check_source(args.results), "capture and render source files")
+    if args.check_source or args.check_installed:
+        kind = "installed" if args.check_installed else "archived"
+        print(
+            "Verified",
+            check_source(args.results, installed=args.check_installed),
+            kind,
+            "workload files",
+        )
     for width, data in verify(args.results)["sizes"].items():
         print(width, json.dumps(data["medians"], indent=2))

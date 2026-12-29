@@ -212,6 +212,19 @@ def _disk_space(root):
     return shutil.disk_usage(root).free // 2**20
 
 
+def _camera_api(version):
+    """Static launcher hints. The running adapter inspects the methods it receives."""
+    if not version:
+        return "detect at startup"
+    if version.startswith("4.5."):
+        return "isaacsim.sensors.camera · automatic RGB attachment"
+    if version.startswith(("5.0.", "5.1.")):
+        return "isaacsim.sensors.camera · CPU RGB"
+    if version.startswith("6."):
+        return "isaacsim.sensors.camera · compatibility extension required"
+    return "detect at startup"
+
+
 def doctor(backend="isaac", python=None, out=None, scene=None, asset_roots=()):
     root = Path(out or ".").resolve()
     free_disk_mib = _disk_space(root)
@@ -236,10 +249,6 @@ def doctor(backend="isaac", python=None, out=None, scene=None, asset_roots=()):
             issues.append(
                 "GPU monitoring unavailable. Check NVIDIA driver and nvidia-smi permissions."
             )
-        if devices and devices[0]["total_mib"] < 16000:
-            issues.append(
-                "Below the Isaac 5.1 x86-64 published 16 GB minimum. Start with one small scene."
-            )
     check = scene_check(scene, asset_roots)
     if check["status"].startswith("missing"):
         issues.append(
@@ -253,6 +262,16 @@ def doctor(backend="isaac", python=None, out=None, scene=None, asset_roots=()):
             )
         )
     v = exe.parent / "VERSION" if exe else None
+    isaac_version = v.read_text().strip() if v and v.is_file() else None
+    if backend == "isaac" and devices and devices[0]["total_mib"] < 16000:
+        issues.append(
+            (
+                "Below the Isaac 5.1 x86-64 published 16 GB minimum. "
+                if (isaac_version or "").startswith("5.1.")
+                else ""
+            )
+            + "Start with one small scene. Check camera memory with --probe-scene."
+        )
     if problem:
         action = _launcher_hint(problem)
     elif backend == "isaac" and not devices:
@@ -271,7 +290,8 @@ def doctor(backend="isaac", python=None, out=None, scene=None, asset_roots=()):
         isaac_requested=requested,
         isaac_error=problem,
         isaac_python=str(exe) if exe else None,
-        isaac_version=v.read_text().strip() if v and v.is_file() else None,
+        isaac_version=isaac_version,
+        **({"camera_api": _camera_api(isaac_version)} if backend == "isaac" else {}),
         gpu=devices,
         monitor_error=error,
         free_disk_mib=free_disk_mib,

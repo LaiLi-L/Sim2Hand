@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN" data-live-language>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src data:;style-src 'unsafe-inline';script-src 'sha256-__SCRIPT_HASH__';base-uri 'none';form-action 'none'">
+  __FAVICON__<title>Sim2Hand · Motion</title>
+  <style>__STYLE__</style>
+</head>
+<body>
+  <header>__BRAND__<span>运动轨迹</span><button id="language" type="button">EN</button></header>
+  <main>
+    <section>
+      <div class="row controls">
+        <div id="views" role="group" aria-label="投影方向">
+          <button data-view="3d" aria-pressed="true">3D</button>
+          <button data-view="xy" aria-pressed="false">XY</button>
+          <button data-view="xz" aria-pressed="false">XZ</button>
+          <button data-view="yz" aria-pressed="false">YZ</button>
+        </div>
+        <select id="task" hidden aria-label="选择任务"></select>
+        <label id="part"><span>回合</span> <select id="segment" aria-label="选择回合"></select></label>
+        <label id="overlay" hidden><span>对照回合</span> <select id="against" aria-label="对照回合"><option value="">无</option></select></label>
+      </div>
+      <div class="plot">
+        <canvas id="path" tabindex="0" aria-label="拖动旋转，点击轨迹或用方向键选帧"></canvas>
+        <div id="gapBadge" hidden><span>间距</span> <b id="liveGap"></b></div>
+        <div class="legend"><span>起点</span><span>当前</span><span>终点</span></div>
+        <button id="reset" class="flat" aria-label="重置视角" title="重置视角">__ICON_loop__</button>
+      </div>
+      <div class="row transport">
+        <div class="row">
+          <button class="tool" id="prev" aria-label="上一帧">__ICON_prev__</button>
+          <button class="tool" id="play" aria-label="播放"><i>__ICON_play__</i><i hidden>__ICON_pause__</i></button>
+          <button class="tool" id="next" aria-label="下一帧">__ICON_next__</button>
+        </div>
+        <strong id="clock"></strong>
+        <select id="metric" aria-label="纵轴">
+          <option value="8">速度</option><option value="6">高度</option><option value="7">路程</option>
+          <option id="delta" value="gap" hidden disabled>间距</option>
+        </select>
+      </div>
+      <div id="chart">
+        <div class="scale" aria-hidden="true"><span id="high"></span><span id="low"></span></div>
+        <div id="timeline">
+          <canvas id="curve" aria-hidden="true"></canvas>
+          <input id="scrub" type="range" aria-label="沿曲线选帧" min="0" step="1" value="0">
+        </div>
+      </div>
+      <div class="row hint"><span id="span"></span><span id="step"></span></div>
+      <div id="pairs" hidden>
+        <div class="row">
+          <strong id="matched"></strong>
+          <a id="difference" download="separation.csv">对照数据 CSV</a>
+        </div>
+        <div class="distances">
+          <div><span>对照帧</span><button id="flip" class="flat" title="切换到对照帧"><b id="otherFrame"></b> ⇄</button></div>
+          <div><span>当前间距</span><b id="gap"></b></div>
+          <div><span>均方根间距</span><b id="rmse"></b></div>
+          <div><span>最大间距</span><button id="widest" class="flat" title="跳到间距最大处"></button></div>
+        </div>
+        <p class="hint">虚线为对照轨迹。按各回合首帧起算，只比较相同时间的世界坐标。点击最大间距可定位到对应帧。</p>
+      </div>
+      <div class="row" id="demoActions" hidden>
+        <a class="button" id="csv" download>CSV __ICON_download__</a>
+        <button class="primary" id="goFrame" hidden>在视频中查看 __ICON_arrow__</button>
+      </div>
+      <p class="hint" id="notice" hidden>长轨迹按间隔预览，完整数据见 path.csv。可用 --segment 单独查看任一回合。</p>
+    </section>
+    <aside>
+      <p id="kind"></p>
+      <h1 id="name"></h1>
+      <dl>
+        <div><dt>采样帧</dt><dd id="frame"></dd></div>
+        <div><dt>指令行</dt><dd id="source"></dd></div>
+        <div><dt>仿真时间</dt><dd id="time"></dd></div>
+        <div><dt>速度</dt><dd id="speed"></dd></div>
+      </dl>
+      <h2>世界坐标 <small>mm</small></h2>
+      <div class="coords"><div>X <output id="x"></output></div><div>Y <output id="y"></output></div><div>Z <output id="z"></output></div></div>
+      <div class="compare">
+        <div class="row">
+          <h2 id="from"></h2>
+          <button class="flat" id="pin">设为起点</button>
+        </div>
+        <dl>
+          <div><dt>经过时间</dt><dd id="dt"></dd></div>
+          <div><dt>路径长度</dt><dd id="distance"></dd></div>
+          <div><dt>直线距离</dt><dd id="straight"></dd></div>
+        </dl>
+      </div>
+      <div class="row"><h2>本回合</h2><span id="count"></span></div>
+      <dl>
+        <div><dt>总路程</dt><dd id="total"></dd></div>
+        <div><dt>峰值速度</dt><dd id="peak"></dd></div>
+      </dl>
+      <p class="hint">速度取相邻采样点间的平均速率。拖动三维图旋转视角，点击轨迹或曲线选帧。</p>
+    </aside>
+  </main>
+  <script type="application/json" id="data">__TRACE__</script>
+  <script>__LOCALE__</script>
+</body>
+</html>

@@ -64,6 +64,29 @@ def checkout(tmp_path, monkeypatch):
     return root, files, restore
 
 
+def test_restore_uses_only_authenticated_frame_data_from_previous_player(monkeypatch):
+    tools = Path(__file__).resolve().parents[1] / "tools"
+    monkeypatch.syspath_prepend(str(tools))
+    helpers = runpy.run_path(str(tools / "restore_results.py"))
+    previous = b'<script>oldTemplate()</script><script id="data" type="application/json">{"frames":[1]}</script>'
+    key = "docs/results/showcase.html"
+    monkeypatch.setitem(helpers["PREVIOUS_PLAYERS"], key, sha256(previous).hexdigest())
+    build = helpers["current_player"]
+    current = build(previous, key)
+    assert b"oldTemplate()" not in current and b'{"frames":[1]}' in current
+    assert helpers["player_page"](current) == current
+    for bad in (
+        previous + previous,
+        previous.replace(b"[1]", b"<script>"),
+        previous.removesuffix(b"</script>"),
+    ):
+        with pytest.raises(ValueError, match="embedded episode"):
+            helpers["player_page"](bad)
+    for bad, name in [(previous + b"!", key), (previous, "other")]:
+        with pytest.raises(ValueError, match="Checksum mismatch"):
+            build(bad, name)
+
+
 def test_standalone_study_uses_the_same_wheel_and_verifier(tmp_path, monkeypatch):
     tools = Path(__file__).resolve().parents[1] / "tools"
     monkeypatch.syspath_prepend(str(tools))

@@ -65,6 +65,65 @@ def identity(data):
     ).hexdigest()
 
 
+def select_views(specs, names=None, width=None):
+    """Preserve the requested order. Camera edits never mutate the recording."""
+    specs = list(specs)
+    Config().resolve(specs)
+    if names is not None:
+        require(not isinstance(names, (str, bytes)), "Supply a list of camera IDs")
+        names = list(names)
+        index = {s["id"]: s for s in specs}
+        require(
+            all(isinstance(n, str) and n in index for n in names),
+            "Unknown requested camera. Available: " + ", ".join(index),
+        )
+        require(len(set(names)) == len(names), "Repeated camera ID")
+        specs = [index[n] for n in names]
+    require(1 <= len(specs) <= 16, "Choose 1 to 16 cameras")
+    if width is None:
+        return specs
+    require(
+        type(width) is int and 32 <= width <= 4096, "Choose a width from 32 to 4096"
+    )
+    updated = []
+    for spec in specs:
+        w, h = spec["resolution"]
+        require(
+            all(type(x) is int and 16 <= x <= 8192 for x in (w, h)),
+            "Invalid camera size",
+        )
+        height = round(h * width / w)
+        require(16 <= height <= 8192, "Scaled height outside 16 to 8192 pixels")
+        require(
+            type(spec["fx_px"]) in (int, float) and 0 < spec["fx_px"] < 1e6,
+            "Invalid focal length",
+        )
+        updated.append(
+            spec
+            if w == width
+            else dict(spec, resolution=[width, height], fx_px=spec["fx_px"] * width / w)
+        )
+    return updated
+
+
+def resolve_preset(preset, specs, *, backend="isaac"):
+    """Static sizing rule, independent of GPU access. Restrict parallelism to small jobs."""
+    require(backend in ("isaac", "mujoco"), "Choose an Isaac or MuJoCo scene")
+    if preset != "auto":
+        require(
+            preset in ("reuse", "serial")
+            or (backend == "mujoco" and preset == "preview")
+            or (backend == "isaac" and preset == "parallel"),
+            "Unknown render preset for " + backend,
+        )
+        return preset
+    if backend == "isaac" and 1 < len(specs) <= 3:
+        pixels = sum(w * h for w, h in (s["resolution"] for s in specs))
+        if pixels <= 3 * 320 * 240:
+            return "parallel"
+    return "reuse"
+
+
 def validate_spec(spec, scene):
     require(isinstance(spec, dict), "Expected a camera declaration")
     require(spec["projection"] == "pinhole", "Only pinhole cameras supported")
@@ -379,6 +438,11 @@ def _verify_version(version, profile=None, images=True):
         modes = (
             {"online"} if len(kept) == len(checks) else {"hybrid-" + m for m in modes}
         )
+    elif meta["scene"]["backend"] == "mujoco" and spec["mode"] == "preview":
+        size = spec["quality"].get("shadow_size")
+        require(type(size) is int and 0 <= size <= 512, "Unknown preview shadow size")
+        modes.add("preview")
+        report["notes"].append(f"MuJoCo preview with a {size} px shadow map.")
     require(spec["mode"] in modes, "Inconsistent live camera provenance")
     report.update(
         render_id=info["render_id"],
@@ -602,12 +666,14 @@ def render(
     *,
     cameras=None,
     names=None,
+    width=None,
     serial=None,
     preset=None,
     force=False,
     online=None,
     after_camera=None,
     restorer=None,
+    _run_in_session=None,
     **runtime,
 ):
     """Publish verified views. Default to one process per camera.
@@ -620,7 +686,11 @@ def render(
     require(serial is None or preset is None, "Choose preset or serial, not both")
     if preset is None:
         preset = "serial" if serial is None or serial else "parallel"
-    require(preset in ("serial", "parallel", "reuse"), "Unknown render preset")
+    require(
+        preset != "preview",
+        "Preview shadows apply only to MuJoCo. Choose auto, reuse or serial for Isaac Sim.",
+    )
+    require(preset in ("serial", "parallel", "reuse", "auto"), "Unknown render preset")
     src, out = Path(source).resolve(), Path(out).resolve()
     require(out != src and not src.is_relative_to(out), "Use a separate output tree")
     report = inspect_episode(src)
@@ -651,12 +721,9 @@ def render(
         not report["missed"] and not report["missing_ticks"],
         "Incomplete command stream",
     )
-    specs = cameras if cameras is not None else scene["cameras"]
-    Config(preset="serial").resolve(specs)
-    if names is not None:
-        require(set(names) <= {s["id"] for s in specs}, "Unknown requested camera")
-        specs = [s for s in specs if s["id"] in names]
-    require(specs and len(specs) <= 16, "Choose 1 to 16 cameras")
+    specs = select_views(
+        cameras if cameras is not None else scene["cameras"], names, width
+    )
     for spec in specs:
         validate_spec(spec, scene)
     graphics = (
@@ -677,12 +744,22 @@ def render(
         for cam in specs:
             name = cam["id"]
             item = saved["streams"].get(name)
+            if (
+                width is not None
+                and item
+                and item["spec"]["resolution"] != cam["resolution"]
+            ):
+                raise ValueError(
+                    f"{name} was recorded live at another size. Use --rerender-live to render from state."
+                )
             if item and item["spec"] == cam:
                 path = src / "live" / (name + ".hdf5")
                 require(digest(path) == item["sha256"], f"{name} online shard changed")
                 keep[name] = path
     if online is True and not keep:
         raise ValueError("No verified live streams for the requested camera settings")
+    deferred = [s for s in specs if s["id"] not in keep]
+    preset = resolve_preset(preset, deferred)
     method = "online" if len(keep) == len(specs) else preset
     recipe = dict(
         source=identity(meta),
@@ -705,7 +782,7 @@ def render(
         version = out / "versions" / token if force else _published(out, token)
         # A compact publication is itself the durable checkpoint. A repeat
         # should not need its cache directory, Kit or a second JPEG decode.
-        if preset == "reuse" and version.is_dir() and not force:
+        if preset != "serial" and version.is_dir() and not force:
             try:
                 previous = inspect_render_version(version)
             except (OSError, ValueError, KeyError, RuntimeError, TypeError):
@@ -727,7 +804,6 @@ def render(
                 write_json(out / "last-run.json", log)
                 return log
         batches = [[s] for s in specs if s["id"] in keep]
-        deferred = [s for s in specs if s["id"] not in keep]
         batches.extend(_batches(deferred, preset))
         shards = {}
         verified = {}
@@ -758,8 +834,6 @@ def render(
                 todo.append(cam)
             if not todo:
                 continue
-            if preset == "parallel":
-                todo = batch
             pending = {
                 s["id"]: str(out / "cache" / (uuid4().hex + ".inprogress"))
                 for s in todo
@@ -788,10 +862,15 @@ def render(
                     job["restorer"] = restorer
                 if portable:
                     job["portable"] = recipe["source"]
+                if preset in ("reuse", "parallel") and not custom:
+                    job["synchronous"] = True
                 if reused_process:
                     job["reuse"] = True
                 try:
-                    run = launch(job, out / "logs", **runtime)
+                    if _run_in_session is None:
+                        run = launch(job, out / "logs", **runtime)
+                    else:
+                        run = _run_in_session(job, out / "logs")
                     require(
                         run["result"]["samples"] == meta["samples"],
                         "Worker sample count differs",
@@ -874,7 +953,7 @@ def render(
                 os.replace(staging, version)
             log["merge_s"] = time.perf_counter() - begin
         write_json(out / "render.json", dict(render_id=token))
-        if preset == "reuse":
+        if preset in ("reuse", "parallel"):
             log["released_cache_bytes"] = _compact(out / "cache", token, shards)
         log.update(
             status="complete",

@@ -484,9 +484,9 @@
         <p
           class="sampling"
           data-trial="preview"
-          data-zh="双 Panda · RTX 4060 Laptop 8 GB · 15 Hz 预览 · 60 仿真秒。圆点为三次实测，条形为中位数，百分比为配对变化的中位数。"
+          data-zh="双 Panda · RTX 4060 Laptop 8 GB · 15 Hz 预览 · 60 仿真秒。圆点为各次实测，条形为中位数，百分比为配对变化的中位数。"
         >
-          Dual Panda · RTX 4060 Laptop 8 GB · 15 Hz preview · 60 s of simulation. Dots show three trials,
+          Dual Panda · RTX 4060 Laptop 8 GB · 15 Hz preview · 60 s of simulation. Dots show individual runs,
           bars show medians and percentages show median paired changes.
         </p>
         <p class="sampling" data-trial="headless" hidden
@@ -498,7 +498,7 @@
     <footer>
       <span>Windows 11 · D3D12 · 1280 × 960 / 320 × 240</span
       ><a
-        id="methods" href="https://github.com/LaiLi-L/Sim2Hand/blob/v__VERSION__/docs/handover.md#measured-results"
+        id="methods" href="https://github.com/LaiLi-L/Sim2Hand/blob/main/docs/benchmarks.md#preview"
         target="_blank"
         rel="noopener"
         data-zh="方法与逐次结果 ↗"
@@ -515,7 +515,7 @@
             The synchronized player requires the full offline demo.
           </p>
           <a
-            href="https://github.com/LaiLi-L/Sim2Hand/releases/download/v__VERSION__/Sim2Hand-__VERSION__-demo.html"
+            href="https://github.com/LaiLi-L/Sim2Hand/releases"
             data-zh="下载离线演示"
             target="_blank"
             rel="noopener"
@@ -531,7 +531,8 @@
       const $ = (id) => document.getElementById(id),
         cards = [...document.querySelectorAll(".tile")];
       const videos = cards.map((btn) => btn.querySelector("video"));
-      let zh = location.hash === "#zh" || (!location.hash && navigator.language.startsWith("zh"));
+      const initial = document.documentElement.dataset.initial || location.hash.slice(1);
+      let zh = initial === "zh" || (!initial && navigator.language.startsWith("zh"));
       let play = !matchMedia("(prefers-reduced-motion:reduce)").matches;
       let src = null,
         loadTimer;
@@ -545,9 +546,9 @@
           node.hidden = node.dataset.trial !== mode;
         });
         const page = zh
-          ? "research.md#" + (mode === "headless" ? "自有宿主对照" : "双-panda-交接")
-          : mode === "headless" ? "portable.md#portable-capture-benchmarks" : "handover.md#measured-results";
-        $("methods").href = "https://github.com/LaiLi-L/Sim2Hand/blob/v__VERSION__/docs/" + page;
+          ? "benchmarks.md#"+(mode === "headless" ? "无窗口" : "交互预览")
+          : "benchmarks.md#" + mode;
+        $("methods").href = "https://github.com/LaiLi-L/Sim2Hand/blob/main/docs/" + page;
       }
       document.querySelectorAll("[data-mode]").forEach((button) => {
         button.onclick = () => protocol(button.dataset.mode);

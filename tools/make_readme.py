@@ -5,9 +5,8 @@ import os
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
-from performance_figure import chart
+from performance_figure import chart, write_charts
 from release import package_version
-from sim2hand.pages import asset, brand_svg, favicon
 
 CLIPS = (
     ("Handover", "Dual Panda handover", "双臂交接", "Isaac Sim", 5.2),
@@ -17,11 +16,18 @@ CLIPS = (
     ("Wrist", "Wrist camera", "腕部视角", "Isaac Sim", 5.2),
 )
 
+# Stem, caption, simulator or suite, still time and start of the animation.
+PREVIEW = (
+    ("tasks/tower-front", "Handover and stack", "Isaac Sim", 15.2, 10),
+    ("tasks/flight-chase", "Flight through rings", "MuJoCo", 1.88, 0),
+    ("tasks/slalom-chase", "Rover slalom", "MuJoCo", 2.36, 0),
+    ("tasks/Swimmer-v5-track", "Swimming gait", "Gymnasium", 2.8, 0),
+    ("TwoArmLift", "Cooperative lift", "robosuite", 3.1, 0),
+)
 
-def charts(root, zh):
+
+def charts(zh):
     lang = "zh" if zh else "en"
-    name = "comparison.zh-CN.svg" if zh else "comparison.svg"
-    reuse = (root / "docs/results/reuse" / name).read_text(encoding="utf8")
 
     def responsive(src, trial, regions):
         # Render the same vector marks at mobile scale without duplicating the paths.
@@ -43,15 +49,17 @@ def charts(root, zh):
             chart(zh), "preview", ("755 0 525 54", "0 68 630 325", "640 68 630 325")
         )
         + responsive(
-            reuse,
+            chart(zh, headless=True),
             "headless",
-            ("675 0 605 54", "10 63 420 360", "430 63 420 360", "850 63 420 360"),
+            ("755 0 525 54", "0 68 630 325", "640 68 630 325"),
         )
         + "</div>"
     )
 
 
 def gallery(root):
+    from sim2hand.pages import asset, brand_svg, favicon
+
     media = root / "docs/media"
     (media / "mark.svg").write_text(asset("mark.svg"), encoding="utf8", newline="\n")
     for name, ink in [("logo.svg", "#12151a"), ("logo-dark.svg", "#f6f7fa")]:
@@ -67,28 +75,55 @@ def gallery(root):
     html = (
         html.replace("__TILES__", "\n".join(tiles))
         .replace("__VERSION__", package_version())
-        .replace("__CHARTS__", charts(root, False) + charts(root, True))
+        .replace("__CHARTS__", charts(False) + charts(True))
         .replace("__BRAND__", brand_svg())
         .replace("__FAVICON__", favicon())
     )
-    for zh in (False, True):
-        (media / ("performance.zh-CN.svg" if zh else "performance.svg")).write_text(
-            chart(zh), encoding="utf8", newline="\n"
-        )
+    write_charts(media)
     dest = root / "docs/demo.html"
     dest.write_text(html, encoding="utf8", newline="\n")
     return dest
 
 
-def generate(root, browser, ffmpeg):
+def social_card(browser, out):
+    """Render the project link preview with the same Panda pose as the website."""
+    page = browser.new_page(viewport={"width": 1200, "height": 630}, offline=True)
+    try:
+        page.goto(
+            (out.parent / "index.html").resolve().as_uri(),
+            wait_until="domcontentloaded",
+        )
+        page.set_content("""<!doctype html><meta charset="utf-8">
+        <style>
+        body { margin:0; background:#eff2f6; font-family:"Segoe UI",Arial,sans-serif;
+               color:#16181c; overflow:hidden }
+        #robot { position:absolute; width:940px; right:-102px; top:-10px;
+                 mask-image:linear-gradient(to right,transparent 9%,#000 32%) }
+        main { position:relative; padding:72px 68px }
+        #logo { width:265px }
+        p { font-size:37px; font-weight:500; margin:105px 0 15px; letter-spacing:-1.4px }
+        h1 { font-size:89px; line-height:1.03; letter-spacing:-.065em; margin:0 0 0 -4px; font-weight:650 }
+        span { color:#1853d5 }
+        </style>
+        <img id="robot" src="media/hero-isaac.webp" alt="">
+        <main><img id="logo" src="media/logo.svg" alt="Sim2Hand">
+        <p>A robotics toolkit for</p><h1>MuJoCo <span>&amp;</span><br>Isaac Sim</h1></main>""")
+        page.evaluate("Promise.all([...document.images].map(i=>i.decode()))")
+        page.screenshot(path=out / "social.jpg", quality=95)
+    finally:
+        page.close()
+
+
+def generate(root, browser, ffmpeg, preview_only=False):
     from playwright.sync_api import sync_playwright
 
-    path = gallery(root)
+    path = root / "docs/demo.html" if preview_only else gallery(root)
     out = path.parent / "media"
     with TemporaryDirectory() as td, sync_playwright() as p:
         b = p.chromium.launch(
             executable_path=browser, headless=True, args=["--disable-gpu"]
         )
+        social_card(b, out)
         page = b.new_page(
             viewport={"width": 1280, "height": 800},
             locale="en",
@@ -96,17 +131,29 @@ def generate(root, browser, ffmpeg):
             reduced_motion="reduce",
         )
         page.goto(path.as_uri())
+        page.evaluate(
+            """clips => document.querySelectorAll(".tile").forEach((tile,i)=>{
+                const [stem,title,sim,at,start] = clips[i];
+                const video = tile.querySelector("video");
+                video.dataset.poster = at;
+                video.dataset.start = start;
+                video.src = "media/" + stem + ".mp4";
+                tile.querySelector(".caption span").textContent = title;
+                tile.querySelector(".caption small").textContent = sim;
+            })""",
+            PREVIEW,
+        )
         page.add_style_tag(
             content="header,footer,#study{display:none!important} main{width:100%!important} .tile{border-radius:0}"
         )
         page.wait_for_function(
-            "[...document.querySelectorAll('video')].every(v=>v.readyState>=2)"
+            "() => [...document.querySelectorAll('.tile video')].every(v=>v.readyState>=2)"
         )
         for k in range(50):
             page.evaluate(
                 """async t=>Promise.all([...document.querySelectorAll('video')].map(v=>new Promise((ok,fail)=>{
                 v.pause();
-                const when=t<0?Number(v.dataset.poster):t%v.duration;
+                const when=(t+Number(v.dataset.start))%v.duration;
                 if(Math.abs(when-v.currentTime)<.001&&!v.seeking){ok();return}
                 v.onseeked=()=>{v.onseeked=null;ok()};
                 v.onerror=fail;v.currentTime=when;
@@ -152,4 +199,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--browser", default=os.getenv("S2H_BROWSER"))
     parser.add_argument("--ffmpeg", default="ffmpeg")
+    parser.add_argument(
+        "--preview-only", action="store_true", help="Use an existing demo page"
+    )
     generate(Path(__file__).resolve().parents[1], **vars(parser.parse_args()))

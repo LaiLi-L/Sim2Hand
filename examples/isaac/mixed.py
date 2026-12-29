@@ -1,7 +1,8 @@
 """Optional synchronous training views for the dual Panda script.
 
 Use s2h capture examples/isaac/mixed.py --out runs/mixed -- --live high
-and s2h render runs/mixed --out runs/complete. A policy's sensors stay host-owned.
+and s2h render runs/mixed --out runs/complete. For a dedicated session use
+s2h capture examples/isaac/mixed.py --out runs/pass -- --finish reuse --camera high.
 """
 
 import argparse
@@ -54,6 +55,13 @@ def record(app, host, args):
             trace=np.stack(trace),
             begins=np.array(begins, dtype=np.int64),
         )
+    if args.finish:
+        # This standalone world has no policy or operator cameras.
+        started = perf_counter_ns()
+        result = s2h.render_before_close(
+            app, rec, rec.path / "rgb", preset=args.finish, names=args.camera
+        )
+        write_json(rec.path / "finish.json", dict(start_ns=started, **result))
     write_json(
         rec.path / "mixed.json",
         dict(
@@ -74,11 +82,28 @@ def main():
         "--live", choices=("high", "left", "right"), action="append", default=[]
     )
     parser.add_argument("--steps", type=int, default=1200)
+    parser.add_argument(
+        "--finish",
+        choices=("reuse", "parallel", "auto"),
+        help="Render to rgb/ in this recording before closing the standalone world",
+    )
+    parser.add_argument(
+        "--camera",
+        choices=("high", "left", "right"),
+        action="append",
+        help="Repeat to choose views in output order with --finish",
+    )
     parser.add_argument("--width", type=int, choices=(320, 1280), default=320)
     parser.add_argument(
         "--audit", action="store_true", help="Keep full-rate contact and timing data"
     )
     args = parser.parse_args()
+    if args.live and args.finish:
+        parser.error("Choose either --live or --finish")
+    if args.camera and not args.finish:
+        parser.error("--camera requires --finish")
+    if args.camera and len(set(args.camera)) != len(args.camera):
+        parser.error("Choose each camera once")
     sys.argv = sys.argv[:1]
     from isaacsim import SimulationApp
 
@@ -97,6 +122,14 @@ def main():
             disable_viewport_updates=True,
             extra_args=[
                 "--/app/extensions/registryEnabled=false",
+                *(
+                    [
+                        "--/app/hydraEngine/waitIdle=true",
+                        "--/app/updateOrder/checkForHydraRenderComplete=1000",
+                    ]
+                    if args.finish
+                    else []
+                ),
                 "--/app/vulkan="
                 + ("false" if os.environ.get("S2H_GRAPHICS") == "d3d12" else "true"),
             ],

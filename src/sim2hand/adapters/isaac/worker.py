@@ -147,6 +147,13 @@ def main():
             "--/app/vulkan=" + ("false" if options["graphics"] == "d3d12" else "true"),
         ]
         visible = options.get("visible", False)
+        if options.get("finish") or options.get("synchronous"):
+            flags.extend(
+                [
+                    "--/app/hydraEngine/waitIdle=true",
+                    "--/app/updateOrder/checkForHydraRenderComplete=1000",
+                ]
+            )
         app = SimulationApp(
             dict(
                 headless=not visible,

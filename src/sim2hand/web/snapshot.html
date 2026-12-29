@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN" data-live-language>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src data:;style-src 'unsafe-inline';script-src 'sha256-__SCRIPT_HASH__';base-uri 'none';form-action 'none'">
+  __FAVICON__<title>Sim2Hand · RGB-D</title>
+  <style>__STYLE__</style>
+</head>
+<body>
+  <header>
+    __BRAND__<span id="mode">相机测量</span>
+    <button id="language" type="button">EN</button>
+  </header>
+  <main>
+    <section>
+      <div class="toolbar">
+        <div class="tabs" role="group" aria-label="图像图层">
+          <button data-layer="rgb" aria-pressed="true">RGB</button>
+          <button data-layer="depth" aria-pressed="false">深度</button>
+          <button data-layer="bodies" aria-pressed="false">刚体</button>
+        </div>
+        <span id="resolution"></span>
+      </div>
+      <div id="stage">
+        <div id="photo" tabindex="0" role="group" aria-label="用方向键移动，按回车键设置测量点">
+          <img id="layer" draggable="false" alt="相机图像">
+          <svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 100"><line id="line"/></svg>
+          <i id="cursor" hidden></i>
+          <span id="a" class="pin" hidden>A</span><span id="b" class="pin" hidden>B</span>
+        </div>
+      </div>
+      <div class="caption"><span id="view"></span><span id="scale"></span></div>
+    </section>
+    <aside>
+      <h1>像素信息</h1>
+      <dl>
+        <div><dt>像素</dt><dd id="uv">—</dd></div>
+        <div><dt>轴向深度</dt><dd id="z">—</dd></div>
+        <div><dt>刚体</dt><dd id="body">—</dd></div>
+        <div><dt>几何体</dt><dd id="geom">—</dd></div>
+      </dl>
+      <h2>世界坐标 <small>mm</small></h2>
+      <div id="position"><div>X<output id="px">—</output></div><div>Y<output id="py">—</output></div><div>Z<output id="pz">—</output></div></div>
+      <div class="measure">
+        <div><h2>两点距离</h2><button id="clear" disabled>清除</button></div>
+        <output id="distance" aria-live="polite">—</output>
+        <p id="hint">在图像中选择两个点，测量三维直线距离。</p>
+      </div>
+      <details><summary>相机标定</summary>
+        <p>像素原点位于左上角像素中心。相机的 X、Y、Z 轴分别朝右、朝下、朝前。位移单位为米。</p>
+        <strong>K</strong><pre id="intrinsics"></pre>
+        <strong>T_world_camera</strong><pre id="extrinsics"></pre>
+      </details>
+    </aside>
+  </main>
+  <script type="application/json" id="data">__SNAPSHOT__</script>
+  <script>__LOCALE__</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 import base64
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import h5py
 import numpy as np
@@ -25,6 +25,19 @@ def b64(data):
 
 def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _capture_file(src, *names):
+    path = src.joinpath(*names)
+    require(path.is_file() and path.resolve() == path, "Missing or linked capture file")
+    return path
+
+
+def _telemetry_file(src, jobdir):
+    # A recording may move between Windows and Linux. Only use the job name.
+    folder = PureWindowsPath(jobdir).name
+    require(folder.startswith("capture-") and ":" not in folder, "Invalid capture job")
+    return _capture_file(src, "logs", folder, "telemetry.csv")
 
 
 def image_sources(src, capture, recipe, streams):
@@ -53,7 +66,7 @@ def image_sources(src, capture, recipe, streams):
         "Missing or inconsistent live camera provenance",
     )
     if kept:
-        saved = read_json(src / "live" / "index.json")
+        saved = read_json(_capture_file(src, "live", "index.json"))
         require(
             saved["source"] == recipe["source"]
             and saved["quality"] == recipe["quality"]
@@ -62,7 +75,7 @@ def image_sources(src, capture, recipe, streams):
         )
         specs = {cam["id"]: cam for cam in recipe["cameras"]}
         for name, expected in kept.items():
-            path = src / "live" / (name + ".hdf5")
+            path = _capture_file(src, "live", name + ".hdf5")
             recorded = saved["streams"][name]
             require(
                 digest(path) == expected == recorded["sha256"]
@@ -87,9 +100,17 @@ def image_sources(src, capture, recipe, streams):
 
 
 def showcase(source, rgb, out):
-    src = Path(source).resolve()
     dst = Path(out).resolve()
     require(dst.suffix.lower() == ".html", "Choose an HTML output path")
+    page = showcase_html(source, rgb)
+    dst.parent.mkdir(exist_ok=True, parents=True)
+    dst.write_text(page, encoding="utf-8")
+    return dst
+
+
+def showcase_html(source, rgb):
+    """Build a player from the verified capture and RGB data only."""
+    src = Path(source).resolve()
     meta = metadata(src)
     version = version_path(rgb)
     require(
@@ -119,12 +140,7 @@ def showcase(source, rgb, out):
         and 1 <= meta["samples"] <= PREVIEW_LIMIT,
         f"Choose a short, complete demonstration (1–{PREVIEW_LIMIT} frames)",
     )
-    folder = Path(cap["jobdir"]).name
-    require(
-        folder.startswith("capture-") and "/" not in folder and chr(92) not in folder,
-        "Invalid capture job",
-    )
-    telemetry = list(csv_rows(src / "logs" / folder / "telemetry.csv"))
+    telemetry = list(csv_rows(_telemetry_file(src, cap["jobdir"])))
     require(
         len(telemetry) > 1 and len({r["gpu_uuid"] for r in telemetry}) == 1,
         "Missing or mixed device telemetry",
@@ -160,7 +176,7 @@ def showcase(source, rgb, out):
                 "Stale or misplaced viewport sample",
             )
             last_event = row["event"]
-            jpg = src / "preview" / f"{i:06d}.jpg"
+            jpg = _capture_file(src, "preview", f"{i:06d}.jpg")
             require(digest(jpg) == row["sha256"], f"Viewport JPEG changed at {i}")
             data = jpg.read_bytes()
             decode(np.frombuffer(data, dtype=np.uint8), tuple(row["resolution"]))
@@ -208,15 +224,9 @@ def showcase(source, rgb, out):
         decoded=info["decoded"],
         passed=cap["result"]["success"],
     )
-    page = page_template("showcase")
-    dst.parent.mkdir(exist_ok=True, parents=True)
-    dst.write_text(
-        page.replace(
-            "__PAYLOAD__",
-            json.dumps(payload, allow_nan=False, separators=(",", ":")).replace(
-                "<", r"\u003c"
-            ),
+    return page_template("showcase").replace(
+        "__PAYLOAD__",
+        json.dumps(payload, allow_nan=False, separators=(",", ":")).replace(
+            "<", r"\u003c"
         ),
-        encoding="utf-8",
     )
-    return dst

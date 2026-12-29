@@ -6,33 +6,35 @@
 </h1>
 
 <p align="center">
+  <a href="https://laili-l.github.io/Sim2Hand/">Project page</a> ·
   <a href="README.zh-CN.md">简体中文</a> ·
   <a href="#quick-start">Quick start</a> ·
+  <a href="#mujoco">MuJoCo</a> ·
   <a href="#isaac-sim">Isaac Sim</a> ·
-  <a href="examples/isaac/attach.diff">Minimal diff</a> ·
   <a href="#python">Python</a> ·
-  <a href="examples/README.md">Examples</a> ·
-  <a href="#benchmarks">Benchmarks</a> ·
-  <a href="LICENSE">MIT</a>
+  <a href="examples/isaac/attach.diff">Integration diff</a> ·
+  <a href="#benchmarks">Benchmarks</a>
 </p>
 
-**Record multi-camera demonstrations on a smaller GPU.** In Isaac Sim, [keep the views your policy or operator needs](examples/isaac/attach.diff) live. Sim2Hand records commands and state at each control step, then renders training views one at a time.
+**Sim2Hand is a lightweight robotics toolkit for MuJoCo and Isaac Sim.** Inspect a model, try a trajectory, record a run and turn it into camera views or training data. Work in the local Studio, from a terminal or inside your own simulation loop.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/preview.png">
-  <img src="docs/media/preview.gif" width="100%" alt="Dual Panda handover and wrist camera in Isaac Sim, stacking, lifting and can sorting in MuJoCo">
+  <img src="docs/media/preview.gif" width="100%" alt="Dual Panda stacking in Isaac Sim, quadrotor flight, rover slalom, a Gymnasium swimmer and a robosuite lift in MuJoCo">
 </picture>
 
-![Dual Panda benchmark of peak GPU memory and time to produce 900 images](docs/media/performance.svg)
-
-[Download the interactive demos](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0-demo.html) · [Download data and code](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0.zip) · [Release notes](https://github.com/LaiLi-L/Sim2Hand/releases/tag/v1.2.0)
+[Task guide](docs/toolkit.md) · [Examples](examples/README.md) · [Offline demos and downloads](https://github.com/LaiLi-L/Sim2Hand/releases) · [GPU memory](#gpu-memory) · [MIT](LICENSE)
 
 ## Quick start
 
-Extract the [source bundle](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0.zip) or clone the repository. Open a terminal in the folder containing `pyproject.toml`. Use Python 3.11.
+**Explore [30 interactive demos](https://laili-l.github.io/Sim2Hand/#demos).** Step through a grasp, measure a distance in 3D or follow a quadrotor through two gates. For offline use, open [docs/index.html](docs/index.html) after downloading the project. The [sample data](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.3.1/Sim2Hand-1.3.1-samples.zip) includes a browser to inspect training windows.
+
+**Run a task.** Open a terminal in the folder containing `pyproject.toml`. We recommend Python 3.11. For Isaac Sim, [start here](#isaac-sim).
+
+Already using [uv](https://docs.astral.sh/uv/)? Try `uv run --isolated --no-project --python 3.11 --with-editable ".[mujoco]" s2h example slalom` and open `runs/slalom/report.html`.
 
 <details>
-<summary>Create an isolated environment</summary>
+<summary>Create a Python environment for Studio</summary>
 
 ```powershell
 # Windows PowerShell
@@ -49,38 +51,89 @@ source .venv/bin/activate
 </details>
 
 ```bash
-python -m pip install ".[images,monitor]"
+python -m pip install ".[mujoco]"
 s2h ui
 ```
 
-Choose **CPU** and click **Start capture** for a synthetic example. Open the report to step through the episode. Close Studio from the page or press Ctrl+C in the terminal.
+1. In **Studio**, select **MuJoCo** and open **Push a puck**.
+2. Click **Start capture**. The arm pushes a free puck toward the green ring.
+3. Open **Render cameras** from the result, then **Inspect**. Step through the views and compare each joint with its command.
 
-<details>
-<summary>Studio · Plan cameras, copy a command or export a recipe</summary>
+![Sim2Hand Studio with the MuJoCo examples and simulation tools](docs/media/studio.png)
 
-![Sim2Hand Studio showing one live view and two deferred views](docs/media/studio.png)
+**CPU quickstart** runs a synthetic example with just NumPy and h5py. Install with `python -m pip install .` and run `s2h ui`. To use the terminal alone, run `s2h demo --backend cpu --out runs/cpu`.
 
-</details>
+### Starter presets
 
-Prefer the terminal? The core package uses only NumPy and h5py.
-
-```bash
-s2h demo --backend cpu --out runs/check
-s2h inspect runs/check --html runs/check/report.html
-```
-
-**Explore a recorded handover.** Open the [downloaded HTML](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0-demo.html) locally. Select **Inspect handover** and switch between the amber and teal parts, then click **Handover** to inspect both grippers. To validate all 300 JPEGs, run these commands from the extracted [release bundle](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0.zip).
+Choose **Starter presets** in Studio or run `s2h launch --list`. Preview a plan before recording. Each preset has a named output folder under `runs/`.
 
 ```bash
-python -m zipfile -e docs/results/panda/panda-sample.zip runs/sample
-s2h export runs/sample/rgb --check-only --html runs/sample/report.html
+s2h launch --preset wrist --plan-only
+s2h launch --preset wrist
+s2h render runs/wrist --preset auto --width 160 --out runs/wrist-rgb
 ```
 
-The report decodes 300 images. Pairing each observation with the next command gives **99 training pairs with 297 images**. Click a camera to inspect the current sample.
+[All eight presets](docs/presets.md) · [Simulator versions](docs/compatibility.md) · [CPU, GPU and VRAM monitor](docs/micrave.md)
+
+## MuJoCo
+
+**First run.** Type `s2h example flight` and open `runs/flight/report.html`. Watch from the chase and pilot cameras. Open `runs/flight/path/index.html` to rotate the path and explore the speed curve. Use `--no-images` to get both reports without OpenGL. Type `s2h example` to list the tasks. Use `--out` to keep a second run.
+
+Try a two-axis maze. A marble rolls as the board tilts. The first camera stays in the room and the second moves with the board.
+
+```bash
+s2h demo --backend mujoco --task tilt --out runs/maze
+s2h replay runs/maze --mode action --out runs/check
+s2h render runs/maze --camera overview --camera board --preset reuse --out runs/views
+s2h inspect runs/views --html runs/maze.html
+```
+
+Open `runs/maze.html`. The four-second run yields 80 samples and 160 images. [Choose from 12 built-in tasks](docs/toolkit.md#tasks) in Studio or at the command line. The [example control loop](examples/mujoco/feedback.py) shows where to plug in your own policy.
+
+**Use your own model.** Start Studio with `s2h ui --model robot.xml` or inspect a trusted MJCF and edit the generated actuator table.
+
+```bash
+s2h scene --backend mujoco --model robot.xml --preview --out runs/robot
+s2h run --backend mujoco --model robot.xml --controls runs/robot/controls.csv --out runs/trial
+s2h replay runs/trial --model robot.xml --mode action --out runs/trial-check
+```
+
+**Find a contact.** Run `s2h contacts runs/maze --out runs/contact` and open `runs/contact/index.html`. Click **Next change** to see when the marble loses contact with the board. [Read a contact timeline](docs/toolkit.md#contact-timeline).
+
+**Take the data with you.** Run `s2h extract runs/views --format csv --images --out runs/data` for the full command log, sampled states and JPEGs. For just the moving view, run `s2h extract runs/maze --video --camera board --out runs/clip`. Open `runs/clip/index.html` to step through `board.mp4`. FFmpeg encodes the view directly from recorded states. Use `s2h export runs/views --check-only` to verify observation and action pairs for LeRobot.
+
+[Measure a frame in 3D](docs/toolkit.md#depth-and-3d-measurements) with RGB, depth, body labels and an optional point cloud. [Trace a body or site](docs/toolkit.md#motion-trails) to compare speed, path length and displacement or draw a trail on a video.
+
+**Record a policy**
+
+Press `/` on the demo page or in Studio’s toolbox to search for `Panda wrist`, `drone` or `双臂`. In the terminal, use `s2h example --find wrist` to search MuJoCo tasks or `s2h example --all` to list all 12 built-in and 15 optional tasks. After [installing Gymnasium](docs/toolkit.md#gymnasium), try `s2h example Reacher-v5 --seed 1 --camera top`. Use `--no-images` in place of `--camera top` to [render or measure a frame later](docs/toolkit.md#mujoco).
+
+- [Gymnasium](docs/toolkit.md#gymnasium) pairs observations, actions and rewards with simulator state across resets.
+- [Fetch and Shadow Hand](docs/toolkit.md#gymnasium-robotics) add 3D goals and replay Cartesian or normalized actions in a fresh environment.
+- [robosuite](docs/toolkit.md#robosuite) stacks blocks, lifts a pot with two arms and sorts a can. Switch between the overview and wrist cameras.
+- [DeepMind Control Suite](docs/toolkit.md#deepmind-control-suite) follows a ball into a cup, a spinning rotor, a running cheetah or a swimming fish. Compare each command with the next observation, reward and discount.
+
+### From cameras to policy inputs
+
+Use the run above to prepare a three-frame history and the next eight actions. `--image-history` selects real samples even when cameras run more slowly than the controller.
+
+```bash
+s2h windows runs/wrist-rgb --history 3 --horizon 8 --image-history --out runs/train
+```
+
+```python
+from sim2hand import iter_rgb_windows
+
+for batch in iter_rgb_windows("runs/train", "runs/wrist-rgb"):
+    print(batch["rgb"]["wrist"].shape, batch["action"].shape)
+    break
+```
+
+For multi-episode data, reserve whole episodes with `--holdout 1,3` or `--holdout 20%`. See [Training windows](docs/windows.md) for policy observations with synchronized views.
 
 ## Isaac Sim
 
-Set `S2H_ISAAC_PYTHON` to the Isaac Sim 5.1 standalone directory or its launcher. Run `s2h doctor` for a quick check before starting Kit.
+Install Isaac Sim 5.1 separately. Point Sim2Hand to its launcher, then run the procedural gantry with an editable joint trajectory.
 
 ```powershell
 # Windows PowerShell
@@ -93,103 +146,79 @@ export S2H_ISAAC_PYTHON="$HOME/isaacsim/python.sh"
 ```
 
 ```bash
+python -m pip install ".[isaac]"
+s2h doctor --backend isaac
+s2h scene --backend isaac --variant desk --out runs/plan
+s2h run --backend isaac --variant desk --controls runs/plan/controls.csv --out runs/desk
+s2h render runs/desk --camera high --out runs/desk-rgb
+s2h validate runs/desk-rgb --html runs/desk.html
+```
+
+To follow the block on a laptop with just the core package, run `s2h trace runs/desk --object Target --out runs/block` and open `runs/block/index.html`. This reads the saved poses without starting Isaac Sim.
+
+For two Panda arms, try [handover and stacking](docs/toolkit.md#dual-arm-tasks). To record your own controller, generate a working host with `s2h init --out quickstart`, then open `s2h ui --host quickstart/isaac.py`. [Bring your own scene](docs/portable.md) · [Read USD cameras](examples/isaac/usd_cameras.py)
+
+### GPU memory
+
+For a headless handover, `s2h launch --preset panda-light` records both arms and renders three cameras before Kit closes. Open `runs/panda-light/rgb` in Studio. In **Diagnose**, open [Micrave](docs/micrave.md) to pin CPU, GPU and VRAM graphs beside your simulator. From a terminal, use `s2h micrave`.
+
+Keep the views needed for control and operator feedback live. To reduce peak memory, record the scene state and render the other views in sequence. Start with a [camera budget probe](docs/preflight.md).
+
+```bash
 s2h doctor --backend isaac --probe-scene --variant panda --width 640 --out runs/probe
-s2h demo --backend isaac --variant panda --width 640 --preset low-vram --out runs/handover
-s2h render runs/handover --preset serial --out runs/rgb
-s2h validate runs/rgb --html runs/report.html
+s2h demo --backend isaac --variant panda --width 640 --preset low-vram --out runs/pass
+s2h render runs/pass --preset serial --out runs/pass-rgb
+s2h validate runs/pass-rgb --html runs/pass.html
 ```
 
-Open `runs/probe/diagnosis.html` to see the cost of the viewport and each camera. Two Panda arms pass two free parts across the table in 20 simulated seconds. The recording produces **100 states × 3 views**. Repeat the render command to resume.
-
-- **Need a live view?** Add `--live high` to both the probe and capture commands. Inspect the recording to see the overhead images before filling in the wrist views.
-- **Repeated Kit startup taking too long?** Use `--preset reuse` on the render command. Cameras of the same resolution share one worker and take turns on one render product. `serial` starts a fresh worker per view.
-- **Want a synchronized player?** Add `--save-preview` to capture. After rendering, run `s2h showcase runs/handover runs/rgb --out runs/play.html`. Studio offers the same option under **Advanced**.
-- **Model missing?** Point `S2H_FRANKA_DESCRIPTION` to the [Franka model directory](docs/handover.md#model) included with the URDF importer. Use `--variant desk` for the procedural example and keyboard control.
-
-### Bring your own script
-
-Generate two editable examples. The Isaac Sim pusher needs no robot download. The MuJoCo arm runs independently. Stay in the current directory for all commands.
-
-```bash
-s2h init --out quickstart
-s2h preflight quickstart/cameras.json --mount pusher
-```
-
-[Preflight](docs/preflight.md) reads declarations on CPU. Add `--input tool` to see how a controller changes the plan. Keep those inputs active in your host. Open `s2h ui --host quickstart/isaac.py` or run the commands below. The probe executes the host up to its first `attach`. Use trusted scripts.
-
-```bash
-s2h doctor --probe-scene --host quickstart/isaac.py --out runs/setup
-s2h capture quickstart/isaac.py --out runs/session
-s2h render runs/session --preset reuse --out runs/views
-s2h validate runs/views --html runs/views.html
-```
-
-Expect 32 states and 64 images. Adapt `record()` to your loop or follow the [dual Panda host](examples/isaac/portable.py). To transfer the scene and state, run `s2h pack runs/session --out runs/session.zip`.
-
-**MuJoCo only** · With `mujoco` installed, run `python quickstart/mujoco.py --out runs/arm`, then `s2h inspect runs/arm --html runs/arm.html` to review 60 states and controls.
-
-[Scene requirements](docs/portable.md) · [One live view](examples/isaac/mixed.py) · [Read USD cameras](examples/isaac/usd_cameras.py) · [MuJoCo](examples/README.md#run-the-mujoco-check) · [Troubleshooting](examples/README.md#troubleshooting)
+Open `runs/probe/diagnosis.html` to review camera costs. The handover produces 100 states and 300 images. Resume by repeating the render command. Use `--preset reuse` to share a worker across equal-sized views. [Compare peak memory and elapsed time](#benchmarks)
 
 ## Python
 
-Mark policy inputs with `"consumers": ["policy"]` and training views with `"consumers": ["training"]`. This joint-position controller runs at 60 Hz under `s2h capture`. When launching the script yourself, pass `output="runs/session"` to `attach`.
+The MuJoCo helpers can run a complete task in a script.
 
 ```python
-import sim2hand as s2h
-from sim2hand.adapters.isaac import IsaacAdapter
+from sim2hand.mj import record, render, replay
 
-cfg = s2h.Config(record_hz=5)
-plan = cfg.resolve(camera_specs)
-for spec in camera_specs:
-    if plan["cameras"][spec["id"]]["effective"] == "live":
-        create_camera(spec)
-
-host = IsaacAdapter.from_scene(
-    world, robot, None, camera_specs, portable=True, control_hz=60,
-    task="Pick up the block",
-)
-with s2h.attach(host, config=cfg) as rec:
-    for k in range(num_controls):
-        q = host.q()
-        u = policy(q)
-        rec.before_step(q, u, control_id=k)
-        apply_action(u)
-        step_host()
-        rec.after_step(control_id=k)
+result = record("runs/key", task="insert", width=640)
+print(result["reached"], result["goal_distance_m"])
+check = replay("runs/key", "runs/key-check", mode="action")
+print(check["result"]["max_abs_qpos_error"])
+render("runs/key", "runs/key-rgb", names=["overview", "wrist"], preset="reuse")
 ```
 
-[Portable recording](docs/portable.md) discovers rigid bodies and tracks every registered arm, root and link in metre-scale Z-up scenes. If you need a custom scene builder, see the [restorer example](examples/isaac/my_cell.py).
+For an existing loop, wrap the physics step with `before_step` and `after_step`. Your code owns the simulator and the controller. [MuJoCo adapter](docs/toolkit.md#existing-control-loop) · [Isaac Sim adapter](examples/isaac/attach.diff) · [Portable recording](docs/portable.md)
 
 ## Benchmarks
 
-The interactive experiment compares three live cameras with `low-vram` capture and `serial` reconstruction. The [headless comparison](#headless-capture) also measures `reuse`.
+![Dual Panda peak GPU memory and time to produce 900 images](docs/media/performance.svg)
 
 **RTX 4060 Laptop 8 GB · Windows 11 · Isaac Sim 5.1 · D3D12**
 
-Two Panda arms exchanged parts six times in 60 simulated seconds. Each workflow delivered 900 images across three views at 8 samples per pixel and JPEG quality 90. The table shows median device-wide peaks and end-to-end times for three paired runs. Times include startup, capture, rendering, validation and shutdown.
+Two Panda arms exchange parts six times in 60 simulated seconds. Three cameras deliver 900 images at 8 samples per pixel and JPEG quality 90. The table shows median device peaks and end-to-end times, including startup, capture, rendering, checks and shutdown.
 
-| Resolution | Preview request | Training images | Peak MiB | Total time |
+| Resolution | Preview | Training views | Peak MiB | Total time |
 |---|---:|---|---:|---:|
-| 1280×960 | 60 Hz | Live | 3877 | 3007.0 s |
 | 1280×960 | 15 Hz | Live | 3854 | 1073.2 s |
-| 1280×960 | 15 Hz | Record, then render serially | **2700** | **771.1 s** |
-| 320×240 | 60 Hz | Live | 2871 | 541.9 s |
-| 320×240 | 15 Hz | Live | 2869 | **226.0 s** |
-| 320×240 | 15 Hz | Record, then render serially | **2639** | 242.8 s |
+| 1280×960 | 15 Hz | One worker per view | **2700** | **771.1 s** |
+| 320×240 | 15 Hz | Live | 2708 | 257.1 s |
+| 320×240 | 15 Hz | One shared worker | **2267** | **198.8 s** |
 
-The paired comparison holds the preview schedule at 15 Hz. At 1280×960, serial rendering used **29.55% less peak VRAM** and finished **39.45% sooner**. At 320×240, serial rendering used **6.94% less peak VRAM** and took **7.43% longer**. Percentages are medians of the three paired changes.
+At 1280×960, deferred rendering used **29.55% less peak VRAM** and finished **39.45% sooner**. At 320×240, deferred rendering used **16.25% less peak VRAM** and finished **27.62% sooner**. Changes are medians of three matched pairs at 1280×960 and four at 320×240.
 
-[Choose a workflow](PROJECT_STATUS.md) · [Run the benchmark](docs/handover.md#reproduce-the-benchmark) · [Compare camera modes](docs/handover.md#measured-results)
+[Choose a workflow](PROJECT_STATUS.md) · [Run the benchmarks](docs/benchmarks.md#preview) · [Compare camera modes](docs/handover.md#measured-results)
 
 ### Headless capture
 
-[Compare three workflows](docs/portable.md#portable-capture-benchmarks) on the same 20-second handover. Each run produced 300 images. Capture peak measures the memory needed while the host runs. Workflow peak includes offline rendering on the same machine.
+Each run produces 300 images in 20 simulated seconds. At 1280×960 a single worker renders the three views after capture. At 320×240 [`panda-light`](docs/presets.md) renders all three views before the simulator closes.
 
-![Capture peak, workflow peak and elapsed time for three headless workflows](docs/results/reuse/comparison.svg)
+![Peak device memory and total time for three headless cameras](docs/media/performance-headless.svg)
 
-At 1280×960, `reuse` reduced capture peak by **77.13%** and workflow peak by **25.55%** compared with three live views. End-to-end time was 7.17% shorter than live and 20.41% shorter than serial. At 320×240, live capture was faster. Reuse took 50.72% longer. [See the three paired runs and their median changes](docs/portable.md#portable-capture-benchmarks).
+At 1280×960, `reuse` reduced capture peak by **77.13%** and workflow peak by **25.55%** compared with three live views. End-to-end time was 7.17% shorter than live and 20.41% shorter than serial. At 320×240, in-session rendering had a **4.50% lower peak** and a **6.01% shorter runtime** than live capture.
 
-[Download the CPU verification bundle](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0-study.zip) · [Recompute the figures](docs/study.md)
+[Compare three workflows](docs/portable.md#portable-capture-benchmarks) · [In-session results](docs/benchmarks.md#headless)
+
+[Download the CPU verification bundle](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.3.1/Sim2Hand-1.3.1-study.zip) · [Recompute the figures](docs/study.md)
 
 **When the third camera exceeds your budget.** With 4,608 MiB set aside, the probe stopped before creating the third 1280×960 training camera. With the same reserve, state capture and serial rendering produced all 300 images of a 20-second handover. See the [memory trace and commands](docs/handover.md#a-camera-exceeds-the-memory-budget).
 

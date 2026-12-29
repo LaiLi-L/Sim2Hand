@@ -65,7 +65,7 @@ def check(browser, source, shots, *, standalone=False, missing=False):
         assert (
             page.locator("#download a")
             .get_attribute("href")
-            .endswith(f"/v{package_version()}/Sim2Hand-{package_version()}-demo.html")
+            .endswith("/LaiLi-L/Sim2Hand/releases")
         )
     else:
         page.locator("#pending").wait_for(state="hidden")
@@ -95,28 +95,20 @@ def check(browser, source, shots, *, standalone=False, missing=False):
                 )
                 assert plot.is_visible()
                 assert page.locator("#plots [data-trial]:visible").count() == 1
-                if lang == "zh":
-                    section = "research.md#" + (
-                        "自有宿主对照" if mode == "headless" else "双-panda-交接"
-                    )
-                else:
-                    section = (
-                        "portable.md#portable-capture-benchmarks"
-                        if mode == "headless"
-                        else "handover.md#measured-results"
-                    )
+                anchor = (
+                    ("无窗口" if mode == "headless" else "交互预览")
+                    if lang == "zh"
+                    else mode
+                )
+                section = "benchmarks.md#" + anchor
                 assert page.locator("#methods").get_attribute("href").endswith(section)
                 if width <= 850:
-                    assert plot.locator("use").count() == (
-                        4 if mode == "headless" else 3
-                    )
+                    assert plot.locator("use").count() == 3
                     assert plot.locator("use").evaluate_all(
                         "nodes => nodes.every(e => e.getBBox().width > 1000)"
                     )
                 else:
-                    assert plot.locator("circle").count() == (
-                        54 if mode == "headless" else 24
-                    )
+                    assert plot.locator("circle").count() == 28
                 assert page.evaluate(
                     "document.documentElement.scrollWidth===innerWidth"
                 )
@@ -158,7 +150,10 @@ def main():
             headless=True,
             args=["--disable-gpu"],
         )
-        check(browser, args.demo, shots, standalone=True)
+        from check_home import check_page
+
+        check_page(browser, args.demo, standalone=True)
+        check_page(browser, ROOT / "docs/index.html")
         check(browser, ROOT / "docs/demo.html", shots)
         with tempfile.TemporaryDirectory(dir=shots) as temp:
             folder = Path(temp)

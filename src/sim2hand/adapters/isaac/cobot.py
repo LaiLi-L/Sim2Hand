@@ -13,6 +13,7 @@ from ...inspect import require
 from ...session import Stamp
 from ...shard import Shards
 from . import pose
+from . import sensor_api
 from .vision import CameraGroup
 
 JOINTS = [f"{prefix}_joint{k}" for prefix in ("fl", "fr") for k in range(1, 9)]
@@ -280,14 +281,14 @@ class NativeCamera(CameraGroup):
         require(len(specs) == 1, "Run a single native camera in each worker")
         self.specs.extend(specs)
         name = specs[0]["id"]
-        c = Camera(
+        c = sensor_api.create(
+            Camera,
             prim_path=self.host.product_camera,
             name="s2h_" + name,
             resolution=(320, 240),
-            annotator_device="cpu",
         )
-        c.initialize(attach_rgb_annotator=True)
         self.devices[name] = c
+        sensor_api.initialize(c)
         self.products[c.get_render_product_path()] = name
         self.frames[name] = 0
 
@@ -390,7 +391,7 @@ def restore_native(app, job, event, root):
             host.restore(state)
             for _ in range(5):
                 group.read(state, warmup=True)
-            intrinsic = group.devices[name].get_intrinsics_matrix(device="cpu")
+            intrinsic = sensor_api.intrinsics(group.devices[name])
             require(
                 np.isfinite(intrinsic).all()
                 and intrinsic[0, 0] > 0

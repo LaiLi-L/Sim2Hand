@@ -114,6 +114,8 @@ def collect(
     save_preview=False,
     keyboard=False,
     intents=None,
+    finish=None,
+    names=None,
     **runtime,
 ):
     out = Path(out).resolve()
@@ -183,6 +185,27 @@ def collect(
 
     registered = training_views(variant, width)
     plan = config.resolve(registered)
+    finish_names = None
+    if finish is not None:
+        from .render import select_views
+
+        if finish not in ("reuse", "parallel", "auto"):
+            raise ValueError(
+                "Choose reuse, parallel or auto to finish within the session"
+            )
+        if (
+            config.preset != "minimal"
+            or bare
+            or specs
+            or shards
+            or any(v["effective"] == "live" for v in plan["cameras"].values())
+        ):
+            raise ValueError(
+                "In-session rendering needs a headless state-only capture without live cameras"
+            )
+        finish_names = [v["id"] for v in select_views(registered, names)]
+    elif names is not None:
+        raise ValueError("Use finish= to select in-session render views")
     if specs is None:
         specs = [
             s for s in registered if plan["cameras"][s["id"]]["effective"] == "live"
@@ -211,6 +234,8 @@ def collect(
         keyboard=keyboard,
         intents=intents,
     )
+    if finish:
+        job.update(finish=finish, finish_names=finish_names)
     with _attempt(out, allow_empty=True):
         if local_shards:
             (out / "live").mkdir(exist_ok=True)
@@ -226,6 +251,16 @@ def collect(
             raise ValueError("Writer and host counts do not agree")
         if specs:
             run["live"] = publish_live(out, specs, shards)
+        if finish:
+            from .render import inspect_render
+
+            final = inspect_render(out / "rgb")
+            if (
+                final["cameras"] != finish_names
+                or final["episode_id"] != report["episode_id"]
+                or final["decoded"] != result["samples"] * len(finish_names)
+            ):
+                raise ValueError("Incomplete in-session RGB output")
     run["plan"] = plan
     if keyboard or intents:
         run["input_sha256"] = digest(out / "input.jsonl")

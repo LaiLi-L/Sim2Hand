@@ -1,0 +1,227 @@
+{
+  "push": {
+    "backend": "mujoco",
+    "task": "Push the orange puck onto the green target",
+    "controls": 80,
+    "samples": 80,
+    "control_hz": 20.0,
+    "record_hz": 20.0,
+    "substeps": 25,
+    "cameras": [
+      "overview",
+      "wrist"
+    ],
+    "goal_distance_m": 0.0035480505987560106,
+    "reached": true,
+    "version": "3.17.0",
+    "width": 960,
+    "max_abs_qpos_error": 0.0
+  },
+  "insert": {
+    "backend": "mujoco",
+    "task": "Grasp the key, turn it a quarter turn and seat it in the socket",
+    "controls": 80,
+    "samples": 80,
+    "control_hz": 20.0,
+    "record_hz": 20.0,
+    "substeps": 25,
+    "cameras": [
+      "overview",
+      "wrist"
+    ],
+    "goal_distance_m": 7.181909778928262e-05,
+    "angle_error_rad": 6.989264130329237e-08,
+    "released": true,
+    "reached": true,
+    "version": "3.17.0",
+    "width": 960,
+    "max_abs_qpos_error": 0.0
+  },
+  "catch": {
+    "backend": "mujoco",
+    "task": "Catch the three rolling balls in their matching pockets",
+    "controls": 80,
+    "samples": 80,
+    "control_hz": 20.0,
+    "record_hz": 20.0,
+    "substeps": 25,
+    "cameras": [
+      "overview",
+      "basket"
+    ],
+    "caught": 3,
+    "reached": true,
+    "version": "3.17.0",
+    "width": 960,
+    "max_abs_qpos_error": 0.0
+  },
+  "flywheel": {
+    "task": "flywheel",
+    "version": "3.17.0",
+    "controls": 250,
+    "samples": 125,
+    "record_hz": 25,
+    "width": 960,
+    "max_abs_qpos_error": 0.0,
+    "final_second_peak_deg": 0.5234646335134925,
+    "reached": true,
+    "backend": "mujoco",
+    "control_hz": 50,
+    "cameras": [
+      "overview",
+      "face"
+    ]
+  },
+  "orbit": {
+    "task": "orbit",
+    "version": "3.17.0",
+    "controls": 250,
+    "samples": 125,
+    "record_hz": 25,
+    "width": 960,
+    "max_abs_qpos_error": 0.0,
+    "max_tracking_error_m": 0.0015215193345203366,
+    "turns": 0.9998209676001403,
+    "reached": true,
+    "backend": "mujoco",
+    "control_hz": 50,
+    "cameras": [
+      "overview",
+      "board"
+    ]
+  },
+  "slalom": {
+    "task": "slalom",
+    "version": "3.17.0",
+    "controls": 250,
+    "samples": 125,
+    "record_hz": 25,
+    "width": 960,
+    "max_abs_qpos_error": 0.0,
+    "posts_passed": 3,
+    "parking_error_m": 0.0008768726000244958,
+    "heading_error_deg": 1.9032405840964022,
+    "reached": true,
+    "obstacle_contact": false,
+    "backend": "mujoco",
+    "control_hz": 50,
+    "cameras": [
+      "overview",
+      "bumper",
+      "chase"
+    ]
+  },
+  "flight": {
+    "task": "flight",
+    "version": "3.17.0",
+    "controls": 250,
+    "samples": 125,
+    "record_hz": 25,
+    "width": 960,
+    "max_abs_qpos_error": 0.0,
+    "hoops_passed": 2,
+    "landing_error_m": 0.001106437152576188,
+    "settled": true,
+    "reached": true,
+    "obstacle_contact": false,
+    "backend": "mujoco",
+    "control_hz": 50,
+    "cameras": [
+      "overview",
+      "pilot",
+      "chase"
+    ]
+  },
+  "crane": {
+    "task": "crane",
+    "version": "3.17.0",
+    "controls": 250,
+    "samples": 125,
+    "record_hz": 25,
+    "width": 960,
+    "max_abs_qpos_error": 0.0,
+    "placement_error_m": 0.0012404338616347488,
+    "final_sway_deg": 0.32482044789300424,
+    "reached": true,
+    "obstacle_contact": false,
+    "backend": "mujoco",
+    "control_hz": 50,
+    "cameras": [
+      "overview",
+      "carriage"
+    ]
+  },
+  "dial": {
+    "backend": "mujoco",
+    "task": "Turn the dial clockwise to the green index",
+    "controls": 80,
+    "samples": 80,
+    "control_hz": 20.0,
+    "record_hz": 20.0,
+    "substeps": 25,
+    "cameras": [
+      "overview",
+      "top"
+    ],
+    "angle_error_rad": 0.00016733918599931563,
+    "reached": true,
+    "version": "3.17.0",
+    "width": 960,
+    "max_abs_qpos_error": 0.0
+  },
+  "tilt": {
+    "backend": "mujoco",
+    "task": "Guide the ball through the two-axis maze",
+    "controls": 80,
+    "samples": 80,
+    "control_hz": 20.0,
+    "record_hz": 20.0,
+    "substeps": 25,
+    "cameras": [
+      "overview",
+      "board"
+    ],
+    "goal_distance_m": 0.00014045008973931691,
+    "reached": true,
+    "version": "3.17.0",
+    "width": 960,
+    "max_abs_qpos_error": 0.0
+  },
+  "relay": {
+    "backend": "mujoco",
+    "task": "Tip the entire line of dominoes with a single stroke",
+    "controls": 80,
+    "samples": 80,
+    "control_hz": 20.0,
+    "record_hz": 20.0,
+    "substeps": 25,
+    "cameras": [
+      "overview",
+      "finish"
+    ],
+    "tipped": 23,
+    "pieces": 23,
+    "reached": true,
+    "version": "3.17.0",
+    "width": 960,
+    "max_abs_qpos_error": 0.0
+  },
+  "reach": {
+    "backend": "mujoco",
+    "task": "Move the tool tip to the green target",
+    "controls": 80,
+    "samples": 80,
+    "control_hz": 20.0,
+    "record_hz": 20.0,
+    "substeps": 25,
+    "cameras": [
+      "overview",
+      "top"
+    ],
+    "goal_distance_m": 7.021037389983788e-11,
+    "reached": true,
+    "version": "3.17.0",
+    "width": 960,
+    "max_abs_qpos_error": 0.0
+  }
+}

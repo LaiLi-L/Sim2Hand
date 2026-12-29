@@ -96,7 +96,7 @@ def test_camera_errors_identify_affected_view(change, hint):
         ([view()], {"mounts": ["world"]}),
         ([view()], {"control_hz": 4}),
         ([view()], {"physics_dt": 1 / 100, "control_hz": 60}),
-        ([view()], {"backend": "mujoco"}),
+        ([view(mode="live")], {"backend": "mujoco"}),
         ([view()], {"up_axis": "Y"}),
         ([view()], {"meters_per_unit": 0.01}),
         ([view()], {"features": ["cloth"]}),
@@ -108,6 +108,7 @@ def test_invalid_declarations(specs, options):
 
 
 def test_state_only_mujoco_needs_no_simulator():
+    assert preflight([view()], backend="mujoco")["ok"]
     assert preflight([], backend="mujoco", physics_dt=0.002, control_hz=50)["ok"]
     assert not preflight([], backend="mujoco", physics_dt=0.002, control_hz=60)["ok"]
 

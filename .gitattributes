@@ -1,9 +1,12 @@
 * text=auto eol=lf
+*.xml text eol=lf
 *.zip -text
 *.whl -text
 *.png -text
 *.gif -text
 *.jpg -text
+*.webp -text
 *.mp4 -text
 # Public measurements and generated reports have byte-level checksums.
 docs/results/** -text
+docs/results/**/SHA256SUMS whitespace=cr-at-eol

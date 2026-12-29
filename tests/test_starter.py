@@ -88,10 +88,14 @@ def test_generated_mujoco_script_reaches_target(tmp_path):
     subprocess.run(
         [sys.executable, "mujoco.py", "--out", "runs/arm"],
         cwd=folder,
-        # Keep the same package when a relative PYTHONPATH changes meaning.
+        # The subprocess changes cwd. Keep both the toolkit and engine identical
+        # even when running a version matrix from separate import directories.
         env={
             **os.environ,
-            "PYTHONPATH": str(Path(sim2hand.__file__).resolve().parents[1]),
+            "PYTHONPATH": os.pathsep.join(
+                str(Path(module.__file__).resolve().parents[1])
+                for module in (sim2hand, mj)
+            ),
         },
         check=True,
         timeout=60,

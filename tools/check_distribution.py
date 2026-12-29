@@ -123,7 +123,18 @@ def check(wheel, work, wheelhouse=None, uv=False):
         "print(sys.version,sim2hand.__file__)",
     )
     name = work / "首次 调试"
+    micrave = bin_dir / ("micrave.exe" if os.name == "nt" else "micrave")
+    cpu = json.loads(run(micrave, "--json", "--no-gpu", quiet=True))
+    if cpu["device_count"] or cpu["gpu_percent"] is not None:
+        raise RuntimeError("Micrave unexpectedly sampled a GPU")
+    run(cli, "launch", "--list")
+    run(cli, "launch", "--preset", "panda-light", "--plan-only", quiet=True)
     run(cli, "demo", "--backend", "cpu", "--out", name)
+    split = work / "window-batch"
+    run(cli, "windows", name, "--image-history", "--out", split)
+    summary = json.loads((split / "windows.json").read_bytes())
+    if summary["train"] != 55 or not summary["image_history"]:
+        raise RuntimeError("Incorrect sampled history count")
     run(
         cli,
         "inspect",
@@ -191,6 +202,13 @@ def check(wheel, work, wheelhouse=None, uv=False):
         "--check-source",
         quiet=True,
     )
+    for name in ("compact", "headless"):
+        run(
+            python,
+            study / "tools/compact_study.py",
+            study / "docs/results" / name,
+            "--verify",
+        )
     install("pytest>=7", "Pillow>=10")
     run(python, root / "tools/check_reserve.py", results / "panda")
 

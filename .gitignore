@@ -17,6 +17,6 @@ dist/
 *.h5
 *.usd*
 SIM2HAND.md
-# Release bundles carry the camera archives and self-contained playback files.
+# Release bundles carry the measurement archives. The site includes both players.
 docs/results/**/*.zip
-docs/results/**/showcase.html
+!docs/results/reuse/measurement-source.zip

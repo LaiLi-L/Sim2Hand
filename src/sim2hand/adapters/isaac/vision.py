@@ -6,6 +6,7 @@ import time
 import numpy as np
 
 from ...geometry import angle_deg, camera_pose, state_error
+from . import sensor_api
 
 
 class FrameMeter:
@@ -56,6 +57,7 @@ class CameraGroup:
             self.compare = host.compare
             self.tolerances = np.asarray(TOLERANCE)
         self.specs = []
+        self.synchronous = False
         self.subframes = subframes
         self.devices = {}
         self.frames = {}
@@ -91,14 +93,14 @@ class CameraGroup:
             existing = self.host.stage.GetPrimAtPath(path)
             if existing:
                 raise ValueError(f"Camera path collides with a scene prim: {path}")
-            cam = Camera(
+            cam = sensor_api.create(
+                Camera,
                 prim_path=path,
                 name=name,
                 resolution=tuple(spec["resolution"]),
-                annotator_device="cpu",
             )
             self.devices[name] = cam
-            cam.initialize(attach_rgb_annotator=True)
+            sensor_api.initialize(cam)
             self._lens(cam, spec)
             self.products[cam.get_render_product_path()] = name
             self.frames[name] = 0
@@ -107,7 +109,7 @@ class CameraGroup:
     def _lens(cam, spec):
         near, far = spec.get("clip_m", (0.005, 10.0))
         cam.set_clipping_range(near_distance=near, far_distance=far)
-        cam.set_horizontal_aperture(2.0, maintain_square_pixels=True)
+        sensor_api.aperture(cam, 2.0)
         cam.set_focal_length(2.0 * spec["fx_px"] / spec["resolution"][0])
 
     def retarget(self, spec):
@@ -154,6 +156,10 @@ class CameraGroup:
         return poses
 
     def step(self):
+        if self.synchronous:
+            for _ in range(self.subframes):
+                self.host.world.render()
+            return
         self.rep.orchestrator.step(
             rt_subframes=self.subframes, delta_time=0.0, pause_timeline=False
         )
@@ -181,7 +187,7 @@ class CameraGroup:
             for spec in self.specs:
                 name = spec["id"]
                 cam = self.devices[name]
-                rgb = cam.get_rgb(device="cpu")
+                rgb = sensor_api.read_rgb(cam)
                 w, h = spec["resolution"]
                 if (
                     rgb is None
@@ -223,7 +229,7 @@ class CameraGroup:
             self.read(state, warmup=True)
         for spec in self.specs:
             cam = self.devices[spec["id"]]
-            x = np.asarray(cam.get_intrinsics_matrix(device="cpu"))
+            x = sensor_api.intrinsics(cam)
             w, h = spec["resolution"]
             target = np.array(
                 [[spec["fx_px"], 0, w / 2], [0, spec["fx_px"], h / 2], [0, 0, 1.0]]
@@ -245,13 +251,9 @@ class CameraGroup:
                 if hasattr(cam, attr):
                     setattr(cam, attr, None)
         for cam in cameras:
-            if "rgb" in getattr(cam, "_custom_annotators", {}):
-                cam.remove_rgb_from_frame()
-            clock = getattr(cam, "_fabric_time_annotator", None)
-            if clock is not None:
-                clock.detach()
+            sensor_api.detach(cam)
         for cam in cameras:
-            cam.destroy()
+            sensor_api.destroy(cam)
             self.host.stage.RemovePrim(cam.prim_path)
         self.devices.clear()
 

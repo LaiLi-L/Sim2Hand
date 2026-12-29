@@ -1,4 +1,4 @@
-"""Read the small franka_description bundle supplied with Isaac Sim 5.1.
+"""Read a local franka_description bundle supplied with the URDF importer.
 
 This loader targets just its Panda URDF and triangulated, metre-scale DAE
 files. Both arms are authored in memory. It never converts into the simulator
@@ -33,15 +33,25 @@ def locate(exe=None):
     roots = [home, *list(home.parents)[:3]]
     if os.environ.get("ISAAC_PATH"):
         roots.append(Path(os.environ["ISAAC_PATH"]))
-    for root in roots:
-        for extensions in ("exts", "extscache"):
-            for ext in sorted(
-                (root / extensions).glob("isaacsim.asset.importer.urdf*")
-            ):
-                if (ext / BUNDLE / MODEL).is_file():
-                    return ext / BUNDLE
+    # Standalone and pip installations place the extension in different roots.
+    # Only inspect the selected interpreter's own package directory.
+    for root in (home, home.parent):
+        if root.name.lower() in ("scripts", "bin"):
+            base = root.parent
+            roots.append(base / "Lib/site-packages/isaacsim")
+            roots.extend(
+                sorted((base / "lib").glob("python3.*/site-packages/isaacsim"))
+            )
+    for root in dict.fromkeys(roots):
+        for extensions in ("exts", "extscache", "extsDeprecated"):
+            for prefix in ("isaacsim.asset.importer.urdf", "omni.importer.urdf"):
+                for ext in sorted((root / extensions).glob(prefix + "*")):
+                    if (ext.name == prefix or ext.name.startswith(prefix + "-")) and (
+                        ext / BUNDLE / MODEL
+                    ).is_file():
+                        return ext / BUNDLE
     raise FileNotFoundError(
-        "Dual Panda needs the Isaac Sim 5.1 URDF importer's franka_description. "
+        "Dual Panda needs the URDF importer's franka_description. "
         "Set S2H_FRANKA_DESCRIPTION to the folder containing robots/ and meshes/."
     )
 

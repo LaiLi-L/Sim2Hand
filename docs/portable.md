@@ -77,10 +77,21 @@ The probe adds cameras one at a time, checks device headroom and times complete 
 | `--preset serial` | Starts a process for each camera. This is the default. | Use a fresh renderer for each view or diagnose a memory increase. |
 | `--preset reuse` | Starts one process per resolution. Repositions one camera, restores its lens and clipping range, then warms it before each pass. | Save startup time when several views have the same size. |
 | `--preset parallel` | Allocates all requested offline views together. | Only use this after measuring enough headroom. |
+| `--preset auto` | Selects `parallel` for two or three deferred views totalling at most 230,400 pixels. Otherwise selects `reuse`. | Batch small views when memory permits. Choose `reuse` to keep one training render product active. |
 
 With `reuse`, the offline cameras take turns. A live frame matching the requested settings is copied without re-encoding. Repeating a completed render checks the published image file and decodes every frame without loading Kit. After an interruption, repeat the command in the same folder. Each fully closed and verified view can be reused. A partial view starts again at its first sample.
 
-Until publication succeeds, plan for both camera checkpoints and the merged file on disk. After verification, `reuse` replaces redundant checkpoints with small references to the published image file. Older published versions remain available. Changing the preset changes the render identity.
+Until publication succeeds, plan for both camera checkpoints and the merged file on disk. After verification, `reuse` replaces redundant checkpoints with small references to the published image file. Older published versions remain available. The render identity includes the resolved mode, so `auto` can reuse a matching explicit render.
+
+### Finish in the capture process
+
+In a standalone job, you can finish the images while Kit is still open. The [dual Panda example](../examples/isaac/mixed.py) shows where to call `render_before_close` after the recording context exits. This restores recorded poses and clears velocities. Make it the last operation on that world. Use a separate worker if you need to keep stepping.
+
+```bash
+s2h capture examples/isaac/mixed.py --out runs/pass -- --finish reuse --camera left --camera high
+s2h validate runs/pass/rgb --html runs/pass/rgb/report.html
+s2h windows runs/pass/rgb --image-history --out runs/pass-train
+```
 
 ## Keep one live training view
 
@@ -137,7 +148,9 @@ Each run of the [dual Panda host](../examples/isaac/mixed.py) starts a new headl
 
 - **Live** adds three training render products during capture.
 - **Serial** records state, closes the host and launches a new worker for each camera.
-- **Reuse** records the same state. A single worker switches between three views of the same size on one render product.
+- **Reuse** closes the host, then launches one worker to render the three views with a shared render product.
+
+If the host can finish all three views before closing, use [`panda-light`](presets.md) or [`render_before_close`](#finish-in-the-capture-process). The [320×240 headless comparison](benchmarks.md#headless) measures that workflow.
 
 All modes disable viewport updates. Kit still registers one default product. Each trial includes 1,200 controls, 2,400 physics steps and 100 images per camera at 5 Hz, using path tracing, eight samples per pixel, denoising and JPEG quality 90.
 
@@ -168,7 +181,7 @@ Each entry gives the median and range of three paired changes. Negative values i
 
 </details>
 
-At 1280×960, reuse reduced the post-capture interval by **24.80%** relative to serial. At 320×240 the mean time spent in the three camera passes was 30.9 s for serial and 30.8 s for reuse. The larger difference was in other work after capture, including startup, shutdown, assembly and validation. If all three small cameras fit and the goal is the quickest finished dataset, the live workflow was faster on this machine.
+At 1280×960, reuse reduced the post-capture interval by **24.80%** relative to serial. At 320×240 the mean time spent in the three camera passes was 30.9 s for serial and 30.8 s for reuse. The larger difference was in other work after capture, including startup, shutdown, assembly and validation. Of these three 320×240 workflows, live capture finished first.
 
 ![Mean seconds per successful run and control interval percentiles on a logarithmic axis](results/reuse/timing.svg)
 

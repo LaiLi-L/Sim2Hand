@@ -4,7 +4,7 @@ import csv
 import json
 import ctypes as ct
 from pathlib import Path
-import os
+import sys
 from threading import Thread, Event
 import time
 
@@ -15,6 +15,16 @@ class Memory(ct.Structure):
         ("free", ct.c_ulonglong),
         ("used", ct.c_ulonglong),
     ]
+
+
+def nvml_library():
+    """Open the driver library shared by the probe, monitor and desktop widget."""
+    if sys.platform == "win32":
+        # LOAD_LIBRARY_SEARCH_SYSTEM32 excludes local project and plugin folders.
+        return ct.CDLL("nvml.dll", winmode=0x800)
+    if sys.platform.startswith("linux"):
+        return ct.CDLL("libnvidia-ml.so.1")
+    raise OSError("No NVIDIA backend on this platform")
 
 
 def check(status):
@@ -37,7 +47,7 @@ class Monitor:
 
     def __enter__(self):
         try:
-            self.lib = ct.CDLL("nvml.dll" if os.name == "nt" else "libnvidia-ml.so.1")
+            self.lib = nvml_library()
             check(self.lib.nvmlInit_v2())
             self.gpu = ct.c_void_p()
             check(

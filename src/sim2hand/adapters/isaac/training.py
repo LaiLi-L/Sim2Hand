@@ -8,6 +8,90 @@ from ...workflow import publish_live
 from .bundle import PROFILE
 
 
+def render_before_close(app, session, out, *, names=None, preset="reuse", width=None):
+    """Render the completed take before closing a dedicated standalone Kit job.
+
+    Call after leaving attach(), as the last use of this world. Reconstruction
+    sets poses and clears velocities. Use s2h render in a separate process if the
+    host must continue stepping or owns live sensors.
+    """
+    from ...episode import metadata
+    from ...render import identity
+
+    if not session.closed or session.manifest.get("status") != "complete":
+        raise ValueError("Finish recording successfully before rendering")
+    source = metadata(session.path)
+    if identity(source) != identity(session.manifest):
+        raise ValueError("This recording changed after capture")
+    if source["scene"]["profile"] != PROFILE:
+        raise ValueError("Use a portable Isaac scene for in-session rendering")
+    session.adapter._check_bodies()
+    return _finish(
+        app,
+        session.adapter,
+        session.path,
+        out,
+        names=names,
+        preset=preset,
+        width=width,
+        source=source,
+    )
+
+
+def _finish(
+    app,
+    host,
+    path,
+    out,
+    *,
+    names=None,
+    preset="reuse",
+    width=None,
+    source=None,
+    event=None,
+):
+    """Run the standard checkpoint, decode and publication path in this worker."""
+    import time
+
+    from ...episode import metadata
+    from ...render import identity, render
+    from .jobs import render as render_job
+
+    if preset not in ("reuse", "parallel", "auto"):
+        raise ValueError("Choose reuse, parallel or auto for in-session rendering")
+    if source is None:
+        source = metadata(path)
+    scene = source["scene"]
+    if scene.get("backend") != "isaac" or scene.get("recorded_live"):
+        raise ValueError(
+            "Use a dedicated, state-only Isaac capture without live cameras"
+        )
+    if any(v["effective"] == "live" for v in source["plan"]["cameras"].values()):
+        raise ValueError(
+            "Keep live sensors with the host and render in a separate worker"
+        )
+    registered = dict(scene)
+    registered.pop("recorded_live", None)
+    if identity(registered) != identity(host.describe()):
+        raise ValueError("The active scene does not match the recorded scene")
+    stamp = host.stamp()
+
+    def run(job, logs):
+        if host.stamp() != stamp or identity(metadata(path)) != identity(source):
+            raise RuntimeError("The scene or recording changed before the render pass")
+        start = time.perf_counter()
+        result = render_job(app, host, job, event or (lambda *a, **kw: None))
+        if host.stamp() != stamp:
+            raise RuntimeError("Rendering advanced the simulation")
+        return dict(
+            result=result, in_session=True, duration_s=time.perf_counter() - start
+        )
+
+    return render(
+        path, out, preset=preset, names=names, width=width, _run_in_session=run
+    )
+
+
 def training_specs(scene, plan):
     if scene.get("profile") != PROFILE:
         raise ValueError(

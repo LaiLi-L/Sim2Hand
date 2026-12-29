@@ -15,6 +15,27 @@ def verifier(monkeypatch):
     return runpy.run_path(str(tools / "verify_portable.py"))
 
 
+def test_archived_measurement_rejects_a_missing_or_changed_source(verifier, tmp_path):
+    path = verifier["MEASURED"].parent / "acceptance.json"
+    receipt = json.loads(path.read_bytes())
+    sources = receipt["source_sha256_lf"]
+    assert verifier["check_source"](path.parent) == len(sources)
+
+    def save():
+        (tmp_path / "acceptance.json").write_text(json.dumps(receipt), encoding="utf8")
+
+    sources["src/sim2hand/render.py"] = "0" * 64
+    save()
+    with pytest.raises(
+        ValueError, match="Measured source differs at src/sim2hand/render.py"
+    ):
+        verifier["check_source"](tmp_path)
+    del sources["src/sim2hand/render.py"]
+    save()
+    with pytest.raises(ValueError, match="Measured source list differs"):
+        verifier["check_source"](tmp_path)
+
+
 def test_workload_check_includes_installed_adapter_and_rejects_drift(
     verifier, tmp_path
 ):
@@ -25,13 +46,13 @@ def test_workload_check_includes_installed_adapter_and_rejects_drift(
         receipt.write_text(json.dumps(dict(source_sha256_lf=sources)), encoding="utf8")
 
     save()
-    assert verifier["check_source"](tmp_path) == len(sources)
+    assert verifier["check_source"](tmp_path, installed=True) == len(sources)
     del sources["src/sim2hand/adapters/isaac/vision.py"]
     sources["src/sim2hand/storage.py"] = "0" * 64
     sources["outside.py"] = "ignored"
     save()
     with pytest.raises(ValueError, match="outside.py.*vision.py.*storage.py"):
-        verifier["check_source"](tmp_path)
+        verifier["check_source"](tmp_path, installed=True)
 
 
 def test_reader_update_requires_both_exact_files(verifier, tmp_path):
@@ -51,7 +72,7 @@ def test_reader_update_requires_both_exact_files(verifier, tmp_path):
     def check():
         receipt = dict(source_sha256_lf=recorded, reader_update=update)
         (tmp_path / "acceptance.json").write_text(json.dumps(receipt), encoding="utf8")
-        verifier["check_source"](tmp_path)
+        verifier["check_source"](tmp_path, installed=True)
 
     check()
     update["released_sha256_lf"] = "0" * 64

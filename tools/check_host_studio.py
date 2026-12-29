@@ -10,6 +10,8 @@ import sys
 
 from playwright.sync_api import sync_playwright
 
+from check_studio import wait_between_kit_jobs
+
 
 def framing(page, views):
     el = page.locator
@@ -68,7 +70,7 @@ def preview_only(page, addr, root, episode, screenshots):
     for language in ("en", "zh"):
         page.goto(addr + "#" + language)
         page.reload()
-        page.wait_for_selector("#start:enabled")
+        page.wait_for_selector("#homeTitle:visible")
         page.locator('[data-op="render"]').click()
         page.locator("#source").select_option(episode)
         page.locator("#optics > summary").click()
@@ -102,6 +104,7 @@ def check(page, addr, root):
     el = page.locator
 
     def submit():
+        wait_between_kit_jobs(page)
         el("#start:enabled").click()
         page.wait_for_selector('#job[data-kind="running"]')
         page.wait_for_selector(

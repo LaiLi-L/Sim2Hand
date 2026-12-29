@@ -6,33 +6,35 @@
 </h1>
 
 <p align="center">
+  <a href="https://laili-l.github.io/Sim2Hand/">项目主页</a> ·
   <a href="README.md">English</a> ·
   <a href="#快速开始">快速开始</a> ·
+  <a href="#mujoco">MuJoCo</a> ·
   <a href="#isaac-sim">Isaac Sim</a> ·
-  <a href="examples/isaac/attach.diff">最小改动</a> ·
   <a href="#python">Python</a> ·
-  <a href="examples/README.md">示例</a> ·
-  <a href="#性能">性能</a> ·
-  <a href="LICENSE">MIT</a>
+  <a href="examples/isaac/attach.diff">接入示例</a> ·
+  <a href="#性能">性能</a>
 </p>
 
-**用更少的显存采集多视角机器人示范。** 在 Isaac Sim 中，[保留策略或操作员需要的实时视角](examples/isaac/attach.diff)。Sim2Hand 在每个控制步记录指令与状态，采集结束后再逐路生成训练图像。
+**Sim2Hand 是面向 MuJoCo 和 Isaac Sim 的轻量机器人仿真工具箱。** 检查模型、试跑轨迹、录制动作，再生成相机画面或训练数据。可以用本地 Studio 操作，也可以在终端或自己的仿真循环中调用。
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/preview.png">
-  <img src="docs/media/preview.gif" width="100%" alt="Isaac Sim 双臂交接与腕部视角，MuJoCo 积木堆叠、双臂搬运和易拉罐分拣">
+  <img src="docs/media/preview.gif" width="100%" alt="Isaac Sim 双臂交接叠放，以及 MuJoCo 穿环飞行、小车绕桩、Gymnasium 三节游泳器和 robosuite 协同抬升">
 </picture>
 
-![双 Panda 三路在线与逐路补图的整卡峰值显存和 900 张图像总耗时](docs/media/performance.zh-CN.svg)
-
-[下载四任务演示](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0-demo.html) · [源码与实测数据](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0.zip) · [版本说明](https://github.com/LaiLi-L/Sim2Hand/releases/tag/v1.2.0)
+[工具手册](docs/toolkit.zh-CN.md) · [示例代码](examples/README.md) · [离线演示和下载](https://github.com/LaiLi-L/Sim2Hand/releases) · [显存优化](#显存优化) · [MIT 许可](LICENSE)
 
 ## 快速开始
 
-下载并解压[源码包](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0.zip)，或克隆仓库。进入含 `pyproject.toml` 的目录，使用 Python 3.11。
+**在浏览器里试试[30 个交互演示](https://laili-l.github.io/Sim2Hand/#demos)。** 逐帧检查夹取动作、在三维空间测距，或者切到驾驶舱看无人机穿环。下载源码后可双击 [docs/index.html](docs/index.html) 离线浏览。[示例数据包](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.3.1/Sim2Hand-1.3.1-samples.zip)附带训练样本浏览器。
+
+**运行自己的任务。** 在包含 `pyproject.toml` 的目录打开终端，推荐使用 Python 3.11。使用 Isaac Sim 可[直接从这里开始](#isaac-sim)。
+
+已安装 [uv](https://docs.astral.sh/uv/) 时，可以直接运行 `uv run --isolated --no-project --python 3.11 --with-editable ".[mujoco]" s2h example slalom`，打开 `runs/slalom/report.html` 查看小车绕桩。
 
 <details>
-<summary>创建独立环境</summary>
+<summary>为 Studio 创建 Python 虚拟环境</summary>
 
 ```powershell
 # Windows PowerShell
@@ -49,38 +51,89 @@ source .venv/bin/activate
 </details>
 
 ```bash
-python -m pip install ".[images,monitor]"
+python -m pip install ".[mujoco]"
 s2h ui
 ```
 
-选择 **CPU 入门**，点击「开始采集」，在合成示例中逐帧检查时序。可在工作台退出，或在终端按 Ctrl+C。
+1. 在 **Studio** 里选择 **MuJoCo**，打开「推物入圈」示例。
+2. 点击「开始采集」，让机械臂把圆块推向绿色目标圈。
+3. 在结果页选择「相机渲染」，完成后打开「检查数据」，逐帧对照各个视角、关节状态和控制指令。
 
-<details>
-<summary>工作台 · 分配相机、复制命令、导出配置</summary>
+![Sim2Hand 工作台中的 MuJoCo 任务与仿真工具](docs/media/studio.zh-CN.png)
 
-![Sim2Hand 工作台保留俯视相机实时输入，双腕相机稍后补图](docs/media/studio.zh-CN.png)
+**CPU 快速体验** 只依赖 NumPy 和 h5py。运行 `python -m pip install .` 和 `s2h ui` 即可打开合成示例。也可以直接执行 `s2h demo --backend cpu --out runs/cpu`。
 
-</details>
+### 预设方案
 
-也可以直接运行命令。核心包只依赖 NumPy 和 h5py。
-
-```bash
-s2h demo --backend cpu --out runs/check
-s2h inspect runs/check --html runs/check/report.html
-```
-
-**查看双臂交接示例。** 下载并打开 [HTML 回放](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0-demo.html)，点击「双臂同步回放」，切换橙色和青色工件，点击「交接」查看两侧夹持。解压[完整发行包](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0.zip)后，在包内根目录可检查全部 300 张 JPEG。
+在 Studio 首页打开「预设方案」，或在终端运行 `s2h launch --list`。可以先检查参数，再开始录制。结果默认保存在 `runs/方案名`。
 
 ```bash
-python -m zipfile -e docs/results/panda/panda-sample.zip runs/sample
-s2h export runs/sample/rgb --check-only --html runs/sample/report.html
+s2h launch --preset wrist --plan-only
+s2h launch --preset wrist
+s2h render runs/wrist --preset auto --width 160 --out runs/wrist-rgb
 ```
 
-报告会解码 300 张图像。将每个观测与下一条指令配对，可得到 **99 组训练样本、297 张图像**。点击画面可查看当前采样点的任一视角。
+[全部 8 套方案](docs/presets.md#预设方案) · [仿真器版本](docs/compatibility.md#仿真器版本) · [CPU、GPU 和显存监控](docs/micrave.md#桌面监控)
+
+## MuJoCo
+
+**第一次运行。** 输入 `s2h example flight`，打开 `runs/flight/report.html` 查看跟拍和机载相机记录的穿环过程。打开 `runs/flight/path/index.html` 可以旋转三维轨迹、查看速度曲线。没有 OpenGL 时加 `--no-images` 也能得到状态报告和轨迹图。用 `s2h example` 浏览任务，重复运行时用 `--out` 指定新目录。
+
+试试双轴迷宫。调整面板的横滚和俯仰，让小球绕过隔板。全景相机固定在场景中，第二个机位跟着面板倾斜。
+
+```bash
+s2h demo --backend mujoco --task tilt --out runs/maze
+s2h replay runs/maze --mode action --out runs/check
+s2h render runs/maze --camera overview --camera board --preset reuse --out runs/views
+s2h inspect runs/views --html runs/maze.html
+```
+
+打开 `runs/maze.html` 查看结果。4 秒轨迹包含 80 个采样点和 160 张图。Studio 和命令行都可以运行 [12 个内置任务](docs/toolkit.zh-CN.md#内置任务)。要换成自己的控制策略，可参考[闭环示例](examples/mujoco/feedback.py)。
+
+**使用自己的模型。** 可以用 `s2h ui --model robot.xml` 启动工作台，也可以在终端检查可信的 MJCF，编辑生成的驱动输入表后再运行。
+
+```bash
+s2h scene --backend mujoco --model robot.xml --preview --out runs/robot
+s2h run --backend mujoco --model robot.xml --controls runs/robot/controls.csv --out runs/trial
+s2h replay runs/trial --model robot.xml --mode action --out runs/trial-check
+```
+
+**查看接触。** 运行 `s2h contacts runs/maze --out runs/contact`，打开 `runs/contact/index.html`。点击「下一处变化」，查看小球什么时候离开板面。[接触时间线使用方法](docs/toolkit.zh-CN.md#接触时间线)。
+
+**取出数据。** 运行 `s2h extract runs/views --format csv --images --out runs/data` 导出全部指令、采样状态和 JPEG。只想看随迷宫倾斜的视角时，用 `s2h extract runs/maze --video --camera board --out runs/clip`。用 FFmpeg 从录制状态生成视频后，打开 `runs/clip/index.html` 可逐帧查看 `board.mp4`。执行 `s2h export runs/views --check-only` 检查用于 LeRobot 的观测和动作配对。
+
+用[单帧测量工具](docs/toolkit.zh-CN.md#深度与三维测量)查看彩色图、深度与刚体标注，测量三维距离并导出点云。用[运动轨迹工具](docs/toolkit.zh-CN.md#运动轨迹)查看速度、路程和位移，也可把轨迹画进视频。
+
+**录制策略**
+
+在演示页或 Studio 工具箱按 `/`，输入「双臂」「无人机」或 `Panda wrist`。命令行用 `s2h example --find 抓取` 搜索 MuJoCo 任务，`s2h example --all` 列出 12 个内置任务和 15 个可选任务。[安装 Gymnasium](docs/toolkit.zh-CN.md#gymnasium) 后，试试 `s2h example Reacher-v5 --seed 1 --camera top`。也可以把 `--camera top` 换成 `--no-images`，[稍后再渲染或测量](docs/toolkit.zh-CN.md#mujoco)。
+
+- [Gymnasium](docs/toolkit.zh-CN.md#gymnasium) 将每一步的观测、动作和奖励与仿真状态对齐，保留各回合的边界。
+- [Fetch 与 Shadow Hand](docs/toolkit.zh-CN.md#gymnasium-robotics) 记录三维目标，在新环境中回放笛卡尔动作或归一化控制量。
+- [robosuite](docs/toolkit.zh-CN.md#robosuite) 包含方块堆叠、双臂抬锅和易拉罐分拣。切换全景与腕部相机，查看接触和松爪过程。
+- [DeepMind Control Suite](docs/toolkit.zh-CN.md#deepmind-control-suite) 包含绳球入杯、指尖拨轮、猎豹步态和游鱼追踪。可逐步对照动作、下一次观测、奖励和折扣。
+
+### 从相机画面到策略输入
+
+使用上面的双机位录制，取连续 3 帧观测和接下来的 8 步动作。相机采样慢于控制器时，`--image-history` 按实际采样帧取历史。
+
+```bash
+s2h windows runs/wrist-rgb --history 3 --horizon 8 --image-history --out runs/train
+```
+
+```python
+from sim2hand import iter_rgb_windows
+
+for batch in iter_rgb_windows("runs/train", "runs/wrist-rgb"):
+    print(batch["rgb"]["wrist"].shape, batch["action"].shape)
+    break
+```
+
+多回合录制可以用 `--holdout 1,3` 或 `--holdout 20%` 按完整回合划分验证集。策略观测与多机位画面的对齐方法见[训练窗口](docs/windows.md)。
 
 ## Isaac Sim
 
-将 `S2H_ISAAC_PYTHON` 设为 Isaac Sim 5.1 standalone 的安装目录或启动脚本。先运行 `s2h doctor` 检查环境。
+单独安装 Isaac Sim 5.1，指定它的启动脚本。先用可编辑的关节控制表，驱动由基础几何体搭建的龙门机构。
 
 ```powershell
 # Windows PowerShell
@@ -93,103 +146,79 @@ export S2H_ISAAC_PYTHON="$HOME/isaacsim/python.sh"
 ```
 
 ```bash
+python -m pip install ".[isaac]"
+s2h doctor --backend isaac
+s2h scene --backend isaac --variant desk --out runs/plan
+s2h run --backend isaac --variant desk --controls runs/plan/controls.csv --out runs/desk
+s2h render runs/desk --camera high --out runs/desk-rgb
+s2h validate runs/desk-rgb --html runs/desk.html
+```
+
+在只装了基础包的电脑上，运行 `s2h trace runs/desk --object Target --out runs/block`，打开 `runs/block/index.html` 即可查看方块的运动轨迹。此操作直接读取录制中的位姿，无需启动 Isaac Sim。
+
+双 Panda 可以尝试[交接与叠放](docs/toolkit.zh-CN.md#双臂任务)。接入自己的控制器时，先执行 `s2h init --out quickstart` 生成可运行示例，再用 `s2h ui --host quickstart/isaac.py` 打开工作台。[接入自有场景](docs/integration.md#随录制保存场景) · [读取 USD 相机](examples/isaac/usd_cameras.py)
+
+### 显存优化
+
+用 `s2h launch --preset panda-light` 无窗口录制双臂交接，在关闭 Kit 前逐路渲染三台相机。用 Studio 打开 `runs/panda-light/rgb` 检查结果。在「显存诊断」中打开 [Micrave](docs/micrave.md#桌面监控)，可在桌面置顶 CPU、GPU 和显存曲线。也可以在终端运行 `s2h micrave`。
+
+控制器和操作者用到的画面保持实时。其他视角可以先记录场景状态，等采集结束后逐路渲染，降低显存峰值。先用[相机预检工具](docs/preflight.md#在启动前检查相机)了解相机需求。
+
+```bash
 s2h doctor --backend isaac --probe-scene --variant panda --width 640 --out runs/probe
-s2h demo --backend isaac --variant panda --width 640 --preset low-vram --out runs/handover
-s2h render runs/handover --preset serial --out runs/rgb
-s2h validate runs/rgb --html runs/report.html
+s2h demo --backend isaac --variant panda --width 640 --preset low-vram --out runs/pass
+s2h render runs/pass --preset serial --out runs/pass-rgb
+s2h validate runs/pass-rgb --html runs/pass.html
 ```
 
-打开 `runs/probe/diagnosis.html`，查看视口和逐路加相机的显存变化。双 Panda 在 20 仿真秒内交接两个自由工件，得到 **100 个采样点 × 3 个视角**。重复执行相同的补图命令即可续跑。
-
-- **需要在线图像**时，在探针和采集命令中都加 `--live high`。补图前打开录制报告，就能查看俯视图。
-- **重复启动 Kit 太慢**时，将补图命令改为 `--preset reuse`。相同分辨率的视角在一个进程里依次渲染，共用一个训练渲染产品。`serial` 则逐路启动独立进程。
-- **要生成同步回放**，在采集时加 `--save-preview`，补图后运行 `s2h showcase runs/handover runs/rgb --out runs/play.html`。工作台也可在「高级设置」勾选「录制视口用于回放」。
-- **找不到模型**，将 `S2H_FRANKA_DESCRIPTION` 指向 URDF 导入器附带的 [Franka 模型目录](docs/handover.md#model)。`--variant desk` 可运行无需模型的桌面示例，支持键盘控制。
-
-### 从自己的场景开始
-
-先生成可编辑的脚本。新目录包含一个无需下载机器人模型的 Isaac Sim 推块任务和一个独立的 MuJoCo 双关节臂任务。以下命令都在当前目录运行。
-
-```bash
-s2h init --out quickstart
-s2h preflight quickstart/cameras.json --mount pusher
-```
-
-[预检](docs/preflight.md#在启动前检查相机)在 CPU 上读取相机配置。加上 `--input tool` 可查看工具相机被控制器占用时的方案。请在宿主中保留实际控制输入。用 `s2h ui --host quickstart/isaac.py` 打开工作台，或执行以下命令。场景探测会运行脚本至首次 `attach`，只使用可信代码。
-
-```bash
-s2h doctor --probe-scene --host quickstart/isaac.py --out runs/setup
-s2h capture quickstart/isaac.py --out runs/session
-s2h render runs/session --preset reuse --out runs/views
-s2h validate runs/views --html runs/views.html
-```
-
-预期得到 32 个状态和 64 张图像。要接入自己的任务，可从生成脚本的 `record()` 开始，或参考[双 Panda 实现](examples/isaac/portable.py)。`s2h pack runs/session --out runs/session.zip` 可打包场景和状态。
-
-**只用 MuJoCo** 时，在安装了 `mujoco` 的环境运行 `python quickstart/mujoco.py --out runs/arm`，再用 `s2h inspect runs/arm --html runs/arm.html` 查看 60 组状态与指令。
-
-[相机与场景要求](docs/integration.md#随录制保存场景) · [在线录一路](examples/isaac/mixed.py) · [从 USD 读取镜头](examples/isaac/usd_cameras.py) · [MuJoCo](examples/README.md#run-the-mujoco-check) · [排错](examples/README.md#troubleshooting)
+在 `runs/probe/diagnosis.html` 查看各机位的显存开销。双臂交接会生成 100 个状态样本和 300 张图。重复渲染命令即可续跑。相同分辨率的机位还可以用 `--preset reuse` 复用进程。[查看峰值显存和总耗时对照](#性能)
 
 ## Python
 
-在已有的 60 Hz 控制循环中，为策略输入声明 `"consumers": ["policy"]`，为只用于训练的视角声明 `"consumers": ["training"]`。示例由 `s2h capture` 启动，控制器输出关节位置。直接运行时，给 `attach` 加上 `output="runs/session"`。
+用 MuJoCo 的 Python 接口直接运行抓取、转向和插装。
 
 ```python
-import sim2hand as s2h
-from sim2hand.adapters.isaac import IsaacAdapter
+from sim2hand.mj import record, render, replay
 
-cfg = s2h.Config(record_hz=5)
-plan = cfg.resolve(camera_specs)
-for spec in camera_specs:
-    if plan["cameras"][spec["id"]]["effective"] == "live":
-        create_camera(spec)
-
-host = IsaacAdapter.from_scene(
-    world, robot, None, camera_specs, portable=True, control_hz=60,
-    task="Pick up the block",
-)
-with s2h.attach(host, config=cfg) as rec:
-    for k in range(num_controls):
-        q = host.q()
-        u = policy(q)
-        rec.before_step(q, u, control_id=k)
-        apply_action(u)
-        step_host()
-        rec.after_step(control_id=k)
+result = record("runs/key", task="insert", width=640)
+print(result["reached"], result["goal_distance_m"])
+check = replay("runs/key", "runs/key-check", mode="action")
+print(check["result"]["max_abs_qpos_error"])
+render("runs/key", "runs/key-rgb", names=["overview", "wrist"], preset="reuse")
 ```
 
-[可移植录制](docs/integration.md#随录制保存场景)适用于米制、Z 轴向上的刚体场景，可自动发现活动刚体并记录每个机械臂的根与连杆。需要自定义场景构建时，参见[恢复器示例](examples/isaac/my_cell.py)。
+在已有控制循环中，可以把 `before_step` 和 `after_step` 放在物理步进前后，由原有代码继续管理仿真和控制。[MuJoCo 适配器](docs/toolkit.zh-CN.md#接入现有控制循环) · [Isaac Sim 适配器](examples/isaac/attach.diff) · [随录制保存场景](docs/integration.md#随录制保存场景)
 
 ## 性能
 
-交互预览实验比较三路在线与 `low-vram` 采集后用 `serial` 逐路补图的开销。下方的[无窗口实验](#无窗口采集)还测了 `reuse`。
+![双 Panda 生成 900 张图像时的显存峰值与全流程用时](docs/media/performance.zh-CN.svg)
 
 **RTX 4060 Laptop 8 GB · Windows 11 · Isaac Sim 5.1 · D3D12**
 
-双 Panda 在 60 仿真秒内完成 6 次交接。每条轨迹 3 路共 900 张图，每像素采样 8 次，JPEG 质量 90。表中为三次配对实验的整卡峰值和总耗时中位数，计时包含启动、采集、渲染、检查和退出。
+双 Panda 在 60 仿真秒内完成 6 次交接。三路相机共输出 900 张图，每像素采样 8 次，JPEG 质量 90。表中为整卡峰值显存和端到端耗时中位数，计时包括启动、采集、渲染、检查和退出。
 
-|分辨率|预览请求|训练图像|峰值 MiB|总耗时|
+| 分辨率 | 预览请求 | 训练视角 | 峰值 MiB | 总耗时 |
 |---|---:|---|---:|---:|
-|1280×960|60 Hz|在线同步|3877|3007.0 s|
-|1280×960|15 Hz|在线同步|3854|1073.2 s|
-|1280×960|15 Hz|先采状态，再逐路补图|**2700**|**771.1 s**|
-|320×240|60 Hz|在线同步|2871|541.9 s|
-|320×240|15 Hz|在线同步|2869|**226.0 s**|
-|320×240|15 Hz|先采状态，再逐路补图|**2639**|242.8 s|
+| 1280×960 | 15 Hz | 在线同步 | 3854 | 1073.2 s |
+| 1280×960 | 15 Hz | 每路独立进程补图 | **2700** | **771.1 s** |
+| 320×240 | 15 Hz | 在线同步 | 2708 | 257.1 s |
+| 320×240 | 15 Hz | 共用一个进程补图 | **2267** | **198.8 s** |
 
-同为 15 Hz 预览请求，比较在线同步和先采状态再逐路补图。1280×960 下，整卡峰值降低 **29.55%**，总耗时缩短 **39.45%**。320×240 下，整卡峰值降低 **6.94%**，总耗时增加 **7.43%**。百分比按每对实验计算后取中位数。
+1280×960 下，整卡峰值降低 **29.55%**，总耗时缩短 **39.45%**。320×240 下，整卡峰值降低 **16.25%**，总耗时缩短 **27.62%**。两个分辨率分别测了三组和四组，百分比取各组配对变化率的中位数。
 
-[选择工作流](PROJECT_STATUS.md#选择工作流) · [运行基准测试](docs/research.md#在本机复现) · [对比相机模式](docs/research.md#双-panda-交接)
+[选择工作流](PROJECT_STATUS.md#选择工作流) · [运行基准测试](docs/benchmarks.md#交互预览) · [对比相机模式](docs/research.md#双-panda-交接)
 
 ### 无窗口采集
 
-在同一段 20 仿真秒的双臂交接任务中[比较三种工作流](docs/research.md#自有宿主对照)。每次生成 300 张图像。采集峰值对应宿主运行期间的显存需求，全流程峰值还包括在同一台机器上补图的开销。
+每次运行 20 仿真秒，三路共输出 300 张图。1280×960 采集结束后启动一个进程补齐三路视角。320×240 使用 [`panda-light`](docs/presets.md) 在仿真器关闭前完成补图。
 
-![三种无窗口工作流的采集显存、全流程峰值与总时间](docs/results/reuse/comparison.zh-CN.svg)
+![无窗口三路相机的整卡显存峰值和全流程耗时](docs/media/performance-headless.zh-CN.svg)
 
-1280×960 下，`reuse` 相对三路在线的采集峰值降低 **77.13%**，全程峰值降低 **25.55%**。总用时比在线缩短 7.17%，比逐路独立启动缩短 20.41%。320×240 下，三路在线更快，复用进程的总用时比在线增加 50.72%。[查看三组配对实验及变化率中位数](docs/research.md#自有宿主对照)。
+1280×960 下，`reuse` 相对三路在线的采集峰值降低 **77.13%**，全程峰值降低 **25.55%**。总用时比在线缩短 7.17%，比逐路独立启动缩短 20.41%。320×240 下，整卡峰值降低 **4.50%**，总耗时缩短 **6.01%**。
 
-[下载轻量复核包](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0-study.zip) · [用 CPU 复算图表](docs/study.md#中文复核说明)
+[分进程实测](docs/research.md#自有宿主对照) · [同进程实测](docs/benchmarks.md#无窗口)
+
+[下载轻量复核包](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.3.1/Sim2Hand-1.3.1-study.zip) · [用 CPU 复算图表](docs/study.md#中文复核说明)
 
 **第三路相机超出预算时怎么办？** 设定预留 4,608 MiB 显存后，探针在创建第三路 1280×960 训练相机前停止。沿用相同预留值，先采状态再逐路补图，20 秒双臂交接的 300 张图全部生成并通过检查。[查看显存记录和操作步骤](docs/research.md#预留显存不足时如何继续)
 

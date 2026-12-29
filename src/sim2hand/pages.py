@@ -39,7 +39,18 @@ def favicon():
 
 
 def page_template(name):
-    if name not in ("studio", "report", "showcase", "results", "diagnosis", "failure"):
+    if name not in (
+        "studio",
+        "report",
+        "showcase",
+        "results",
+        "diagnosis",
+        "failure",
+        "snapshot",
+        "motion",
+        "contacts",
+        "clips",
+    ):
         raise ValueError("Unknown local page")
     strings = asset(name + ".en.json")
     if name == "studio":
@@ -47,14 +58,59 @@ def page_template(name):
             json.loads(asset("failure.en.json")) | json.loads(strings),
             ensure_ascii=False,
         )
-    locale = asset("locale.js").replace("__STRINGS__", strings)
+    # Gallery viewers can address multiple tasks in a single document.
+    suffix = r"(?:\/([\w-]+))?" if name in ("motion", "contacts") else ""
+    if name == "motion":
+        suffix += r"(?:\/(\d+))?"
+    template = asset(name + ".html")
+    script = "locale-live.js" if "data-live-language" in template else "locale.js"
+    locale = (
+        asset(script).replace("__TASK_SUFFIX__", suffix).replace("__STRINGS__", strings)
+    )
     if name in ("studio", "report"):
         locale += "\n" + asset("counts.js")
-    page = (
-        asset(name + ".html")
-        .replace("__BRAND__", brand_svg())
-        .replace("__FAVICON__", favicon())
-    )
+    page = template.replace("__BRAND__", brand_svg()).replace("__FAVICON__", favicon())
+    if name == "studio":
+        from .suites import TASKS
+        from .task_search import index
+
+        page = page.replace("__TOOLBOX__", asset("toolbox.html")).replace(
+            "__TOOL_FIELDS__", asset("tool-fields.html")
+        )
+        terms = json.dumps(index(), ensure_ascii=False, separators=(",", ":"))
+        page = page.replace("__TASK_INDEX__", terms.replace("<", "\\u003c"))
+        posters = []
+        for key, spec in TASKS.items():
+            photo = base64.b64encode((_WEB / f"{key}.webp").read_bytes()).decode(
+                "ascii"
+            )
+            posters.append(
+                f'<img hidden id="{key}Image" alt="{key}" data-task="{key}" '
+                f'data-suite="{spec.suite}" data-rate="{spec.record_hz}" '
+                f'data-views="{",".join(spec.cameras)}" src="data:image/webp;base64,{photo}">'
+            )
+        page = page.replace("__SUITE_POSTERS__", "".join(posters))
+        page = page.replace("__STYLE__", "__STYLE__\n" + asset("toolbox.css"))
+        for photo in (
+            "arm-push",
+            "arm-reach",
+            "insert",
+            "catch",
+            "desk-high",
+            "dial",
+            "tilt",
+            "relay",
+            "crane",
+            "flight",
+            "slalom",
+            "orbit",
+            "flywheel",
+            "tower",
+        ):
+            image = base64.b64encode((_WEB / (photo + ".jpg")).read_bytes()).decode(
+                "ascii"
+            )
+            page = page.replace("__" + photo.upper().replace("-", "_") + "__", image)
     if "__STYLE__" in page:
         page = page.replace(
             "__STYLE__", asset("base.css") + "\n" + asset(name + ".css")
@@ -74,7 +130,15 @@ def page_template(name):
             )
     if name == "showcase":
         page = page.replace("__PLAYER__", asset("showcase.js"))
-    if name in ("results", "diagnosis", "failure"):
+    if name in (
+        "results",
+        "diagnosis",
+        "failure",
+        "snapshot",
+        "motion",
+        "contacts",
+        "clips",
+    ):
         locale += "\n" + asset(name + ".js")
         checksum = base64.b64encode(
             hashlib.sha256(locale.encode("utf-8")).digest()

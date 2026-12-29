@@ -5,7 +5,6 @@ import json
 from pathlib import Path
 import re
 import base64
-import shutil
 import tempfile
 import subprocess
 
@@ -14,15 +13,9 @@ MEDIA = ROOT / "docs/media"
 
 
 def export(folder, ffmpeg):
-    stats = json.loads((folder / "tasks.json").read_text(encoding="utf8"))
-    if [t["task"] for t in stats] != ["Stack", "TwoArmLift", "PickPlaceCan"] or not all(
-        t["final_success"] and t["native_qpos_exact"] for t in stats
-    ):
-        raise ValueError("Use the verified MuJoCo recordings")
-    for row in stats:
-        stem = row["task"]
-        shutil.copyfile(folder / (stem + ".mp4"), MEDIA / (stem + ".mp4"))
-    shutil.copyfile(folder / "tasks.json", MEDIA / "tasks.json")
+    from film_panda import checked
+
+    checked(folder, MEDIA, copy=True)
     page = (ROOT / "docs/results/panda/showcase.html").read_text(encoding="utf8")
     data = json.loads(
         re.search(r'<script id="data"[^>]*>(.*?)</script>', page, re.S)[1]

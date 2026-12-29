@@ -1,0 +1,150 @@
+<mujoco model="Sim2Hand flight">
+  <compiler angle="radian"/>
+  <option timestep=".002" integrator="implicitfast" cone="elliptic"/>
+  <visual>
+    <rgba haze=".22 .30 .41 1"/>
+    <quality shadowsize="2048" offsamples="4" numslices="48" numstacks="20"/>
+    <map znear=".005" zfar="12" shadowclip=".72"/>
+    <headlight ambient=".36 .38 .41" diffuse=".32 .32 .33" specular=".14 .14 .16"/>
+  </visual>
+  <default>
+    <geom type="box" friction=".8 .002 .0001"/>
+    <default class="trim">
+      <geom contype="0" conaffinity="0" density="0"/>
+    </default>
+  </default>
+  <asset>
+    <material name="ink" rgba=".055 .075 .105 1" specular=".22"/>
+    <material name="graphite" rgba=".13 .18 .235 1" specular=".25"/>
+    <material name="steel" rgba=".48 .57 .67 1" specular=".51"/>
+    <material name="enamel" rgba=".885 .91 .935 1" specular=".32"/>
+    <material name="cobalt" rgba=".042 .267 .88 1" specular=".38"/>
+    <material name="tangerine" rgba="1 .35 .025 1" specular=".39"/>
+    <material name="jade" rgba=".04 .89 .67 1" emission=".26"/>
+    <texture type="skybox" builtin="gradient" width="256" height="256" rgb1=".35 .5 .71" rgb2=".70 .8 .91"/>
+  </asset>
+  <worldbody>
+    <light pos="-.4 -.8 2" dir=".24 .45 -1" directional="true" diffuse=".53 .52 .50"/>
+    <light pos=".3 .7 1.4" dir="-.24 -.5 -1" castshadow="false" diffuse=".16 .18 .21"/>
+    <geom class="trim" type="plane" size="0 0 .01" pos="0 0 -.1" rgba=".16 .225 .31 1"/>
+    <camera name="overview" pos="-1.6 -2.92 1.73" xyaxes=".877 -.481 0 .187 .341 .922" fovy="30.8"/>
+    <geom size="1.2 .55 .04" pos="0 0 -.04" material="steel"/>
+    <geom class="trim" size="1.185 .535 .008" pos="0 0 -.0078" material="graphite"/>
+    <geom class="trim" size="1.178 .009 .003" pos="0 .508 .001" material="enamel"/>
+    <geom class="trim" size="1.178 .009 .003" pos="0 -.508 .001" material="enamel"/>
+    <frame pos="-.552 0 .0003">
+      <replicate count="13" offset=".092 0 0">
+        <geom class="trim" size=".026 .008 .0004" material="steel"/>
+        <geom class="trim" pos="0 -.464 0" size=".004 .023 .0004" material="steel"/>
+        <geom class="trim" pos="0 .464 0" size=".004 .023 .0004" material="steel"/>
+      </replicate>
+    </frame>
+    <frame pos="-0.84 0 0">
+      <geom class="trim" type="cylinder" pos="0 0 0" size=".205 .0006" material="cobalt"/>
+      <geom class="trim" type="cylinder" pos="0 0 0" size=".183 .001" material="graphite"/>
+      <geom class="trim" pos="0 -.06 .001" size=".09 .016 .0008" material="enamel"/>
+      <geom class="trim" pos="0 .06 .001" size=".09 .016 .0008" material="enamel"/>
+      <geom class="trim" pos="0 0 .001" size=".013 .06 .0008" material="enamel"/>
+    </frame>
+    <frame pos="0.84 0 0">
+      <geom class="trim" type="cylinder" pos="0 0 0" size=".205 .0006" material="jade"/>
+      <geom class="trim" type="cylinder" pos="0 0 0" size=".183 .001" material="graphite"/>
+      <geom class="trim" pos="0 -.06 .001" size=".09 .016 .0008" material="enamel"/>
+      <geom class="trim" pos="0 .06 .001" size=".09 .016 .0008" material="enamel"/>
+      <geom class="trim" pos="0 0 .001" size=".013 .06 .0008" material="enamel"/>
+    </frame>
+
+    <!-- Both hoops are solid. Their centers are 32 cm apart laterally and 20 cm apart vertically. -->
+    <frame pos="-0.42 0.16 0.425">
+      <replicate count="20" euler=".3141592654 0 0">
+        <geom group="2" type="capsule" fromto="0 -.0376 .237 0 .0376 .237" size=".014" material="tangerine"/>
+        <geom class="trim" type="capsule" fromto="0 -.0399 .252 0 .0399 .252" size=".009" material="graphite"/>
+      </replicate>
+      <replicate count="4" euler="1.570796327 0 0">
+        <geom class="trim" pos="0 0 .24" size=".023 .019 .022" material="enamel"/>
+        <geom class="trim" pos="0 0 .24" size=".024 .009 .0225" material="tangerine"/>
+      </replicate>
+    </frame>
+    <geom group="2" pos="-0.42 0.16 0.0885" size=".02 .02 0.0885" material="graphite"/>
+    <geom class="trim" pos="-0.42 0.16 .018" size=".065 .125 .018" material="graphite"/>
+    <geom class="trim" pos="-0.42 0.16 .037" size=".06 .112 .002" material="tangerine"/>
+    <frame pos="0.42 -0.16 0.625">
+      <replicate count="20" euler=".3141592654 0 0">
+        <geom group="2" type="capsule" fromto="0 -.0376 .237 0 .0376 .237" size=".014" material="jade"/>
+        <geom class="trim" type="capsule" fromto="0 -.0399 .252 0 .0399 .252" size=".009" material="graphite"/>
+      </replicate>
+      <replicate count="4" euler="1.570796327 0 0">
+        <geom class="trim" pos="0 0 .24" size=".023 .019 .022" material="enamel"/>
+        <geom class="trim" pos="0 0 .24" size=".024 .009 .0225" material="jade"/>
+      </replicate>
+    </frame>
+    <geom group="2" pos="0.42 -0.16 0.1885" size=".02 .02 0.1885" material="graphite"/>
+    <geom class="trim" pos="0.42 -0.16 .018" size=".065 .125 .018" material="graphite"/>
+    <geom class="trim" pos="0.42 -0.16 .037" size=".06 .112 .002" material="jade"/>
+
+    <!-- Four body-fixed thrust sites. Opposite rotors have matching yaw moments. -->
+    <body name="quadrotor" pos="-.84 0 .04">
+      <freejoint name="flight"/>
+      <inertial pos="0 0 0" mass=".126" diaginertia=".00029 .00029 .00049"/>
+      <camera name="pilot" pos=".105 0 .012" xyaxes="0 -1 0 .16 0 .987" fovy="78"/>
+      <camera name="chase" mode="track" pos="-.38 -.43 .258" xyaxes=".653 -.757 0 .298 .257 .919" fovy="49"/>
+      <geom size=".045 .027 .016" material="enamel"/>
+      <geom class="trim" type="ellipsoid" size=".049 .032 .025" pos="0 0 .009" material="enamel"/>
+      <geom class="trim" pos=".041 0 0" size=".009 .022 .012" material="ink"/>
+      <geom class="trim" type="cylinder" pos=".051 0 0" euler="0 1.5708 0" size=".009 .002" material="cobalt"/>
+      <geom class="trim" type="cylinder" pos="0 0 .033" size=".016 .003" material="cobalt"/>
+      <geom class="trim" pos="-.046 0 0" size=".002 .022 .005" material="jade"/>
+      <geom type="capsule" fromto="-.039 .032 -.036 .039 .032 -.036" size=".004" material="ink"/>
+      <geom type="capsule" fromto="-.039 -.032 -.036 .039 -.032 -.036" size=".004" material="ink"/>
+      <geom class="trim" type="capsule" fromto="0 .032 -.036 0 .019 0" size=".005" material="enamel"/>
+      <geom class="trim" type="capsule" fromto="0 -.032 -.036 0 -.019 0" size=".005" material="enamel"/>
+      <geom class="trim" type="capsule" fromto="0 0 0 0.064 0.064 0" size=".009" material="graphite"/>
+      <site name="front_left" pos="0.064 0.064 .014" size=".002" rgba="0 0 0 0"/>
+      <frame pos="0.064 0.064 0">
+        <geom type="cylinder" pos="0 0 .009" size=".044 .006" rgba=".18 .29 .45 .42"/>
+        <geom class="trim" type="cylinder" size=".011 .016" material="ink"/>
+        <geom class="trim" type="cylinder" pos="0 0 .018" size=".007 .003" material="tangerine"/>
+        <replicate count="12" euler="0 0 .5235987756">
+          <geom class="trim" type="capsule" fromto="-.01184 .0442 .01 .01184 .0442 .01" size=".003" material="tangerine"/>
+        </replicate>
+      </frame>
+      <geom class="trim" type="capsule" fromto="0 0 0 0.064 -0.064 0" size=".009" material="graphite"/>
+      <site name="front_right" pos="0.064 -0.064 .014" size=".002" rgba="0 0 0 0"/>
+      <frame pos="0.064 -0.064 0">
+        <geom type="cylinder" pos="0 0 .009" size=".044 .006" rgba=".18 .29 .45 .42"/>
+        <geom class="trim" type="cylinder" size=".011 .016" material="ink"/>
+        <geom class="trim" type="cylinder" pos="0 0 .018" size=".007 .003" material="tangerine"/>
+        <replicate count="12" euler="0 0 .5235987756">
+          <geom class="trim" type="capsule" fromto="-.01184 .0442 .01 .01184 .0442 .01" size=".003" material="tangerine"/>
+        </replicate>
+      </frame>
+      <geom class="trim" type="capsule" fromto="0 0 0 -0.064 0.064 0" size=".009" material="graphite"/>
+      <site name="rear_left" pos="-0.064 0.064 .014" size=".002" rgba="0 0 0 0"/>
+      <frame pos="-0.064 0.064 0">
+        <geom type="cylinder" pos="0 0 .009" size=".044 .006" rgba=".18 .29 .45 .42"/>
+        <geom class="trim" type="cylinder" size=".011 .016" material="ink"/>
+        <geom class="trim" type="cylinder" pos="0 0 .018" size=".007 .003" material="cobalt"/>
+        <replicate count="12" euler="0 0 .5235987756">
+          <geom class="trim" type="capsule" fromto="-.01184 .0442 .01 .01184 .0442 .01" size=".003" material="cobalt"/>
+        </replicate>
+      </frame>
+      <geom class="trim" type="capsule" fromto="0 0 0 -0.064 -0.064 0" size=".009" material="graphite"/>
+      <site name="rear_right" pos="-0.064 -0.064 .014" size=".002" rgba="0 0 0 0"/>
+      <frame pos="-0.064 -0.064 0">
+        <geom type="cylinder" pos="0 0 .009" size=".044 .006" rgba=".18 .29 .45 .42"/>
+        <geom class="trim" type="cylinder" size=".011 .016" material="ink"/>
+        <geom class="trim" type="cylinder" pos="0 0 .018" size=".007 .003" material="cobalt"/>
+        <replicate count="12" euler="0 0 .5235987756">
+          <geom class="trim" type="capsule" fromto="-.01184 .0442 .01 .01184 .0442 .01" size=".003" material="cobalt"/>
+        </replicate>
+      </frame>
+    </body>
+  </worldbody>
+  <actuator>
+    <motor name="front_left_thrust" site="front_left" gear="0 0 1 0 0 .012" ctrlrange="0 .9"/>
+    <motor name="front_right_thrust" site="front_right" gear="0 0 1 0 0 -.012" ctrlrange="0 .9"/>
+    <motor name="rear_left_thrust" site="rear_left" gear="0 0 1 0 0 -.012" ctrlrange="0 .9"/>
+    <motor name="rear_right_thrust" site="rear_right" gear="0 0 1 0 0 .012" ctrlrange="0 .9"/>
+  </actuator>
+  <keyframe><key name="home"/></keyframe>
+</mujoco>

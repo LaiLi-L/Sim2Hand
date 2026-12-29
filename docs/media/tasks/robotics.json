@@ -1,0 +1,152 @@
+{
+  "FetchPickAndPlace-v4": {
+    "task": "FetchPickAndPlace-v4",
+    "gymnasium": "1.4.0",
+    "robotics": "1.4.3",
+    "mujoco": "3.17.0",
+    "episodes": [
+      {
+        "seed": 1,
+        "controls": 50,
+        "distance_m": 0.0013507338770091758,
+        "reached": true
+      },
+      {
+        "seed": 2,
+        "controls": 50,
+        "distance_m": 0.00022325615784341636,
+        "reached": true
+      }
+    ],
+    "controls": 100,
+    "samples": 100,
+    "record_hz": 25,
+    "cameras": [
+      "front",
+      "detail"
+    ],
+    "max_abs_qpos_error": 0.0,
+    "reached": true,
+    "width": 960
+  },
+  "HandReach-v3": {
+    "task": "HandReach-v3",
+    "gymnasium": "1.4.0",
+    "robotics": "1.4.3",
+    "mujoco": "3.17.0",
+    "episodes": [
+      {
+        "seed": 1,
+        "controls": 50,
+        "distance_m": 0.006520036472005577,
+        "reached": true
+      },
+      {
+        "seed": 2,
+        "controls": 50,
+        "distance_m": 0.004941020558167281,
+        "reached": true
+      }
+    ],
+    "controls": 100,
+    "samples": 100,
+    "record_hz": 25,
+    "cameras": [
+      "palm",
+      "tips"
+    ],
+    "max_abs_qpos_error": 0.0,
+    "reached": true,
+    "width": 960
+  },
+  "FetchSlide-v4": {
+    "task": "FetchSlide-v4",
+    "gymnasium": "1.4.0",
+    "robotics": "1.4.3",
+    "mujoco": "3.17.0",
+    "episodes": [
+      {
+        "seed": 1,
+        "controls": 50,
+        "distance_m": 0.014123634439975517,
+        "reached": true
+      },
+      {
+        "seed": 2,
+        "controls": 50,
+        "distance_m": 0.018453779375350345,
+        "reached": true
+      }
+    ],
+    "controls": 100,
+    "samples": 100,
+    "record_hz": 25,
+    "cameras": [
+      "side",
+      "top"
+    ],
+    "max_abs_qpos_error": 0.0,
+    "reached": true,
+    "width": 960
+  },
+  "FetchPush-v4": {
+    "task": "FetchPush-v4",
+    "gymnasium": "1.4.0",
+    "robotics": "1.4.3",
+    "mujoco": "3.17.0",
+    "episodes": [
+      {
+        "seed": 1,
+        "controls": 50,
+        "distance_m": 0.00991377285860822,
+        "reached": true
+      },
+      {
+        "seed": 2,
+        "controls": 50,
+        "distance_m": 0.010569903444237872,
+        "reached": true
+      }
+    ],
+    "controls": 100,
+    "samples": 100,
+    "record_hz": 25,
+    "cameras": [
+      "table",
+      "edge"
+    ],
+    "max_abs_qpos_error": 0.0,
+    "reached": true,
+    "width": 960
+  },
+  "FetchReach-v4": {
+    "task": "FetchReach-v4",
+    "gymnasium": "1.4.0",
+    "robotics": "1.4.3",
+    "mujoco": "3.17.0",
+    "episodes": [
+      {
+        "seed": 1,
+        "controls": 50,
+        "distance_m": 0.00017037568328931934,
+        "reached": true
+      },
+      {
+        "seed": 2,
+        "controls": 50,
+        "distance_m": 0.0001634744211192025,
+        "reached": true
+      }
+    ],
+    "controls": 100,
+    "samples": 100,
+    "record_hz": 25,
+    "cameras": [
+      "front",
+      "detail"
+    ],
+    "max_abs_qpos_error": 0.0,
+    "reached": true,
+    "width": 960
+  }
+}

@@ -7,6 +7,25 @@ import numpy as np
 from ..session import Stamp
 
 
+def _channels(names, prefix):
+    """Keep authored labels, including any that resemble auto-generated labels."""
+    reserved = {name for name in names if name}
+    for i, name in enumerate(names):
+        if not name:
+            name = f"{prefix}_{i}"
+            while name in reserved:
+                name += "_"
+        yield name
+
+
+def actuator_names(model):
+    return list(_channels([model.actuator(i).name for i in range(model.nu)], "ctrl"))
+
+
+def joint_names(model):
+    return list(_channels([model.joint(i).name for i in range(model.njnt)], "joint"))
+
+
 class MuJoCoAdapter:
     """Keep native qpos order and the exact command sent by the host.
 
@@ -23,6 +42,10 @@ class MuJoCoAdapter:
         task="",
         action_names=None,
         controller="data.ctrl",
+        replay=False,
+        cameras=None,
+        width=320,
+        _example=None,
     ):
         import mujoco as mj
 
@@ -51,9 +74,9 @@ class MuJoCoAdapter:
             raise ValueError("Data dimensions disagree with the model")
         names, units = [], []
         self.free = {}
-        for j in range(model.njnt):
-            name = model.joint(j).name or f"joint_{j}"
-            kind = model.jnt_type[j]
+        for j, name in enumerate(joint_names(model)):
+            # Enum equality can be asymmetric with NumPy 1.x integer scalars.
+            kind = int(model.jnt_type[j])
             if model.jnt_qposadr[j] != len(names):
                 raise ValueError("Unexpected MuJoCo position address")
             if kind == mj.mjtJoint.mjJNT_FREE:
@@ -69,9 +92,7 @@ class MuJoCoAdapter:
         if not names or len(names) != model.nq:
             raise ValueError("Register a model with joint positions")
         if action_names is None:
-            action_names = [
-                model.actuator(i).name or f"ctrl_{i}" for i in range(model.nu)
-            ]
+            action_names = actuator_names(model)
         if (
             isinstance(action_names, str)
             or not action_names
@@ -100,6 +121,15 @@ class MuJoCoAdapter:
             physics_dt=dt,
             capabilities=dict(read=True, restore=False, render=False),
         )
+        if _example is not None:
+            from ..suites._restore import describe
+
+            self.desc["example"] = describe(task, _example, model)
+        self.recorder = None
+        if replay or cameras is not None:
+            from ..mj.registry import Recorder
+
+            self.recorder = Recorder(model, self.desc, cameras, width)
         self.rebase_clock()
 
     def describe(self):
@@ -125,6 +155,8 @@ class MuJoCoAdapter:
 
     def snapshot(self):
         state = dict(q=self.q(), velocity=self.data.qvel)
+        if self.recorder is not None:
+            state.update(self.recorder.read(self.data))
         if self.free:
             state["objects"] = np.stack(
                 [self.q()[k : k + 7] for k in self.free.values()]

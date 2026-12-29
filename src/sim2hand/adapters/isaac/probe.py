@@ -2,12 +2,11 @@
 
 from contextlib import ExitStack
 import ctypes as ct
-import os
 import shutil
 import time
 
 
-from ...telemetry import Memory, check
+from ...telemetry import Memory, check, nvml_library
 from .vision import CameraGroup, FrameMeter, encode
 
 
@@ -74,7 +73,7 @@ def diagnose(app, host, job, event, root):
 
     levels = []
     with ExitStack() as stack:
-        lib = ct.CDLL("nvml.dll" if os.name == "nt" else "libnvidia-ml.so.1")
+        lib = nvml_library()
         check(lib.nvmlInit_v2())
         stack.callback(lib.nvmlShutdown)
         device = ct.c_void_p()

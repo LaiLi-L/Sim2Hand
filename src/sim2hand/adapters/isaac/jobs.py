@@ -45,8 +45,22 @@ def _cameras(app, host, job, event, specs, state, stack):
     cams = CameraGroup(host, specs, subframes=job.get("subframes", 2))
     stack.callback(cams.close)
     app.reset_render_settings()
+    if job.get("synchronous"):
+        import carb.settings
+
+        settings = carb.settings.get_settings()
+        synchronous = (
+            bool(settings.get("/app/hydraEngine/waitIdle"))
+            and settings.get("/app/updateOrder/checkForHydraRenderComplete") == 1000
+            and settings.get("/rtx/pathtracing/spp") == 8
+        )
     event("warmup", **_info(host, cams))
     cams.warm(state, job.get("warmup", 3))
+    if job.get("synchronous") and synchronous:
+        old = settings.get("/omni/replicator/captureOnPlay")
+        stack.callback(settings.set, "/omni/replicator/captureOnPlay", old)
+        settings.set("/omni/replicator/captureOnPlay", True)
+        cams.synchronous = True
     event("ready", **_info(host, cams))
     return cams
 
@@ -123,6 +137,7 @@ def render(app, host, job, event):
         return dict(
             samples=n,
             render_s=sum(p["render_s"] for p in passes),
+            synchronous=getattr(group, "synchronous", False),
             product_events=dict(meter.counts),
             passes=passes,
             **_info(host, group),
@@ -439,5 +454,23 @@ def execute(app, job, event, root):
     if job["mode"] == "render":
         return render(app, host, job, event)
     if job["mode"] == "capture":
-        return capture(app, host, job, event, root)
+        result = capture(app, host, job, event, root)
+        if job.get("finish"):
+            from .training import _finish
+
+            path = Path(job["out"])
+            event("postprocess", **_info(host, None))
+            rgb = _finish(
+                app,
+                host,
+                path,
+                path / "rgb",
+                names=job["finish_names"],
+                preset=job["finish"],
+                event=event,
+            )
+            result["rgb"] = {
+                key: rgb[key] for key in ("render_id", "decoded", "duration_s")
+            }
+        return result
     raise ValueError("Unsupported job mode")

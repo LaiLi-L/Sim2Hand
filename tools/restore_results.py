@@ -9,7 +9,21 @@ from hashlib import sha256
 from pathlib import Path
 from zipfile import ZipFile
 
-from release import ROOT, must, package_version, sources
+from release import ROOT, must, package_version, player_page, sources
+
+PREVIOUS_PLAYERS = {
+    "docs/results/showcase.html": "c01e2c3317b2d92a9b54b33efae312fb7fb636726aab5b7df5ef7c77aca0a31e",
+    "docs/results/panda/showcase.html": "fc1f6cc9ee8462b8c14831e32935c7c9af99223c09363a009e968493621e28d7",
+}
+
+
+def current_player(raw, name):
+    """Reuse only a pinned episode's recorded payload with this checkout's player."""
+    must(
+        sha256(raw).hexdigest() == PREVIOUS_PLAYERS.get(name),
+        f"Checksum mismatch for {name}",
+    )
+    return player_page(raw)
 
 
 def restore(bundle, root=ROOT):
@@ -35,15 +49,22 @@ def restore(bundle, root=ROOT):
             )
             continue
         pending[path] = matches[0]
-    prefix = f"Sim2Hand-{package_version()}/"
     with ZipFile(bundle) as z:
+        prefix = f"Sim2Hand-{package_version()}/"
+        # The measured archives are unchanged. The two player templates use
+        # the current text, with the original recorded payloads.
+        if not any(name.startswith(prefix) for name in z.namelist()):
+            prefix = "Sim2Hand-1.2.0/"
         must(len(z.namelist()) == len(set(z.namelist())), "Duplicate member")
         # Validate all requested members before writing the first one.
         checked_data = {}
         for target, expected in pending.items():
-            member = prefix + target.relative_to(root).as_posix()
+            name = target.relative_to(root).as_posix()
+            member = prefix + name
             must(z.getinfo(member).file_size < 128 * 1024**2, "Unexpected member size")
             data = z.read(member)
+            if prefix == "Sim2Hand-1.2.0/" and name in PREVIOUS_PLAYERS:
+                data = current_player(data, name)
             must(
                 sha256(data).hexdigest() == expected, f"Checksum mismatch for {member}"
             )

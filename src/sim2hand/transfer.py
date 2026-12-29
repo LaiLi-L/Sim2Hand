@@ -12,6 +12,7 @@ from .episode import inspect_episode, metadata
 from .inspect import require
 from .render import check_file, live_registry, PANDA, VERSION
 from .storage import digest, stream_digest
+from .tasks import TASKS
 
 
 def _inventory(src, meta):
@@ -62,8 +63,14 @@ def pack(source, out):
     )
     scene = meta["scene"]
     require(
-        scene["backend"] == "isaac" and scene["profile"] in (PROFILE, PANDA, VERSION),
-        "Pack a portable or built-in Isaac capture. A custom Python factory must be reviewed separately.",
+        (scene["backend"] == "isaac" and scene["profile"] in (PROFILE, PANDA, VERSION))
+        or (
+            scene["backend"] == "mujoco"
+            and scene["profile"] == "mujoco_qpos_v1"
+            and scene.get("builtin") in TASKS
+            and "integration" in scene
+        ),
+        "Pack a portable or built-in Isaac capture or a built-in MuJoCo task. Review custom models separately.",
     )
     files, streams = _inventory(src, meta)
     size = sum((src / key).stat().st_size for key in files)

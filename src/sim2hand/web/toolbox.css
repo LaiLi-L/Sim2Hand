@@ -1,0 +1,290 @@
+/* Task selection and the native simulator panels share Studio's workspace. */
+#home {
+  --gap: clamp(16px, 2.3vw, 34px);
+  width: min(1192px, 92%);
+  padding: clamp(26px, 4.5vh, 64px) 0 44px;
+  margin: auto;
+}
+.homeTop, .homeActions, .engineTabs, .homeLinks, .exampleTabs, .exampleBody, .connectCommand {
+  display: flex;
+  align-items: center;
+}
+.homeTop { gap: 22px; margin-bottom: 26px }
+.homeTop h1 { font-size: 26px; font-weight: 600; letter-spacing: -.035em; outline: none }
+.homeActions { margin-left: auto; gap: 6px; flex-wrap: wrap }
+#homeSetup { width: auto; max-width: 154px; min-width: 0; padding-block: 6px; font-size: 13px; field-sizing: content }
+@media (max-width: 970px) {
+  .homeTop { flex-wrap:wrap }
+  .homeActions { margin-left:0 }
+}
+@media (max-width: 425px) {
+  #homeSetup { font-size:12px; max-width:118px; padding-inline:6px }
+}
+.engineTabs {
+  border: 1px solid var(--edge);
+  background: #0e1116;
+  border-radius: 9px;
+  padding: 3px;
+  gap: 3px;
+}
+.engineTabs button, .exampleTabs button {
+  border: 0;
+  color: var(--quiet);
+  background: transparent;
+  padding: 6px 16px;
+  min-height: 28px;
+}
+.engineTabs .on { background: #313947; color: white }
+.engineTabs button:hover, .exampleTabs button:hover { color: var(--ink) }
+#nativeNotice, #mjInstall { background: var(--soft); color: var(--ink); padding: 12px; border-radius: 8px; margin-bottom: 18px }
+#nativeNotice code { display:inline-block; max-width: 100%; overflow-wrap: anywhere }
+#mjInstall { margin: 14px 0 0 }
+#mjInstall code { display: block; margin: 12px 0; user-select: all }
+#suiteInstall { padding: 13px 14px; border-radius: 9px; background: var(--soft); margin-top: 14px; font-size:13px; line-height: 1.55 }
+#suiteMissing { font-weight: 600; margin-bottom: 5px; overflow-wrap:anywhere }
+#suiteInstall code { display:block; margin: 10px 0; user-select:all; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--mid) }
+#suiteInstall button { padding:0; gap:5px; font-size:12px }
+#suiteInstall .icon { width:14px; height:14px }
+#exampleGroups { width:fit-content; margin:0 0 18px; flex-wrap:wrap }
+#exampleGroups button { font-size:13px; white-space:normal; padding:6px 12px }
+.homeGrid, .homeBottom { display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); gap: var(--gap) }
+.examplePanel {
+  display: grid;
+  grid-template-rows: minmax(255px,1fr) auto;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  background: var(--surface);
+}
+.exampleMedia { position: relative; background: #0a0f15 }
+.exampleMedia img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 47% }
+.exampleTabs { position: absolute; inset: 13px 14px auto; justify-content: space-between }
+#browseTasks, .taskPager { display:flex; align-items:center; background:#0c1017e8; border:1px solid #ffffff2b; border-radius:8px }
+.exampleTabs button { min-height: 31px; padding: 5px 9px; color: var(--ink); font-size: 12px }
+#browseTasks { gap: 7px; padding: 6px 11px }
+#browseTasks:hover, .taskPager button:hover { background: var(--soft) }
+.taskPager { font-size: 12px; gap: 2px }
+.taskPager .icon, #browseTasks .icon { width: 15px; height: 15px }
+#previousTask .icon { transform: rotate(180deg) }
+#taskCount { text-align: center; min-width: 36px; color: var(--mid) }
+body:has(#taskDialog[open]) { overflow:hidden }
+#taskDialog {
+  width: min(920px, 94vw);
+  max-width: 94vw;
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+  margin: auto;
+  color: var(--ink);
+  background: var(--surface);
+  padding: 0 22px 22px;
+  border-radius: 16px;
+  border: 1px solid var(--edge);
+  box-shadow: 0 18px 70px #0007;
+}
+#taskDialog::backdrop { background: #04070cb8; backdrop-filter: blur(5px) }
+.taskDialogBar { display: flex; align-items: center; justify-content: space-between; gap: 1em; padding: 17px 0; position: sticky; top: 0; z-index: 1; background: var(--surface) }
+.taskDialogBar h2 { font-size: 18px; font-weight: 580 }
+.findTask { margin-left:auto; display:flex; align-items:center; gap:8px; min-width:0; width:min(300px,43%); padding:0 9px; background:var(--base); border-radius:7px; border:1px solid var(--edge); color:var(--quiet) }
+.findTask:focus-within { border-color:var(--accent) }
+.findTask input { min-width:0; width:100%; background:transparent; border:0; padding:0; outline:0; height:34px; color:var(--ink); font:13px var(--ui) }
+.findTask input::placeholder { color:var(--quiet) }
+.findTask kbd { font:11px var(--mono); border:1px solid var(--edge); border-radius:4px; padding:2px 5px }
+.findTask:focus-within kbd { display:none }
+#taskMatches { margin:0 0 14px; color:var(--mid) }
+#clearFind { flex:none; color:var(--accent) }
+#taskGallery small { display:none }
+#taskGallery.searching span { padding-bottom:3px }
+#taskGallery.searching small { display:block; font:11px/1.45 var(--mono); color:var(--quiet); padding:0 12px 12px; overflow-wrap:anywhere }
+@media(max-width:675px) {
+  .taskDialogBar { flex-wrap:wrap; gap:10px; padding-block:12px }
+  .findTask { width:100%; order:1 }
+  .findTask kbd { display:none }
+}
+#taskGallery { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px }
+#taskGallery.short { grid-template-columns: repeat(3,minmax(0,1fr)) }
+#taskGallery button {
+  display: block;
+  padding: 0;
+  text-align: left;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--base);
+  white-space: normal;
+  overflow: hidden;
+  scroll-margin-top: 76px;
+}
+#taskGallery button:hover { background: var(--raised); border-color: var(--quiet) }
+#taskGallery button.on { background: var(--soft); border-color: var(--accent) }
+#taskGallery button:focus-visible { outline-offset: 2px }
+#taskGallery img { width: 100%; aspect-ratio: 1.56; object-fit: cover; display:block }
+#taskGallery span { display:block; padding: 10px 12px; font-size: 13px; font-weight: 550 }
+.exampleBody { padding: 18px 20px; gap: 14px; justify-content: space-between; flex-wrap: wrap }
+.exampleBody h2 { font-size: 17px; line-height: 1.3; font-weight: 550; letter-spacing: -.015em }
+.exampleBody p { margin-top: 5px; color: var(--quiet); font-size: 12px; white-space: pre-wrap }
+.exampleBody .primary { padding: 9px 14px; border-radius: 8px; min-width: 110px }
+.toolGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 10px;
+}
+.toolGrid button {
+  min-height: clamp(78px, 10.6vh, 112px);
+  padding: 14px clamp(13px,1.4vw,22px);
+  display: flex;
+  gap: 15px;
+  border-radius: 11px;
+  background: #181b21;
+  border-color: #30353e;
+  text-align: left;
+  justify-content: flex-start;
+  align-items: center;
+  letter-spacing: -.01em;
+}
+.toolGrid button:hover { background: #202630; border-color: #657997 }
+.toolGrid button .icon { width: 23px; height: 23px; stroke-width: 1.55; color: var(--accent); flex: none }
+.toolGrid button:nth-child(3) .icon, .toolGrid button:nth-child(4) .icon { color: #8bd4c3 }
+.toolGrid button:nth-child(5) .icon, .toolGrid button:nth-child(6) .icon { color: #bea9ea }
+.toolGrid button:nth-child(7) .icon, .toolGrid button:nth-child(8) .icon { color: #e9b27e }
+.toolGrid span, .toolGrid b { font-size: 15px; line-height: 1.28; font-weight: 550; letter-spacing: -.012em }
+.toolGrid small { display: block; font-size: 12px; line-height: 1.45; color: #a8b1bf; margin-top: 5px; font-weight: 400; letter-spacing: 0 }
+.homeBottom { grid-template-columns: minmax(0,1.44fr) minmax(0,1fr); margin-top: 32px }
+.homeBottom h2 { font-size: 16px; font-weight: 550; overflow-wrap: anywhere }
+.homeFiles > .row { padding-bottom: 10px; border-bottom: 1px solid var(--line) }
+.homeFiles code { color: var(--quiet); overflow-wrap: anywhere }
+.homeFiles > .row > div { max-width: 65% }
+.homeRow { display: grid; align-items: center; grid-template-columns: minmax(0,1fr) minmax(64px, .45fr) auto; gap: 12px; min-height: 46px; border-bottom: 1px solid #252a32 }
+.homeRow > button { display: block; text-align: left; font-family: var(--mono); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 }
+.homeRow small, .noData, .connect p { color: var(--quiet) }
+.homeRow button:hover { color: var(--accent) }
+.homeLinks .flat { font-size: 12px; padding-inline: 8px }
+.noData { display: flex; flex-wrap: wrap; gap: 8px; padding: 24px 0; align-items: center }
+.noData .flat, #openBound { color: var(--accent) }
+.connect { align-self: start; min-width: 0; padding-top: 4px }
+.connect p { margin-top: 12px; line-height: 1.6 }
+.connectCommand { background: var(--surface); border: 1px solid var(--line); padding: 8px 10px 8px 14px; margin-top: 14px; gap: 10px; border-radius: 8px; justify-content: space-between }
+.connectCommand code { color: var(--mid); overflow-wrap: anywhere; user-select: all; font-size: 12px }
+#connectStatus { font-size: 11px; color: var(--quiet) }
+#homeError { color: var(--danger); margin: 14px 0 }
+#toolFields>.check { margin-top: 14px }
+#toolFields #toolHelp, #targetFields { margin: 14px 0 }
+#toolFields #toolHelp { color: var(--mid) }
+#targetRows { margin-top: 8px }
+.targetRow { display: grid; grid-template-columns: minmax(0,1fr) minmax(65px,36%) 26px; gap: 5px; margin-bottom: 7px }
+.targetRow button { font-size: 17px }
+.targetRange { grid-column: 1/-1; color:var(--mid); padding:0 2px 4px; font-variant-numeric:tabular-nums }
+#toolStage { height: 100%; width: 100%; min-width: 0; display: grid; align-items: center }
+#toolStage img { width: 100%; height: 100%; max-height: 100%; min-height: 0; object-fit: contain; border-radius: 7px; grid-area: 1/1 }
+#toolStage:has(img) { grid-template: 100% / 100% }
+.filesPreview { width: min(94%,460px); margin: auto; overflow-wrap: anywhere }
+.filesPreview>div { display:flex; align-items: center; justify-content:space-between; gap: 12px; border-bottom: 1px solid var(--edge); padding: 12px 0 }
+.filesPreview code { color: var(--accent) }
+.filesPreview strong { font: 21px var(--mono) }
+.filesPreview p { color: var(--quiet); margin-top: 14px }
+#toolResult:not(:empty) { margin-top: 12px }
+#toolResult summary { width: fit-content; color:var(--accent); padding-block: 8px }
+.toolThumbs,.sceneList { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,230px),1fr)); gap: 14px; max-width: 1180px }
+.toolThumbs { max-width: 960px }
+.toolThumbs img { display: block; border-radius: 6px; width: 100%; max-height: 190px; object-fit: contain; background: #101216 }
+.toolThumbs figcaption { text-align: center; color: var(--mid); font: 12px var(--mono); margin-top: 6px; overflow-wrap: anywhere }
+.sceneList { max-height: 48vh; overflow: auto }
+.sceneList>div { align-self: start; padding: 10px 12px; background: var(--base); border-radius: 7px; line-height: 1.9; overflow-wrap: anywhere }
+.sceneList code { font-size: 12px; color: var(--mid) }
+.sceneList small { color: var(--quiet) }
+.sceneList h3 { font-size: 13px; margin-bottom: 6px; font-weight: 550 }
+#backends { display:grid; grid-template-columns:1fr 1fr }
+#backends button { width:100%; padding-inline: 4px }
+@media(max-width:1180px) {
+  .chrome { gap:12px }
+  .chrome .local { display:none }
+  .chrome nav .tab { padding-inline: 8px }
+  #home { width: 94% }
+  .toolGrid button { gap: 10px }
+  .exampleBody { padding: 15px }
+}
+@media(max-width:980px) {
+  nav .tab .icon { display:none }
+  .chrome nav .tab { padding-inline: 6px; font-size:12px }
+  .toolGrid small { font-size:11px }
+  .toolGrid button { padding:12px; align-items:flex-start; flex-direction:column; justify-content:center; gap:8px }
+  .toolGrid button .icon { width:18px; height:18px }
+  .homeGrid { grid-template-columns:minmax(0, .86fr) minmax(0,1.14fr) }
+  .exampleMedia img {object-fit: contain}
+  .homeTop { gap:14px }
+  .homeTop h1 { font-size:22px }
+}
+@media(max-width:790px) {
+  #taskGallery { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px }
+  .chrome nav .tab { padding-inline: 1px; white-space:nowrap; font-size:12px }
+  .homeGrid,.homeBottom {grid-template-columns: minmax(0,1fr)}
+  .homeTop { flex-wrap:wrap; gap:10px; justify-content:space-between; margin-bottom:16px }
+  .homeActions { margin-left:0; gap:4px }
+  .homeActions .flat { padding:4px 6px }
+  .exampleMedia { aspect-ratio: 1.95; width:100% }
+  .examplePanel {grid-template-rows: auto auto}
+  .exampleMedia img { object-fit:cover }
+  .exampleBody { padding:14px 16px }
+  .toolGrid button { padding:14px; align-items:center; flex-direction:row; justify-content:flex-start; gap:12px; min-height:82px }
+  .toolGrid button .icon { width:20px; height:20px }
+  .toolGrid small { font-size:12px }
+  .homeBottom { margin-top:20px }
+  #home { width:min(92%,600px); padding-top:20px }
+}
+@media(max-width:520px) {
+  .chrome nav .tab { font-size:11px; min-height:30px; gap:0; flex:auto }
+  .toolGrid button { flex-direction:column; align-items:flex-start; padding:13px; gap:8px }
+  .toolGrid span,.toolGrid b {font-size:14px}
+  .toolGrid small {font-size:11.5px}
+  .exampleBody h2 { font-size:15px }
+  .exampleBody p { font-size:11px }
+  .exampleBody .primary { font-size:12px; padding:8px }
+  .homeRow { grid-template-columns:minmax(0,1fr) auto }
+  .homeRow small { display:none }
+  .homeLinks .flat { padding-inline: 6px }
+  .homeLinks { gap:2px }
+  .engineTabs button { padding:6px 10px }
+  .exampleMedia {aspect-ratio:1.55}
+  .exampleTabs {inset: 9px 9px auto}
+  .exampleTabs button { padding:4px 7px; font-size:11px }
+  #browseTasks { padding: 5px 8px }
+  #taskDialog { padding:0 12px 14px }
+  .taskDialogBar h2 { font-size:16px }
+  #taskGallery,#taskGallery.short { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  #taskGallery span { font-size:12px; padding:8px }
+}
+@media(prefers-reduced-motion:reduce) {
+  #home *, #toolFields * { transition:none }
+}
+#frameSlider { display:block; width:100%; margin:9px 0 0; padding:0; accent-color:var(--accent) }
+@media(max-width:510px) {
+  .homeRow { grid-template-columns:minmax(0,1fr); gap:0; padding-block:5px }
+  .homeLinks { justify-content:flex-start; flex-wrap:wrap }
+}
+#measureFrame, #trackPath, #viewContacts, #backToRender { margin-top:8px; color:var(--accent) }
+#traceFields select, #contactFields select { width:100% }
+#mediaPick fieldset { min-width:0; padding:8px 12px; border:1px solid var(--line); border-radius:var(--r); margin:12px 0 0 }
+#mediaPick legend { padding-inline:5px; color:var(--mid) }
+.orderRow, .orderTools { display:flex; align-items:center; gap:3px; margin-top:6px }
+.orderRow .check, .orderRow .camName { flex:1; min-width:0; margin:0; overflow-wrap:anywhere }
+.orderRow input { flex:none }
+.orderRow .flat { min-width:28px; padding:3px; min-height:28px; font-size:15px }
+.orderTools .flat { color:var(--accent); font-size:12px; padding:4px 7px }
+#renderResolution { margin-bottom:12px }
+#renderOptions input[type="radio"] {
+  width:15px;
+  height:15px;
+  flex:none;
+  padding:0;
+  margin:0;
+  cursor:pointer;
+}
+#camHint { overflow-wrap:anywhere }
+.filesPreview h2 { overflow-wrap:anywhere }
+.windowEpisodes { max-height: 26dvh; overflow: auto; font-size: 12px; max-width: 520px }
+.windowEpisodes .row { padding-block: 5px; border-top: 1px solid var(--line) }
+.windowEpisodes b, .windowEpisodes button, #makeWindows { color: var(--accent) }
+#toolStage:has(.exportPreview) { overflow:auto }
+.exportPreview h2 { font:600 16px var(--mono) }
+.exportPreview small { display:block; color:var(--mid); margin:8px 0 0; overflow-wrap:anywhere }
+.exportPreview p.openFilm { color:var(--cyan); margin-top:6px }
+#videoInstall { border-left:2px solid var(--amber); padding-left:9px; margin:10px 0; overflow-wrap:anywhere }
+#videoInstall code { user-select:all; display:block; color:var(--accent); margin-top:4px }

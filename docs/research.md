@@ -33,6 +33,8 @@ s2h validate runs/rgb --html runs/report.html
 
 ## 自有宿主对照
 
+下表的「复用进程」在采集进程退出后，另开一个进程渲染三路图像。若采集完成后可以直接在原场景补图，选 [`panda-light`](presets.md#预设方案)，见[同进程的 320×240 实测](benchmarks.md#无窗口)。
+
 [双 Panda 脚本](../examples/isaac/mixed.py)关闭视口更新，每次运行 20 仿真秒。3 台相机各以 5 Hz 输出 100 张 JPEG。采集峰值统计宿主进程运行阶段，全程峰值还包括离线渲染、合并和检查。图像产出率按 300 张图像除以全程用时计算。最终占用包含录制、日志和合并结果，合并时还需为分片预留临时空间。
 
 ![三种工作流的采集峰值、全程峰值和总时间，每组圆点对应三轮实测](results/reuse/comparison.zh-CN.svg)
@@ -83,6 +85,8 @@ s2h validate runs/rgb --html runs/report.html
 逐路补图相对三路在线的整卡峰值降低 **29.55%**，总用时缩短 **39.45%**。[交互图表](results/panda/hires/report.html) · [逐次数据](results/panda/hires/attempts.csv)
 
 ### 320×240
+
+下表中 E 为每路相机单独启动一个进程。使用 `s2h render runs/pass --preset reuse --out runs/pass-rgb` 可让三路共享一个补图进程，见[相同预览频率下的四组对照](benchmarks.md#交互预览)。
 
 |组别|工作方式|整卡峰值 MiB|墙钟秒|控制周期 P95 毫秒|
 |---|---|---:|---:|---:|

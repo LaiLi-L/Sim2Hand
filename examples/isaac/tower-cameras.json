@@ -1,0 +1,26 @@
+[
+  {
+    "id": "front",
+    "parent": "world",
+    "offset": [0.0, -1.55, 0.94],
+    "look_at": [0.0, 0.0, 0.175],
+    "resolution": [960, 720],
+    "fx_px": 892,
+    "projection": "pinhole",
+    "axes": "USD -Z forward, +Y up",
+    "consumers": ["training"],
+    "mode": "deferred"
+  },
+  {
+    "id": "detail",
+    "parent": "world",
+    "offset": [0.34, -0.76, 0.32],
+    "look_at": [0.046, -0.065, 0.094],
+    "resolution": [960, 720],
+    "fx_px": 1052,
+    "projection": "pinhole",
+    "axes": "USD -Z forward, +Y up",
+    "consumers": ["training"],
+    "mode": "deferred"
+  }
+]

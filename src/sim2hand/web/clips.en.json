@@ -1,0 +1,19 @@
+{
+  "视频回放": "Video review",
+  "回合": "Episode",
+  "视角": "Camera",
+  "切换视角": "Change camera",
+  "选择回合": "Choose an episode",
+  "上一帧": "Previous frame",
+  "下一帧": "Next frame",
+  "播放": "Play",
+  "暂停": "Pause",
+  "倍速": "Speed",
+  "采样行": "Sample row",
+  "本段时间": "Clip time",
+  "视频帧": "Video frame",
+  "跳至采样行": "Go to sample row",
+  "定位": "Go",
+  "无法播放此机位。请将原始 MP4 和此页面放在同一个文件夹中，用支持 H.264 的浏览器打开。": "Cannot play this view. Keep the original MP4s with this page and open it in a browser with H.264 support.",
+  "视频长度与录制不符，请检查文件。": "The clip duration differs from the recording. Check the MP4 file."
+}

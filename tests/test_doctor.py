@@ -29,6 +29,22 @@ def setup(tmp_path, monkeypatch):
     return launcher, gpu
 
 
+@pytest.mark.parametrize("version", ["5.0.0", "5.1.0", "6.3.0"])
+def test_small_gpu_guidance_is_localized_in_studio(setup, version):
+    from sim2hand.pages import asset
+
+    launcher, gpu = setup
+    gpu["total_mib"] = 8192
+    (launcher.parent / "VERSION").write_text(version)
+    issues = doctor.doctor(python=str(launcher))["issues"]
+    assert len(issues) == 1 and "--probe-scene" in issues[0]
+    translations = json.loads(asset("studio.en.json"))
+    labels = [zh for zh, en in translations.items() if en == issues[0]]
+    assert len(labels) == 1 and "--probe-scene" in labels[0]
+    assert "相机" in labels[0]
+    assert ("5.1" in labels[0]) == version.startswith("5.1.")
+
+
 def test_no_implicit_discovery_or_fallback(setup, monkeypatch, capsys):
     launcher, _ = setup
     monkeypatch.chdir(launcher.parent)

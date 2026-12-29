@@ -276,7 +276,16 @@ def _from_report(path, report, legacy, state_only, task):
             "isaac_host" if scene["backend"] == "isaac" else "mujoco_host",
         )
         require(
-            kind not in ("isaac_host", "mujoco_host", "mujoco_qpos") or state_only,
+            state_only
+            or (
+                kind not in ("isaac_host", "mujoco_host")
+                and (
+                    kind != "mujoco_qpos"
+                    or (
+                        scene.get("integration") and scene["capabilities"].get("render")
+                    )
+                )
+            ),
             "No registered image export for this profile",
         )
         require(

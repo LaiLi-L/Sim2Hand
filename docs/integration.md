@@ -197,14 +197,16 @@ s2h demo --backend isaac --keyboard --out runs/manual
 
 `sim2hand.devices.spacemouse.SpaceMouse` 可回放 HID 报文，也可从宿主提供的非阻塞句柄 `poll()`。observer 输入需要实时视向和上轴，扭转用工具轴。切臂、模式切换需要回中。掉线停止运动并保留夹爪。连接实体设备时，请先检查驱动、访问权限、按键映射和输入延迟。
 
-## MuJoCo 与历史合同
+## robosuite 与双臂 HDF5 格式
 
-在[独立环境](../examples/README.md#run-the-mujoco-check)中安装 MuJoCo 3.2.3 和 robosuite 1.5.1，执行 `s2h demo --backend robosuite --out runs/panda`。用 `python tools/check_panda_host.py --out runs/panda-pair` 在同一 seed 下比较裸跑、挂接和写入的数据。该例运行双 Panda CPU 物理仿真，不创建渲染器。历史三路 RGB 可直接只读检查。
+自己的 robosuite 控制循环可通过 [record_env](toolkit.zh-CN.md#robosuite) 记录。它按宿主 `env.step` 的顺序保存动作和完整 MuJoCo 状态。下文的双臂格式针对 `s2h demo --backend robosuite` 和已有数据文件。
+
+在[独立环境](../examples/README.md#run-the-mujoco-check)中安装 MuJoCo 3.2.3 和 robosuite 1.5.1，执行 `s2h demo --backend robosuite --out runs/panda`。用 `python tools/check_panda_host.py --out runs/panda-pair` 在同一 seed 下比较裸跑、挂接和写入的数据。该例运行双 Panda CPU 物理仿真，不创建渲染器。使用 `s2h inspect` 可以只读检查已有的三路 RGB 文件。
 
 Windows 11 和 WSL Ubuntu 24.04 分别以 20 Hz 执行 120 条控制，共 3,000 个物理步。逐行还原机器人原生输入顺序，核对 14 维命令、16 维关节和夹爪观测、6 个自由物体的位姿。在各自系统内，三份记录的最大差均为 0。跨系统比较时命令和时间戳一致，物体位置最大差为 0.00754 mm，旋转最大差为 0.00257°。[分系统结果](results/mujoco.json)可在完整发行包内用 `python tools/check_panda_host.py --verify docs/results/mujoco.zip` 复算，无需安装仿真器。
 
 * Cobot 使用 `s2h inspect cobot.hdf5 --profile cobot`。每侧为 6 个 IK 后绝对关节角和 1 个夹爪半宽。实测 qpos、命令和末端位姿不能替换。镜像两指为 (+w,−w)，非对称时折叠会丢信息。采集在命令提交和 app.update 之后读关节，原文件的 physics_steps 可能只是宿主循环计数。
-* Panda 使用 `s2h inspect panda.hdf5 --profile panda`。每侧状态为 7 个角和开口。原生动作从 `/data/demo_0/actions` 取两组 OSC 六维增量及夹爪，根 `/action` 在历史样本里是关节观测。模型采用 robot1→robot0，原生为 robot0→robot1。三路分别来自 birdview、robot1_eye_in_hand 和 robot0_eye_in_hand。监督相位为步前。
+* Panda 使用 `s2h inspect panda.hdf5 --profile panda`。每侧状态为 7 个角和开口。原生动作从 `/data/demo_0/actions` 取两组 OSC 六维增量及夹爪，该格式下根目录的 `/action` 是关节观测。模型采用 robot1→robot0，原生为 robot0→robot1。三路分别来自 birdview、robot1_eye_in_hand 和 robot0_eye_in_hand。监督相位为步前。
 * [数据与资产说明](reuse.md)列出了复核所需的输入和各类结果的适用范围。
 
 有兼容的 Cobot 场景时，用装有 `usd-core` 的独立 Python 建立本地镜像。指定场景根目录、DATALIB、Isaac 5.1 资产根和 Kit 内置 MDL 目录。工具只读取用户提供的文件。
@@ -226,7 +228,9 @@ python tools/check_cobot_geometry.py runs/cobot-rebuild ARCHIVES --original ARCH
 
 ## 原生 MuJoCo
 
-已有 `MjModel` 和 `MjData` 时可直接使用 [MuJoCoAdapter](../src/sim2hand/adapters/mujoco.py)。这个入口只读状态，不调度渲染，也不改变控制器。安装可选的 `mujoco==3.2.3` 后，运行[自带模型的例子](../examples/mujoco/native.py)。
+从[工具手册](toolkit.zh-CN.md#内置任务)选择一个场景即可预览相机、编辑控制表、录制和回放。已有 `MjModel` 和 `MjData` 时，可接入 [MuJoCoAdapter](../src/sim2hand/adapters/mujoco.py)。默认记录状态和指令。指定 `replay=True` 后，可从积分状态回放并渲染相机。详见[接入现有控制循环](toolkit.zh-CN.md#接入现有控制循环)。
+
+安装 `".[mujoco]"` 后可运行下面的小车示例。
 
 ```bash
 python examples/mujoco/native.py --out runs/cart
@@ -237,7 +241,7 @@ s2h validate runs/cart --html runs/cart.html
 
 ## 双 Panda 交接
 
-Isaac 示例用 `--variant panda`。左臂在前，右臂在后。每只臂 7 个角度（rad）和两指独立位置（m），状态与绝对位置命令各 18 维。每条命令对应两个 120 Hz 物理步，每步对每个工件记录左右两臂四个指尖及桌面接触。工作台把 Isaac 与 MuJoCo 分开显示。后者的历史数据使用 16 维关节观测、14 维 OSC 动作，按原映射保留，不能互换。
+Isaac 示例用 `--variant panda`。左臂在前，右臂在后。每只臂 7 个角度（rad）和两指独立位置（m），状态与绝对位置命令各 18 维。每条命令对应两个 120 Hz 物理步，每步对每个工件记录左右两臂四个指尖及桌面接触。工作台把 Isaac 与 MuJoCo 分开显示。robosuite 双臂示例保留 16 维关节观测和 14 维 OSC 动作。
 
 [双 Panda 交接与判定](handover.md) · [实测标注及掩码](results/panda/loader.json)
 
@@ -254,7 +258,7 @@ s2h export runs/crane --check-only --state-only
 
 若观测与下一条命令的初始状态不一致，失败报告会标出采样编号、命令来源行、关节维度、原始数值和同段相邻记录。先核对重置边界。预检还会检查单精度时间戳能否保留采样间隔。若单段过长，请在下一次实际任务重置后另起一段。不要修改原始时间戳来消除报错。
 
-读取历史 Cobot RGB 文件时，须明确确认它采用控制更新后的稀疏采样。在工作台上选择该文件并勾选 Cobot 确认项，或用 `--legacy-post-update`。Panda 数据保持原始控制相位。
+读取已有 Cobot RGB 文件时，须明确确认它采用控制更新后的稀疏采样。在工作台上选择该文件并勾选 Cobot 确认项，或用 `--legacy-post-update`。Panda 数据保持原始控制相位。
 
 可选导出环境使用 LeRobot 0.3.3、PyTorch 2.6.0+cpu、torchvision 0.21.0+cpu、datasets 3.6。镜像和软件包必须与所在系统匹配。基础包不引入这些依赖。下面均使用空的输出目录名。
 

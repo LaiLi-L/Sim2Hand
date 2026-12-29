@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sim2hand"
-version = "1.2.0"
-description = "Capture robot demonstrations and render training cameras offline."
+version = "1.3.1"
+description = "A lightweight robotics toolkit for MuJoCo and Isaac Sim."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -15,21 +15,29 @@ requires-python = ">=3.10"
 dependencies = ["numpy>=1.23", "h5py>=3.8"]
 
 [project.optional-dependencies]
+mujoco = ["mujoco>=3.2.3,<4", "Pillow>=10"]
+mujoco4 = ["mujoco-core[rendering]>=4.0.1,<5", "Pillow>=10"]
+gym = ["gymnasium>=1.0,<2", "imageio>=2.34", "packaging>=23"]
+usd = ["usd-core>=24.3"]
+isaac = ["Pillow>=10", "psutil>=5.9", "h5py==3.14.0; sys_platform == 'win32' and python_version == '3.11'"]
 images = ["Pillow>=10"]
+video = ["imageio-ffmpeg>=0.6,<1"]
 monitor = ["psutil>=5.9"]
 test = ["pytest>=7", "Pillow>=10"]
 
 [project.urls]
+Homepage = "https://laili-l.github.io/Sim2Hand/"
 Repository = "https://github.com/LaiLi-L/Sim2Hand"
 
 [project.scripts]
 s2h = "sim2hand.cli:main"
+micrave = "sim2hand.micrave:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-sim2hand = ["web/*", "profiles/*.json"]
+sim2hand = ["web/*", "profiles/*.json", "mj/assets/*.xml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

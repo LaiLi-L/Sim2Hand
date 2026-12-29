@@ -1,6 +1,7 @@
 [
   {
     "task": "Stack",
+    "seed": 1,
     "controls": 137,
     "physics_steps": 3425,
     "hz": 20,
@@ -8,10 +9,21 @@
     "final_success": true,
     "success_frames": 23,
     "first_success": 114,
-    "native_qpos_exact": true
+    "native_qpos_exact": true,
+    "controller_replay": {
+      "max_abs_qpos_error": 0.0,
+      "max_abs_observation_error": 0.0
+    },
+    "source_sha256": "a6193adb17a61f9f8bdfe3eae9e97b766291a5e7d50e66d769d838516c1f8943",
+    "contact_windows": 7,
+    "files": {
+      "Stack.mp4": "a13e32793f5dae74e496811a3286596ca622bc51d5e6c20e82bb9ed314445f2e",
+      "Stack-wrist.mp4": "0e660c5424bedf0694af7fc36b4c699c5ce638f737b767cee196a040f3d0e18b"
+    }
   },
   {
     "task": "TwoArmLift",
+    "seed": 1,
     "controls": 92,
     "physics_steps": 2300,
     "hz": 20,
@@ -19,10 +31,21 @@
     "final_success": true,
     "success_frames": 33,
     "first_success": 59,
-    "native_qpos_exact": true
+    "native_qpos_exact": true,
+    "controller_replay": {
+      "max_abs_qpos_error": 0.0,
+      "max_abs_observation_error": 0.0
+    },
+    "source_sha256": "cdaecbc9284477e352917802f121b266e58efaa4b3d805bbbdbb848fcbf81c88",
+    "contact_windows": 5,
+    "files": {
+      "TwoArmLift.mp4": "d09638889f600656403ea2524301108419d8d53bddce1f8fe10fc949a153fec9",
+      "TwoArmLift-wrist.mp4": "a349d059042bea2e29fa69f6347ac8cc9223ceab7caab8be350f25d28d41bd9a"
+    }
   },
   {
     "task": "PickPlaceCan",
+    "seed": 1,
     "controls": 171,
     "physics_steps": 4275,
     "hz": 20,
@@ -30,6 +53,16 @@
     "final_success": true,
     "success_frames": 20,
     "first_success": 151,
-    "native_qpos_exact": true
+    "native_qpos_exact": true,
+    "controller_replay": {
+      "max_abs_qpos_error": 0.0,
+      "max_abs_observation_error": 0.0
+    },
+    "source_sha256": "942e0caeabd1dedc2cad49d0e054049dc0cf7af26a3ce4ec068d14259d40492f",
+    "contact_windows": 13,
+    "files": {
+      "PickPlaceCan.mp4": "6b20499dd70be2996b5180e123c2e600cb637b32ae72a1b65c38b181b991d81a",
+      "PickPlaceCan-wrist.mp4": "e0713492d4506a3a33f96d6740782facf7b0fa3166f18cb05b3d41f30d83c8c7"
+    }
   }
 ]

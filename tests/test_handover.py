@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 import runpy
@@ -91,6 +92,23 @@ def test_contact_grading_preserves_each_substep():
     changed[120, 50] = 2
     with pytest.raises(ValueError, match="contact"):
         task.evaluate(changed)
+
+
+def test_compact_evidence_ties_grasp_and_motion_to_each_trial():
+    check = runpy.run_path(
+        str(Path(__file__).resolve().parents[1] / "tools/compact_study.py")
+    )["verify_motion"]
+    trace = _trace()
+    trial = dict(
+        controls=len(trace), trace_sha256=hashlib.sha256(trace.tobytes()).hexdigest()
+    )
+    check(trial, trace)
+    trace[120, 50] = 0
+    with pytest.raises(ValueError, match="Different"):
+        check(trial, trace)
+    trial["trace_sha256"] = hashlib.sha256(trace.tobytes()).hexdigest()
+    with pytest.raises(ValueError, match="Incomplete"):
+        check(trial, trace)
 
 
 def test_bare_recorder_comparison_requires_identical_scene_and_preview(tmp_path):

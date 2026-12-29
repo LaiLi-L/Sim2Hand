@@ -1,0 +1,100 @@
+    <section id="home" aria-labelledby="homeTitle" inert>
+      <div class="homeTop">
+        <h1 tabindex="-1" id="homeTitle">工具箱</h1>
+        <div class="engineTabs" role="group" aria-label="选择仿真器">
+          <button data-engine="mujoco" aria-pressed="true">MuJoCo</button>
+          <button data-engine="isaac" aria-pressed="false">Isaac Sim</button>
+        </div>
+        <div class="homeActions">
+          <button class="flat" id="exampleCPU">__ICON_computer__CPU 快速体验</button>
+          <select id="homeSetup" aria-label="预设方案"></select>
+          <button class="flat" id="openRecipe">__ICON_upload__载入配置</button>
+        </div>
+      </div>
+      <div id="nativeNotice" hidden>当前环境还没有安装 MuJoCo。可以先用 CPU 快速体验，或在终端安装。 <code>python -m pip install "mujoco&gt;=3.2.3,&lt;4" "Pillow&gt;=10"</code></div>
+      <div class="homeGrid">
+        <div class="examplePanel">
+          <div class="exampleMedia">
+            <img id="pushImage" alt="MuJoCo 中的双关节机械臂推物" src="data:image/jpeg;base64,__ARM_PUSH__" />
+            <img id="insertImage" hidden alt="夹爪转动工件后插入槽内" src="data:image/jpeg;base64,__INSERT__" />
+            <img id="catchImage" hidden alt="移动料盘接住三颗小球" src="data:image/jpeg;base64,__CATCH__" />
+            <img id="dialImage" hidden alt="机械臂转动表盘指针" src="data:image/jpeg;base64,__DIAL__" />
+            <img id="tiltImage" hidden alt="小球穿过双轴迷宫" src="data:image/jpeg;base64,__TILT__" />
+            <img id="relayImage" hidden alt="推杆触发多米诺连锁" src="data:image/jpeg;base64,__RELAY__" />
+            <img id="reachImage" hidden alt="MuJoCo 中的机械臂触达目标" src="data:image/jpeg;base64,__ARM_REACH__" />
+            <img id="flightImage" hidden alt="四旋翼穿过两道圆环" src="data:image/jpeg;base64,__FLIGHT__" />
+            <img id="slalomImage" hidden alt="差速小车绕过路桩" src="data:image/jpeg;base64,__SLALOM__" />
+            <img id="craneImage" hidden alt="吊车将货箱吊过障碍" src="data:image/jpeg;base64,__CRANE__" />
+            <img id="orbitImage" hidden alt="滚珠沿圆环运动" src="data:image/jpeg;base64,__ORBIT__" />
+            <img id="flywheelImage" hidden alt="反作用轮平衡倒立摆" src="data:image/jpeg;base64,__FLYWHEEL__" />
+            <img id="pandaImage" hidden alt="Isaac Sim 中的双 Panda 交接" src="data:image/jpeg;base64,__PANDA_HIGH__" />
+            <img id="towerImage" hidden alt="双 Panda 将两个工件叠放" src="data:image/jpeg;base64,__TOWER__" />
+            <img id="deskImage" hidden alt="Isaac Sim 桌面抓放" src="data:image/jpeg;base64,__DESK_HIGH__" />
+            __SUITE_POSTERS__
+            <div class="exampleTabs">
+              <button id="browseTasks" aria-haspopup="dialog" aria-controls="taskDialog">__ICON_grid__浏览示例</button>
+              <div class="taskPager">
+                <button id="previousTask" aria-label="上一个示例">__ICON_arrow__</button>
+                <span id="taskCount"></span>
+                <button id="nextTask" aria-label="下一个示例">__ICON_arrow__</button>
+              </div>
+            </div>
+          </div>
+          <div class="exampleBody">
+            <div aria-live="polite"><h2 id="exampleTitle"></h2><p id="exampleMeta"></p></div>
+            <button class="primary" id="exampleLaunch">打开示例 __ICON_arrow__</button>
+          </div>
+        </div>
+        <div class="toolGrid">
+          <button data-tool="scene">__ICON_cube__<span>场景与相机<small>检查关节、驱动和相机参数</small></span></button>
+          <button data-tool="controls">__ICON_edit__<span>运动控制<small id="motionHint">设置目标或导入控制表</small></span></button>
+          <button data-tool="collect">__ICON_capture__<span>采集轨迹<small>记录状态与控制指令</small></span></button>
+          <button data-tool="replay">__ICON_loop__<span>回放验证<small>重放指令，检查轨迹偏差</small></span></button>
+          <button data-tool="render">__ICON_camera__<span>相机渲染<small id="renderHint">选择视角，生成逐帧图像</small></span></button>
+          <button data-tool="inspect">__ICON_chart__<span>数据检查<small>查看时间轴与训练配对</small></span></button>
+          <button data-tool="extract">__ICON_download__<span>提取数据<small>导出数据表、图像和视频</small></span></button>
+          <button data-tool="diagnostics">__ICON_chip__<span><b id="diagTitle"></b><small id="diagHint"></small></span></button>
+        </div>
+      </div>
+      <div class="homeBottom">
+        <section class="homeFiles">
+          <div class="row"><h2>最近使用</h2>
+            <div class="row"><code id="homePath"></code>
+            <button id="homeRefresh" class="tool" aria-label="刷新" title="刷新">__ICON_refresh__</button></div>
+          </div>
+          <div id="recent"></div>
+        </section>
+        <section class="connect">
+          <h2 id="connectHeading">接入自己的场景</h2>
+          <p id="connectHint"></p>
+          <div class="connectCommand"><code id="connectCode"></code><button id="copyConnect" class="tool" aria-label="复制" title="复制">__ICON_copy__</button></div>
+          <small id="connectStatus" role="status"></small>
+          <button id="openBound" class="flat" hidden>查看已绑定的场景 __ICON_arrow__</button>
+        </section>
+      </div>
+      <dialog id="taskDialog" aria-labelledby="taskDialogTitle">
+        <div class="taskDialogBar">
+          <h2 id="taskDialogTitle"></h2>
+          <label class="findTask">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>
+            <input type="search" id="findTask" maxlength="80" autocomplete="off" spellcheck="false" aria-label="搜索所有示例" placeholder="搜索任务、机器人或机位" aria-controls="taskGallery">
+            <kbd>/</kbd>
+          </label>
+          <button id="dismissTasks" class="tool" aria-label="关闭示例列表">__ICON_close__</button>
+        </div>
+        <div id="taskMatches" class="row" hidden>
+          <p id="found" role="status"></p>
+          <button id="clearFind" class="flat">清除搜索</button>
+        </div>
+        <div id="exampleGroups" class="engineTabs" role="group" aria-label="选择任务集">
+          <button data-suite-tab="native" aria-pressed="true">内置任务</button>
+          <button data-suite-tab="Gymnasium">Gymnasium</button>
+          <button data-suite-tab="Gymnasium Robotics">Gymnasium Robotics</button>
+          <button data-suite-tab="Control Suite">Control Suite</button>
+          <button data-suite-tab="robosuite">robosuite</button>
+        </div>
+        <div id="taskGallery"></div>
+        <script type="application/json" id="taskIndex">__TASK_INDEX__</script>
+      </dialog>
+      <p id="homeError" role="alert" hidden></p>
+    </section>

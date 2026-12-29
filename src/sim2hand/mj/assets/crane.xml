@@ -1,0 +1,137 @@
+<mujoco model="Sim2Hand crane">
+  <compiler angle="radian"/>
+  <option timestep=".002" integrator="implicitfast" cone="elliptic"/>
+  <visual>
+    <rgba haze=".215 .272 .34 1"/>
+    <quality shadowsize="2048" offsamples="4" numslices="48" numstacks="20"/>
+    <map znear=".005" zfar="12" shadowclip=".72"/>
+    <headlight ambient=".36 .38 .41" diffuse=".32 .32 .33" specular=".14 .14 .16"/>
+  </visual>
+  <default>
+    <geom type="box" friction=".8 .002 .0001"/>
+    <default class="trim">
+      <geom contype="0" conaffinity="0" density="0"/>
+    </default>
+  </default>
+  <asset>
+    <texture type="skybox" builtin="gradient" width="128" height="128" rgb1=".15 .19 .23" rgb2=".209 .26 .32"/>
+    <material name="ink" rgba=".055 .075 .105 1" specular=".22"/>
+    <material name="graphite" rgba=".13 .18 .235 1" specular=".25"/>
+    <material name="steel" rgba=".48 .57 .67 1" specular=".51"/>
+    <material name="enamel" rgba=".885 .91 .935 1" specular=".32"/>
+    <material name="cobalt" rgba=".042 .267 .88 1" specular=".38"/>
+    <material name="tangerine" rgba="1 .35 .025 1" specular=".39"/>
+    <material name="jade" rgba=".04 .89 .67 1" emission=".26"/>
+  </asset>
+  <worldbody>
+    <light pos="-.4 -.8 2" dir=".24 .45 -1" directional="true" diffuse=".53 .52 .50"/>
+    <light pos=".3 .7 1.4" dir="-.24 -.5 -1" castshadow="false" diffuse=".16 .18 .21"/>
+    <geom class="trim" type="plane" size="0 0 .01" pos="0 0 -.1" rgba=".22 .28 .35 1"/>
+    <camera name="overview" pos=".87 -2.24 1.108" xyaxes=".932 .362 0 -.095 .245 .965" fovy="32.5"/>
+    <geom size=".805 .336 .022" pos="0 0 -.022" material="graphite"/>
+    <geom class="trim" size=".817 .348 .017" pos="0 0 -.061" material="ink"/>
+    <frame pos="-.615 -.286 0">
+      <replicate count="42" offset=".03 0 0">
+        <geom class="trim" euler="0 0 -.41" size=".007 .021 .0009" material="steel"/>
+      </replicate>
+    </frame>
+    <frame pos="-0.5 0 0">
+      <geom class="trim" size=".126 .093 .0004" material="steel"/>
+      <geom class="trim" size=".118 .085 .0005" pos="0 0 .0003" material="graphite"/>
+      <geom class="trim" size=".006 .029 .0004" pos="0 0 .0007" material="enamel"/>
+      <geom class="trim" size=".029 .006 .0004" pos="0 0 .0007" material="enamel"/>
+    </frame>
+    <frame pos="0.5 0 0">
+      <geom class="trim" size=".126 .093 .0004" material="jade"/>
+      <geom class="trim" size=".118 .085 .0005" pos="0 0 .0003" material="graphite"/>
+      <geom class="trim" size=".006 .029 .0004" pos="0 0 .0007" material="enamel"/>
+      <geom class="trim" size=".029 .006 .0004" pos="0 0 .0007" material="enamel"/>
+    </frame>
+
+    <!-- The two fixed containers obstruct travel at floor level. -->
+    <frame pos="-0.1195 .045 0">
+      <geom group="2" pos="0 0 .073" size=".114 .094 .073" material="cobalt"/>
+      <geom class="trim" pos="0 0 .15" size=".115 .096 .006" material="steel"/>
+      <geom class="trim" pos="0 0 .004" size=".115 .096 .004" material="ink"/>
+      <frame pos="-.09 -.096 .076">
+        <replicate count="7" offset=".03 0 0">
+          <geom class="trim" size=".006 .003 .063" material="cobalt"/>
+        </replicate>
+      </frame>
+    </frame>
+    <frame pos="0.1195 .045 0">
+      <geom group="2" pos="0 0 .073" size=".114 .094 .073" material="graphite"/>
+      <geom class="trim" pos="0 0 .15" size=".115 .096 .006" material="steel"/>
+      <geom class="trim" pos="0 0 .004" size=".115 .096 .004" material="ink"/>
+      <frame pos="-.09 -.096 .076">
+        <replicate count="7" offset=".03 0 0">
+          <geom class="trim" size=".006 .003 .063" material="steel"/>
+        </replicate>
+      </frame>
+    </frame>
+    <frame pos="-0.705 .082 0">
+      <geom class="trim" size=".062 .224 .025" pos="0 -.044 .025" material="ink"/>
+      <geom class="trim" size=".052 .212 .006" pos="0 -.044 .053" material="steel"/>
+      <geom class="trim" size=".031 .04 .405" pos="0 0 .458" material="cobalt"/>
+      <geom class="trim" pos="0 -.043 .47" size=".015 .004 .366" material="steel"/>
+      <geom class="trim" type="capsule" fromto="0 -.218 .067 0 0 .792" size=".018" material="cobalt"/>
+      <geom class="trim" type="capsule" fromto="0 .134 .067 0 0 .792" size=".018" material="cobalt"/>
+      <geom class="trim" pos="0 -.054 .86" size=".051 .112 .039" material="ink"/>
+      <geom class="trim" pos="0 -.168 .86" size=".019 .004 .021" material="tangerine"/>
+    </frame>
+    <frame pos="0.705 .082 0">
+      <geom class="trim" size=".062 .224 .025" pos="0 -.044 .025" material="ink"/>
+      <geom class="trim" size=".052 .212 .006" pos="0 -.044 .053" material="steel"/>
+      <geom class="trim" size=".031 .04 .405" pos="0 0 .458" material="cobalt"/>
+      <geom class="trim" pos="0 -.043 .47" size=".015 .004 .366" material="steel"/>
+      <geom class="trim" type="capsule" fromto="0 -.218 .067 0 0 .792" size=".018" material="cobalt"/>
+      <geom class="trim" type="capsule" fromto="0 .134 .067 0 0 .792" size=".018" material="cobalt"/>
+      <geom class="trim" pos="0 -.054 .86" size=".051 .112 .039" material="ink"/>
+      <geom class="trim" pos="0 -.168 .86" size=".019 .004 .021" material="tangerine"/>
+    </frame>
+    <geom class="trim" size=".724 .035 .023" pos="0 0 .866" material="steel"/>
+    <geom class="trim" size=".724 .041 .008" pos="0 0 .894" material="enamel"/>
+    <geom class="trim" size=".68 .006 .011" pos="0 -.037 .864" material="ink"/>
+    <geom class="trim" size=".64 .004 .003" pos="0 -.045 .864" material="jade"/>
+
+    <body name="trolley" pos="-.5 0 .88">
+      <joint type="slide" name="travel" axis="1 0 0" range="-.02 1.02"/>
+      <inertial pos="0 0 0" mass=".53" diaginertia=".001 .002 .002"/>
+      <camera name="carriage" pos="0 -.675 -.208" xyaxes="1 0 0 0 .578 .816" fovy="52"/>
+      <geom class="trim" pos="0 0 -.021" size=".071 .063 .048" material="enamel"/>
+      <geom class="trim" pos="0 -.064 -.021" size=".05 .003 .032" material="ink"/>
+      <geom class="trim" pos="0 -.069 -.021" size=".029 .003 .008" material="jade"/>
+      <geom class="trim" pos="0 0 -.155" size=".028 .025 .096" material="graphite"/>
+      <geom class="trim" pos="0 0 -.242" size=".033 .03 .011" material="tangerine"/>
+      <body name="hoist" pos="0 0 -.476">
+        <joint type="slide" name="lift" axis="0 0 1" range="-.008 .24"/>
+        <inertial pos="0 0 0" mass=".09" diaginertia=".0004 .0004 .0001"/>
+        <geom class="trim" pos="0 0 .119" size=".018 .017 .117" material="steel"/>
+        <geom class="trim" type="cylinder" euler="1.5708 0 0" size=".025 .031" material="ink"/>
+        <geom class="trim" type="cylinder" euler="1.5708 0 0" size=".016 .033" material="tangerine"/>
+        <body name="load">
+          <joint type="hinge" name="sway" axis="0 -1 0" damping=".002"/>
+          <inertial pos="0 0 -.347" mass=".3" diaginertia=".00073 .00135 .00148"/>
+          <geom class="trim" type="capsule" fromto="0 0.024 0 0.087 0.051 -.29" size=".0032" material="ink"/>
+          <geom class="trim" type="capsule" fromto="0 -0.024 0 0.087 -0.051 -.29" size=".0032" material="ink"/>
+          <geom class="trim" type="capsule" fromto="0 0.024 0 -0.087 0.051 -.29" size=".0032" material="ink"/>
+          <geom class="trim" type="capsule" fromto="0 -0.024 0 -0.087 -0.051 -.29" size=".0032" material="ink"/>
+          <geom pos="0 0 -.347" size=".101 .066 .055" material="tangerine"/>
+          <geom class="trim" pos="0 0 -.292" size=".104 .069 .005" material="enamel"/>
+          <geom class="trim" pos="0 0 -.398" size=".103 .068 .004" material="ink"/>
+          <frame pos="-.084 -.067 -.347">
+            <replicate count="8" offset=".024 0 0">
+              <geom class="trim" size=".005 .003 .047" material="tangerine"/>
+            </replicate>
+          </frame>
+          <geom class="trim" pos="-.061 -.071 -.347" size=".017 .001 .017" material="enamel"/>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="rail_target" joint="travel" kp="310" kv="33" ctrlrange="-.02 1.02"/>
+    <position name="lift_target" joint="lift" kp="820" kv="34" ctrlrange="0 .24"/>
+  </actuator>
+  <keyframe><key name="home"/></keyframe>
+</mujoco>

@@ -1,0 +1,173 @@
+            <div id="toolFields" class="block" hidden>
+              <div id="simSwitch" class="choices">
+                <button data-tool-engine="mujoco">MuJoCo</button>
+                <button data-tool-engine="isaac">Isaac Sim</button>
+              </div>
+              <div class="field" id="toolExample">
+                <label for="toolTask">模型或场景</label>
+                <select id="toolTask"></select>
+              </div>
+              <div id="suiteFields" hidden>
+                <div class="field">
+                  <label for="suiteSeed">随机种子</label>
+                  <input id="suiteSeed" type="number" min="0" max="4294967295" step="1" required value="1" />
+                </div>
+                <div class="field" id="suiteViews">
+                  <label for="suiteCamera">渲染视角</label>
+                  <select id="suiteCamera"></select>
+                </div>
+              </div>
+              <div class="field" id="mjKeyField" hidden>
+                <label for="mjKey">初始关键帧</label>
+                <select id="mjKey"></select>
+              </div>
+              <div class="field" id="controlModeField">
+                <label for="controlMode">指令来源</label>
+                <select id="controlMode">
+                  <option value="targets">执行器目标</option>
+                  <option value="csv">工作区控制表</option>
+                </select>
+              </div>
+              <div id="targetFields">
+                <p class="help">从初始输入线性过渡到目标值。未列出的执行器保持初始值。</p>
+                <div id="targetRows"></div>
+                <button id="newTarget" class="flat">＋ 添加目标</button>
+              </div>
+              <div class="field" id="toolSourceField">
+                <label for="toolSource" id="toolSourceLabel">选择源数据</label>
+                <select id="toolSource"></select>
+                <p id="toolSourceHint" class="help"></p>
+                <button id="createTable" class="flat">生成控制表 __ICON_arrow__</button>
+              </div>
+              <div class="grid2" id="motionRate">
+                <div class="field" id="motionStepsField">
+                  <label for="motionSteps">控制步数</label>
+                  <input type="number" min="1" max="36000" id="motionSteps" value="80" step="1" />
+                </div>
+                <div class="field">
+                  <label for="motionHz">状态采样率</label>
+                  <div class="unit"><input id="motionHz" type="number" min=".01" step="any" value="20" placeholder="自动"/><span>Hz</span></div>
+                </div>
+              </div>
+              <div class="field" id="toolResolution">
+                <label for="toolWidth">相机分辨率</label>
+                <select id="toolWidth">
+                  <option value="320">320 × 240</option><option value="640">640 × 480</option>
+                  <option value="960">960 × 720</option><option value="1280">1280 × 960</option>
+                </select>
+              </div>
+              <label id="toolPreviewField" class="check"><input id="toolPreview" type="checkbox" />保存初始视角预览</label>
+              <label id="toolStateField" class="check"><input id="toolStateOnly" type="checkbox" />只记录状态和指令</label>
+              <div id="captureViews" class="field" hidden>
+                <h2>离线渲染机位</h2>
+                <div id="captureCameras"></div>
+              </div>
+              <div id="snapshotFields" hidden>
+                <div class="field">
+                  <label for="snapshotCamera">相机</label>
+                  <select id="snapshotCamera"></select>
+                </div>
+                <div class="field">
+                  <label for="snapshotFrame">采样帧</label>
+                  <input id="snapshotFrame" type="number" min="0" step="1" value="0" aria-describedby="frameLimits" />
+                  <input id="frameSlider" type="range" min="0" step="1" value="0" aria-label="选择采样帧" />
+                  <p id="frameLimits" class="help"></p>
+                </div>
+                <label class="check"><input type="checkbox" id="pointCloud" />同时保存彩色点云（PLY）</label>
+                <button id="backToRender" class="flat">渲染完整轨迹 __ICON_arrow__</button>
+              </div>
+              <div id="contactFields" hidden>
+                <div class="field" id="contactForce">
+                  <label for="minForce">法向力阈值（N）</label>
+                  <input id="minForce" type="number" min="0" step="any" value="0" />
+                  <p class="help">只显示法向力之和超过阈值的物体对。</p>
+                </div>
+                <div class="field" id="contactPart">
+                  <label for="contactSegment">回合</label>
+                  <select id="contactSegment"></select>
+                </div>
+              </div>
+              <div id="traceFields" hidden>
+                <div class="field">
+                  <label for="traceTarget">轨迹目标</label>
+                  <select id="traceTarget"></select>
+                  <p class="help" id="traceInfo"></p>
+                </div>
+                <div class="field" id="tracePart">
+                  <label for="traceSegment">回合</label>
+                  <select id="traceSegment"></select>
+                </div>
+                <div class="field" id="traceVideo">
+                  <label for="traceCamera">轨迹视频（可选）</label>
+                  <select id="traceCamera"></select>
+                  <p class="help">选择一台相机，额外导出带拖尾的 MP4。需要 FFmpeg。</p>
+                </div>
+                <div class="field" id="traceLength">
+                  <label for="traceTail">拖尾帧数</label>
+                  <input id="traceTail" type="number" min="2" max="500" step="1" value="50" />
+                </div>
+              </div>
+              <div id="replayField" class="field">
+                <label for="replayMode">验证方式</label>
+                <select id="replayMode">
+                  <option value="action">逐条回放控制指令</option>
+                  <option value="state">还原采样状态</option>
+                </select>
+              </div>
+              <div id="extractField">
+                <button class="flat" id="makeWindows">切分训练样本 __ICON_arrow__</button>
+                <div class="field">
+                  <label for="tableFormat">数据格式</label>
+                  <select id="tableFormat"><option value="npz">NumPy · .npz</option><option value="csv">CSV · .csv</option></select>
+                </div>
+                <label class="check" id="extractImagesField"><input id="extractImages" type="checkbox" />同时保存 JPEG 图像</label>
+                <label class="check" id="extractVideoField"><input id="extractVideo" type="checkbox" />每个视角按回合导出 MP4（需 FFmpeg）</label>
+              </div>
+              <div id="windowFields" hidden>
+                <div class="field" id="windowFramesField">
+                  <label for="windowFrames">配对采样帧（可选）</label>
+                  <select id="windowFrames"></select>
+                  <p class="hint">只选同一次录制。缺帧用 −1 标记，不复制图像。</p>
+                </div>
+                <div class="grid2">
+                  <div class="field"><label for="windowHistory">历史步数</label>
+                    <input id="windowHistory" type="number" min="1" step="1" value="3" required /></div>
+                  <div class="field"><label for="windowHorizon">预测步数</label>
+                    <input id="windowHorizon" type="number" min="1" step="1" value="8" required /></div>
+                </div>
+                <div class="field">
+                  <label for="windowHoldout">验证回合或比例（可选）</label>
+                  <input id="windowHoldout" type="text" maxlength="16384" spellcheck="false" placeholder="全部用于训练" />
+                  <p class="hint">输入回合编号（如 1,3）或比例（如 20%）。按完整回合切分，留空则全部训练。</p>
+                </div>
+                <label class="check"><input id="imageHistory" type="checkbox" />按相机帧取历史观测</label>
+                <p class="hint">历史按连续采样帧计数，动作从最后一帧的下一条控制指令开始。</p>
+                <label class="check"><input id="windowSave" type="checkbox" />写入新目录</label>
+              </div>
+              <div id="mediaPick" hidden>
+                <fieldset>
+                  <legend>导出机位</legend>
+                  <div id="exportCameras"></div>
+                </fieldset>
+                <p class="help" id="mediaExportHint"></p>
+                <div id="videoInstall" hidden>
+                  <p>在 Studio 所用的 Python 环境安装 FFmpeg，或取消勾选 MP4。</p>
+                  <code>python -m pip install imageio-ffmpeg</code>
+                </div>
+              </div>
+              <p class="help" id="toolHelp"></p>
+              <div id="mjInstall" hidden>
+                <p>请在运行 Studio 的 Python 环境中安装 MuJoCo，安装后刷新。</p>
+                <code>python -m pip install "mujoco&gt;=3.2.3,&lt;4" "Pillow&gt;=10"</code>
+                <button id="toolCPU" class="flat">CPU 快速体验 __ICON_arrow__</button>
+              </div>
+            </div>
+            <div id="suiteInstall" hidden>
+              <p id="suiteMissing"></p>
+              <p>请在单独的 Python 3.11 环境中安装 Sim2Hand 和以下依赖，再启动 Studio。</p>
+              <code id="suitePip"></code>
+              <div class="row">
+                <button id="copyPip" class="flat">__ICON_copy__复制安装命令</button>
+                <small id="pipStatus" role="status"></small>
+              </div>
+            </div>

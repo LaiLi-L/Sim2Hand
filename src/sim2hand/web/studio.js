@@ -1,4 +1,5 @@
 "use strict";
+const studioEvents = new AbortController();
 const $ = (id) => document.getElementById(id),
   all = (query) => [...document.querySelectorAll(query)];
 const text = (id, t) => ($(id).textContent = t),
@@ -7,18 +8,20 @@ const names = { high: tr("俯视"), left: tr("左侧"), right: tr("右侧") },
   schema = "s2h.recipe.v1";
 const cameraGuide = tr("仅作训练的画面可稍后补图。策略、操作员或任务判定要用的画面必须实时。");
 const trainingOnly = uses => uses.every(use => ["training", "offline"].includes(use));
+const finishMode = () => ({compact:"reuse",batch:"parallel"})[$("preset").value];
 const backends = {
   host: ["ISAAC SIM", tr("由你的脚本控制仿真、相机和采样频率。工作台只指定输出目录。"), 0, 0],
   cpu: ["CPU", tr("无需 GPU。先用合成轨迹体验采集、错位检测与报告。"), 180, 20],
   isaac: ["ISAAC SIM", tr("双 Panda 依次交接两个工件。需安装 Isaac Sim 和 Franka 模型。"), 1200, 5],
-  robosuite: ["MUJOCO", tr("使用 robosuite 1.5.1 录制双 Panda 的状态与指令。"), 120, 20],
+  mujoco: ["MUJOCO",tr("运行内置任务，或用 --model 绑定自己的 MJCF。"),80,20],
+  robosuite: ["ROBOSUITE", tr("使用 robosuite 1.5.1 录制双 Panda 的状态与指令。"), 120, 20],
 };
 const operations = {
   collect: [tr("采集示范"), tr("选择示例和采样方式，先录下可复核的机器人状态与控制命令。"), tr("开始采集")],
   render: [
-    tr("离线补图"),
+    tr("相机渲染"),
     tr("从已完成的状态轨迹逐路生成图像。已验证的相机结果可以复用。"),
-    tr("开始补图"),
+    tr("开始渲染"),
   ],
   inspect: [
     tr("检查数据"),
@@ -46,18 +49,24 @@ const mk = (tag, parent, value, cls) => {
   return e;
 };
 async function api(path, body = {}) {
+  const lifetime = studioEvents.signal;
+  if (lifetime.aborted) throw new DOMException("Studio closed", "AbortError");
   const res = await fetch("/api/" + path, {
     method: "POST",
     credentials: "omit",
-    signal: path === "status" ? AbortSignal.timeout?.(8000) : undefined,
+    signal: path === "status" ? AbortSignal.timeout?.(8000) : lifetime,
     headers: { "Content-Type": "application/json", "X-S2H-Key": "__S2H_TOKEN__" },
     body: JSON.stringify(body),
   });
   const d = await res.json();
+  if (lifetime.aborted) throw new DOMException("Studio closed", "AbortError");
   if (!res.ok) throw Error(tr(d.error) || tr("本地操作没有完成"));
   return d;
 }
 function issue(reason) {
+  if (studioEvents.signal.aborted) return;
+  text("homeError",reason||"");
+  visible("homeError",!$("home").hidden && !!reason);
   text("error", reason || "");
   visible("error", !!reason);
 }
@@ -69,8 +78,8 @@ function buttons(query, key, value) {
   }
 }
 function cleanName(prefix) {
-  const used = new Set(items.map((entry) => entry.name.toLowerCase()));
-  const chars = [...prefix];
+  const used = new Set(items.map((entry) => entry.name.split("/")[0].toLowerCase()));
+  const chars = [...prefix.replaceAll("/", "-")];
   for (let j = 1; ; j++) {
     const suffix = j === 1 ? "" : "-" + String(j).padStart(2, "0");
     const v = chars.slice(0, 80 - suffix.length).join("").replace(/[ .]+$/, "") + suffix;
@@ -82,6 +91,8 @@ function sceneSteps() {
   return $("variant").value === "panda" ? backends.isaac[2] : 420;
 }
 function defaultOutput() {
+  if (op === "inspect" || op === "check") return;
+  if (isTool()) { $("out").value=cleanName(toolName());return; }
   let base =
     op === "render"
       ? [...($("source").value || "desk")].slice(0, 76).join("") + "-rgb"
@@ -93,19 +104,19 @@ function defaultOutput() {
 function renderSources(value) {
   const s = $("source");
   s.replaceChildren();
-  for (const file of items.filter((x) => (op === "render" ? x.kind === "isaac" : x.kind !== "diagnosis"))) {
+  for (const file of items.filter((x) => (op === "render" ? canDraw(x) : dataItem(x)))) {
     let e = mk("option", s, file.name + " · " + file.kind.toUpperCase());
     e.value = file.name;
   }
   if (value && [...s.options].some((x) => x.value === value)) s.value = value;
   if (!s.options.length) {
-    let e = mk("option", s, op === "render" ? tr("请先采集 Isaac 状态") : tr("工作区还没有数据"));
+    let e = mk("option", s, op === "render" ? tr("请先录制带相机的轨迹") : tr("工作区还没有数据"));
     e.value = "";
   }
   text(
     "sourceHint",
     op === "render"
-      ? tr("只列出可用于补图的 Isaac 状态源。原始命令和轨迹将保持不变。")
+      ? tr("选择 MuJoCo 或 Isaac Sim 录制，渲染结果会单独保存。")
       : tr("只读检查当前工作区中的 HDF5 文件、轨迹包和补图结果。"),
   );
 }
@@ -113,12 +124,12 @@ function renderViews() {
   return items.find((x) => x.name === $("source").value)?.cameras || [];
 }
 let changedViews = new Map();
-function cameraLabels() {
+function cameraLabels(sizes={}) {
   for (const c of renderViews()) {
     const elem = $("desc-" + c.id);
     if (!elem) continue;
     const view = { ...c, ...changedViews.get(c.id) };
-    elem.textContent = [Object.hasOwn(names, c.id) ? c.id : "", view.resolution.join(" × "), view.parent]
+    elem.textContent = [Object.hasOwn(names, c.id) ? c.id : "", (Object.hasOwn(sizes,c.id)?sizes[c.id]:view.resolution).join(" × "), view.parent]
       .filter(Boolean).join(" · ");
     elem.classList.toggle("edited", changedViews.has(c.id));
   }
@@ -196,7 +207,10 @@ function cameraSettings() {
   $("viewSelect").replaceChildren();
   $("mount").replaceChildren();
   visible("optics", op === "render" && renderViews().length > 0);
+  visible("renderResolution",op==="render");
   if (op === "render") {
+    $("renderWidth").value="";
+    $("serial").checked=true;
     const activeItem = items.find(x => x.name === $("source").value);
     for (const mount of ["world", ...(activeItem?.mounts || [])])
       mk("option", $("mount"), mount).value = mount;
@@ -219,6 +233,7 @@ function cameraSettings() {
         e = mk("input", choice);
       e.type = "checkbox";
       e.checked = true;
+      e.value = name;
       e.id = "cam-" + name;
       e.setAttribute("aria-label", tr("生成图像") + " · " + name);
       choice.append(tr(" 生成图像"));
@@ -239,6 +254,8 @@ function cameraSettings() {
       }
     }
   }
+  if (op==="render") cameraOrder(parent);
+  if (op==="collect" && backend==="isaac") orderedViews($("finishCameras"),Object.keys(names));
   text("camTitle", op === "render" ? tr("选择输出相机") : tr("相机用途"));
   text(
     "camHint",
@@ -249,7 +266,7 @@ function cameraSettings() {
 }
 let budgetDefaults = null;
 const drafts = new Map();
-const draftKey = () => op === "collect" ? backend : op;
+const draftKey = () => op === "collect" ? backend : ["scene","controls"].includes(op) ? op+"-"+backend : op;
 function readCameras() {
   const modes = {},
     consumers = {};
@@ -303,7 +320,7 @@ function rememberDraft() {
 }
 function usesKit() {
   return (
-    (op === "collect" && ["isaac", "host"].includes(backend)) || op === "render" || (op === "doctor" && $("probe").checked)
+    (op === "collect" && ["isaac", "host"].includes(backend)) || (op === "render" && items.find(x=>x.name===$("source").value)?.kind!=="mujoco") || (op === "doctor" && $("probe").checked)
   );
 }
 function applyBudget(budget) {
@@ -312,14 +329,16 @@ function applyBudget(budget) {
 }
 function setView(next, source, engine = backend, imported = null) {
   rememberDraft();
+  invalidatePlan();
+  homeMode(false);
   expandCode(false);
   op = next;
-  backend = engine;
+  backend = op==="snapshot" ? "mujoco" : engine;
   const draft = drafts.get(draftKey());
   let saved = imported ?? draft?.recipe;
   if (!imported && saved && ((source && source !== saved.source) ||
-      (saved.source && !items.some((x) => x.name === saved.source)))) saved = null;
-  buttons("[data-op]", "op", op);
+      (saved.source && !(op==="windows"?windowSources():items).some((x) => x.name === saved.source)))) saved = null;
+  buttons("[data-op]", "op", $("home").hidden?op:"");
   buttons("[data-backend]", "backend", backend);
   let isCollect = op === "collect",
     isaac = isCollect && backend === "isaac",
@@ -330,7 +349,9 @@ function setView(next, source, engine = backend, imported = null) {
   text("freq", backend === "robosuite" ? tr("20 Hz 控制") : tr("60 Hz 控制"));
   visible("backendBlock", isCollect);
   $("hostHelp").open = false;
-  visible("configBlock", isCollect && backend !== "host");
+  visible("configBlock", isCollect && backend !== "host" && !isTool());
+  visible("toolFields",isTool());
+  if(isTool()) setupTool(source,saved);
   text("envMode", backend === "host" ? tr("本机脚本") : tr("运行公共示例"));
   visible("inputBlock", ["render", "inspect"].includes(op));
   visible("probePlan", isaac || (isCollect && backend === "host"));
@@ -349,7 +370,8 @@ function setView(next, source, engine = backend, imported = null) {
   $("exportTask").value = "";
   cameraSettings();
   defaultOutput();
-  if (saved) applyRecipe(saved, imported ? null : draft.lens);
+  if (saved && !isTool()) applyRecipe(saved, imported ? null : draft.lens);
+  if (saved?.out && isTool()) $("out").value=saved.out;
   if (imported && (imported.budget || usesKit())) applyBudget(imported.budget || budgetDefaults);
   document.querySelector(".settings").scrollTop = 0;
   $("workspace").scrollTop = 0;
@@ -357,6 +379,7 @@ function setView(next, source, engine = backend, imported = null) {
   schedule();
 }
 function request() {
+  if (isTool()) return toolRequest();
   const r = { schema, operation: op };
   if (["inspect", "render"].includes(op)) r.source = $("source").value;
   if (op === "inspect" && !$("exportOptions").hidden && $("exportCheck").checked) {
@@ -382,8 +405,11 @@ function request() {
   }
   if ((op === "collect" && backend === "isaac") || (r.probe && !r.source && !r.host_sha256)) r.width = Number($("width").value);
   if (["collect", "render"].includes(op) || r.probe) r.out = $("out").value.trim();
-  if (op === "render") r.cameras = renderViews().map(c => c.id).filter((n) => $("cam-" + n).checked);
-  if (op === "render" && $("reuse").checked) r.render_preset = "reuse";
+  if (op === "render") {
+    r.cameras = checkedCameras("cameras");
+    if (!$("serial").checked) r.render_preset=document.querySelector('input[name="renderPolicy"]:checked').value;
+    if ($("renderWidth").value!=="" || $("renderWidth").validity.badInput) r.width=$("renderWidth").valueAsNumber;
+  }
   if (op === "render" && changedViews.size) r.view_changes = Object.fromEntries(changedViews);
   if (op === "collect") {
     r.backend = backend;
@@ -401,6 +427,12 @@ function request() {
       };
       if (is) {
         r.variant = $("variant").value;
+        if (finishMode()) {
+          r.finish=finishMode();
+          r.cameras=checkedCameras("finishCameras");
+          r.config.preset="minimal";
+          r.config.preview_fps=0;
+        }
         if (r.config.preset === "low-vram" && r.config.preview_fps > 0 && $("savePreview").checked)
           r.save_preview = true;
         Object.assign(r.config, readCameras());
@@ -421,7 +453,7 @@ function displayCode() {
     body = JSON.stringify(recipe, null, 2);
   if (tab === "json") {
     codeText(body);
-    text("codeNote", tr("配置不包含系统路径，也不需要保存凭据。"));
+    text("codeNote", tr("导出配置后，可以在其他工作区载入并调整。"));
   }
   if (tab === "cli") {
     text("code", prepared.command);
@@ -506,7 +538,7 @@ document.addEventListener("keydown", (event) => {
     expandCode(false);
     $("expandCode").focus();
   }
-});
+}, {signal:studioEvents.signal});
 // One second of the planned clock, centered on the selected post-step sample.
 // Decimal ratios use the same exact integer arithmetic as the Python Clock.
 let timingKey = "";
@@ -608,7 +640,7 @@ $("nextOutside").onclick = () => {
   track.value = positions.find(i => i > track.valueAsNumber) ?? positions[0];
   paintProjection();
 };
-document.addEventListener("visibilitychange", () => { if (document.hidden) stopPoints(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopPoints(); }, {signal:studioEvents.signal});
 const pointColors = ["#ffb064", "#64decb", "#dc95f3", "#f6dc8f", "#f08e97", "#ab98fe"];
 async function requestFraming(recipe, ticket) {
   const camera = $("lens").value;
@@ -616,7 +648,7 @@ async function requestFraming(recipe, ticket) {
   try {
     // A single bounded preview is enough while editing the output name, job
     // mode or reservations. Opening a new catalog invalidates it.
-    const key = JSON.stringify([recipe.source, camera, recipe.view_changes?.[camera]]);
+    const key = JSON.stringify([recipe.source, camera, recipe.view_changes?.[camera],recipe.cameras.includes(camera)?recipe.width:null]);
     const data = projection?.key === key ? projection : await api("framing", {recipe, camera});
     if (ticket !== revision || op !== "render") return;
     const track = $("scrub");
@@ -751,9 +783,20 @@ function paintProjection() {
   $("scrub").setAttribute("aria-valuetext", label + " / " + row.time.toFixed(3) + " s");
 }
 $("scrub").oninput = () => { stopPoints(); paintProjection(); };
-new ResizeObserver(paintProjection).observe($("points").parentElement);
+const projectionObserver = new ResizeObserver(paintProjection);
+projectionObserver.observe($("points").parentElement);
 function renderPlan(info) {
+  visible("videoInstall", !!info.plan.encoder_missing);
+  const deps=info.plan.requirements;
+  visible("suiteInstall",!!deps?.missing.length);
+  if (deps) {
+    visible("mjInstall",false);
+    text("suiteMissing",tr("所需依赖")+" · "+deps.missing.join(", "));
+    text("suitePip",deps.install);
+  }
   $("sceneName").removeAttribute("title");
+  visible("toolStage",false);
+  if(isTool()) return toolPlan(info);
   const sample = op === "collect" && backend === "isaac" && info.recipe.variant === "panda";
   const hasClock = op === "collect" && backend !== "host";
   const timing = hasClock && (backend !== "isaac" || showTiming);
@@ -774,7 +817,7 @@ function renderPlan(info) {
     for (const n in names) {
       const live = info.plan.cameras[n]?.effective === "live";
       $("mode-" + n).classList.toggle("live", live);
-      text("mode-" + n, live ? tr("实时") : tr("补图"));
+      text("mode-" + n, live ? tr("实时") : info.recipe.finish&&!info.recipe.cameras.includes(n)?tr("跳过"):tr("补图"));
     }
   }
   const p = info.plan,
@@ -841,19 +884,19 @@ function renderPlan(info) {
     mk("b", d, v);
   }
   if ((op === "collect" && !basic) || op === "render") {
-    const reuse = r.render_preset === "reuse";
-    text("chip", op === "render" ? (reuse ? "REUSE" : "SERIAL") : "ISAAC SIM");
+    const reuse = p.mode === "reuse", parallel=p.mode==="parallel";
+    text("chip", op === "render" ? p.mode.toUpperCase() : "ISAAC SIM");
     text(
       "summary",
       op === "render"
-        ? tr("逐路回填 RGB")
+        ? parallel ? tr("并行渲染 RGB") : tr("逐路回填 RGB")
         : live === 3
           ? tr("在线三视角")
           : live
             ? tr("保留实时输入")
             : tr("采状态，稍后补图"),
     );
-    const pick = op === "render" ? r.cameras : Object.keys(names);
+    const pick = op === "render" || r.finish ? r.cameras : Object.keys(names);
     const sizes =
       op === "render" ? pick.map((n) => p.sizes[n].join(" × ")) : [r.width + " × " + (r.width * 3) / 4];
     text("camSize", [...new Set(sizes)].join(" / ") + " RGB");
@@ -895,13 +938,25 @@ function renderPlan(info) {
       op === "render" ? "Δt = 0" : r.config.record_hz + " Hz",
       true,
     );
-    caption(165, 131, op === "render" ? (reuse ? tr("复用进程") : tr("独立进程串行运行")) : tr("预览与采样分开调度"), 10, "#a7b4cd");
+    caption(165, 131, op === "render" ? (parallel ? tr("并行渲染 RGB") : p.backend==="mujoco" ? tr("逐路渲染") : reuse ? tr("复用进程") : tr("独立进程串行运行")) : r.finish?tr("无窗口脚本"):tr("预览与采样分开调度"), 10, "#a7b4cd");
+    if (r.finish) {
+      text("summary",r.finish==="reuse"?tr("复用同分辨率的渲染器"):tr("并行渲染 RGB"));
+      metric(tr("预计样本"),p.samples);
+      metric(tr("选中相机"),pick.length);
+      metric(tr("计划图像"),p.samples*pick.length);
+      text("explanation",r.out+"/rgb · "+pick.join(" → "));
+      text("camHint",r.finish==="reuse"?tr("逐路渲染，适合显存有限的设备。"):tr("同时加载所有已选机位，显存吃紧时请选择 Compact。"));
+      return;
+    }
     if (op === "render") {
+      cameraLabels(p.sizes);
+      text("camHint",pick.join(" → "));
       metric(tr("状态样本"), p.samples);
       metric(tr("选中相机"), pick.length);
       metric(tr("计划图像"), p.images);
-      text("explanation", reuse
+      text("explanation", parallel ? tr("按所选画幅预计可并行渲染。显存紧张时请选逐路渲染。") : reuse
         ? (pick.length === 1 ? tr("当前只选中一路，无需在视角间切换。") : tr("同分辨率的视角依次渲染，逐路验证。"))
+        : p.backend==="mujoco" ? tr("按记录的仿真状态重建画面，无需再次执行动作。")
         : tr("逐路进程有额外启动成本，适合限制峰值。改变相机配置后需要重新验证相关图像。"));
     } else {
       metric(tr("预计样本"), p.samples);
@@ -1035,20 +1090,30 @@ function renderPlan(info) {
 async function sync() {
   const ticket = ++revision;
   prepared = null;
-  buttons("[data-op]", "op", op);
+  visible("suiteInstall",false);
+  buttons("[data-op]", "op", $("home").hidden?op:"");
   $("start").disabled = true;
   $("download").disabled = true;
   $("copy").disabled = true;
   const renderable = op === "render" && !!$("source").value;
   const input = items.find(x => x.name === $("source").value);
   const eligible = op === "inspect" && !!input && !["cpu", "compat"].includes(input.kind);
+  visible("measureFrame",["inspect","render"].includes(op)&&input?.kind==="mujoco"&&canDraw(input));
+  visible("trackPath",["inspect","render"].includes(op)&&!!input?.targets);
+  visible("viewContacts",["inspect","render"].includes(op)&&!!input?.contact);
+  visible("windowInput",["inspect","render"].includes(op)&&!!input&&recorded(input)&&input.kind!=="rgb");
   visible("exportOptions", eligible);
   visible("exportHint", eligible && input.kind !== "native");
   visible("legacyField", eligible && input.kind === "native" && $("exportCheck").checked);
   visible("exportTaskField", eligible && input.kind !== "native" && $("exportCheck").checked);
   visible("renderOptions", renderable);
-  text("renderMode", $("reuse").checked ? tr("复用进程") : tr("逐路独立启动"));
-  visible("outputBlock", op === "collect" || renderable || (op === "doctor" && $("probe").checked));
+  const showPreview = renderable && input?.kind === "mujoco";
+  visible("fastPreviewField",showPreview);
+  if (!showPreview && $("fastPreview").checked) $("serial").checked = true;
+  text("renderMode", $("fastPreview").checked ? tr("快速预览") : $("autoRender").checked?tr("自动选择"):$("reuse").checked ? tr("复用进程") : tr("逐路渲染"));
+  text("reuseHint",$("fastPreview").checked ? tr("阴影贴图最大为 512 像素。相机分辨率、抗锯齿和帧率不变。") : input?.kind==="mujoco"?tr("自动模式按分辨率复用渲染器，按所选顺序输出。"):tr("自动模式可并行处理小画幅。显存紧张时请选逐路渲染。"));
+  updateToolFields();
+  visible("outputBlock", (isTool() && op!=="check" && (op!=="windows" || $("windowSave").checked)) || op === "collect" || renderable || (op === "doctor" && $("probe").checked));
   visible("previewSet", op === "collect" && backend === "isaac" && $("preset").value === "low-vram");
   visible(
     "savePreviewField",
@@ -1064,6 +1129,17 @@ async function sync() {
   visible("watchOptions", op === "doctor" && $("probe").checked);
   const builtinProbe = op === "doctor" && $("probe").checked && !$("probeSource").value;
   const pickScene = (op === "collect" && backend === "isaac") || builtinProbe;
+  const finish = op==="collect" && backend==="isaac" && !!finishMode();
+  visible("finishHint",finish);
+  const current=finish&&readCameras();
+  const blocked=finish && Object.keys(names).some(id=>current.cameras[id]==="live" || !trainingOnly(current.consumers[id]));
+  if(finish) {
+    $("camHint").classList.toggle("warn",blocked);
+    if (blocked) text("camHint",cameraGuide);
+  }
+  visible("finishCameras",finish&&!blocked);
+  visible("cameras",!finish||blocked);
+  text("camTitle",op==="render"||finish&&!blocked?tr("选择输出相机"):tr("相机用途"));
   visible("cameraBlock", renderable || pickScene);
   $("targetHz").placeholder = builtinProbe ? "5" : tr("跟随采集");
   visible("widthSet", pickScene);
@@ -1083,7 +1159,7 @@ async function sync() {
   try {
     const recipe = request();
     if (recipe.source === "")
-      throw new Error(tr(op === "render" ? "请先采集 Isaac 状态" : "工作区还没有数据"));
+      throw new Error(tr(op === "render" ? "请先录制带相机的轨迹" : "工作区还没有数据"));
     const d = await api("plan", recipe);
     if (ticket !== revision) return;
     prepared = d;
@@ -1100,11 +1176,12 @@ async function sync() {
     issue("");
     renderPlan(d);
     if (op === "render") requestFraming(d.recipe, ticket);
-    $("start").disabled = active;
+    $("start").disabled = active || !readyToRun();
     $("download").disabled = false;
   } catch (e) {
     if (ticket !== revision) return;
     issue(e.message);
+    visible("toolStage",false);
     text("summary", tr("请检查运行设置"));
     text("chip", "CHECK");
     text("sceneName", operations[op][0]);
@@ -1118,7 +1195,8 @@ async function sync() {
     visible("drawing", false);
     visible("framing", false);
     visible("emptyPlan", true);
-    visible("captureFirst", (op === "render" || op === "inspect") && !$("source").value);
+    visible("captureFirst", ((op === "render" || op === "inspect") && !$("source").value) ||
+        (["extract","windows","replay","snapshot","trace","contacts"].includes(op) && !$("toolSource").value));
     text("planNotice", e.message);
     $("drawing").replaceChildren();
     $("stats").replaceChildren();
@@ -1126,7 +1204,7 @@ async function sync() {
   }
   displayCode();
 }
-function schedule() {
+function invalidatePlan() {
   stopPoints();
   visible("deferTraining", false);
   clearTimeout(refreshTimer);
@@ -1136,6 +1214,9 @@ function schedule() {
   text("copyLabel", tr("复制"));
   $("start").disabled = true;
   $("download").disabled = true;
+}
+function schedule() {
+  invalidatePlan();
   refreshTimer = setTimeout(sync, 85);
 }
 
@@ -1153,6 +1234,22 @@ async function library() {
     applyBudget(d.budget);
   }
   items = d.items;
+  taskViews=d.task_views||{};
+  for (const quick of [$("homeSetup"), $("quickSetup")]) {
+    quick.replaceChildren();
+    mk("option",quick,tr(quick.id === "homeSetup" ? "预设方案" : "选择一套配置…")).value = "";
+    for (const [name, item] of Object.entries(d.setups || {})) {
+      mk("option",quick,english ? item.en : item.zh).value = name;
+    }
+    quick.onchange = () => {
+      const setup = d.setups[quick.value];
+      quick.value = "";
+      if (setup) restoreRecipe({...setup.recipe});
+    };
+  }
+  mjAvailable=!!d.mujoco;
+  modelBinding=d.model||null;
+  stageBinding=d.stage||null;
   binding = d.binding || null;
   visible("boundHost", !!binding);
   visible("hostHelp", !binding);
@@ -1170,11 +1267,21 @@ async function library() {
   visible("filter", items.length > 5);
   if ($("filter").hidden) $("filter").value = "";
   renderFiles();
+  updateHome();
+  if (isTool()) {
+    const saved=["trace","contacts","extract","windows"].includes(op)?toolRequest():null;
+    toolSourceList();
+    if (op==="windows") windowFrames(saved.source===$("toolSource").value?saved.frames:null);
+    else if (saved) {
+      const fields={trace:traceFields,contacts:contactFields,extract:exportFields}[op];
+      fields(saved.source===$("toolSource").value?saved:null);
+    }
+  }
   const previous = $("source").value;
   const ids = [...$("cameras").querySelectorAll("input")].map(el => el.id);
   renderSources(previous);
   if (op === "render" && (previous !== $("source").value ||
-      JSON.stringify(ids) !== JSON.stringify(renderViews().map(c => "cam-" + c.id)))) {
+      JSON.stringify(ids.sort()) !== JSON.stringify(renderViews().map(c => "cam-" + c.id).sort()))) {
     cameraSettings();
     if (previous !== $("source").value) defaultOutput();
   }
@@ -1196,9 +1303,12 @@ function renderFiles() {
       button.setAttribute("aria-label", title + " · " + x.name);
       button.onclick = run;
     };
-    if (x.kind === "isaac") action(tr("补图"), () => choose("render", x.name));
+    if (canDraw(x)) action(tr("渲染"), () => choose("render", x.name));
+    if (x.kind==="tables" && x.window_file) action(tr("切分训练样本"),()=>choose("windows",x.window_file));
     if (x.kind === "diagnosis") action(tr("显存报告"), () => openDiagnosis(x.name));
-    else action(tr("检查"), () => choose("inspect", x.name));
+    else if (x.kind==="scene" && x.controls && x.backend) action(tr("控制"),()=>controlFor(x.name,x.backend));
+    else if (x.kind==="csv") action(tr("控制"),()=>openItem(x));
+    else if (dataItem(x)) action(tr("检查"), () => choose("inspect", x.name));
   }
   $("library").replaceChildren(files);
 }
@@ -1293,7 +1403,14 @@ function displayDiagnostic(d) {
 }
 function showReport(result, initial = "report") {
   const labels = { report: tr("检查报告"), playback: tr("同步回放"), diagnosis: tr("显存报告") };
-  const paired = !!result.playback;
+  if (result.operation==="snapshot") labels.report=tr("单帧测量");
+  if (result.operation==="trace") labels.report=tr("运动轨迹");
+  if (result.operation==="contacts") labels.report=tr("接触时间线");
+  const paired = !!(result.playback || result.path_view);
+  labels.path_view=tr("运动轨迹");
+  const second=document.querySelector("#outputs [data-output]:last-child");
+  second.dataset.output=result.path_view?"path_view":"playback";
+  second.textContent=labels[second.dataset.output];
   visible("viewerTitle", !paired);
   visible("outputs", paired);
   function openView(key) {
@@ -1301,6 +1418,8 @@ function showReport(result, initial = "report") {
     buttons("[data-output]", "output", key);
     text("viewerTitle", labels[key]);
     $("report").title = labels[key];
+    $("report").sandbox.toggle("allow-downloads",key==="path_view" ||
+      (key==="report" && result.operation==="trace"));
     if ($("report").getAttribute("src") !== path) $("report").src = path;
     $("newTab").href = path;
     $("saveReport").href = path;
@@ -1322,6 +1441,7 @@ function status(j) {
   visible("progress", j.state === "running");
   const follow = $("follow");
   follow.replaceChildren();
+  visible("toolResult",false);
   visible("diagnosis", false);
   if (j.state === "running") {
     const e = j.worker || {}, hasTotal = Number.isFinite(e.total) && e.total > 0,
@@ -1354,7 +1474,10 @@ function status(j) {
     } else $("progress").removeAttribute("value");
   } else if (j.state === "failed") {
     text("jobTitle", j.recipe?.export_check ? tr("LeRobot 数据配对预检未通过") : tr("未完成 · 已保留现场"));
-    text("jobBody", [j.reason, tr(j.advice)].filter(Boolean).join("　"));
+    if (j.recipe?.operation==="windows") {
+      text("jobTitle",tr("未能切分样本"));
+      text("jobBody",diagnosticText(j.reason.replace(/^ValueError · /,"")));
+    } else text("jobBody", [j.reason, tr(j.advice)].filter(Boolean).join("　"));
     if (j.report) mk("button", follow, tr("查看报告"), "actionLink").onclick =
       () => showReport({ report:j.report, episode:j.recipe.source });
     if (j.retry_out)
@@ -1362,6 +1485,7 @@ function status(j) {
         () => restoreRecipe({ ...j.recipe, out: j.retry_out });
   } else {
     const r = j.result;
+    if (r.tool) { displayToolResult(j,follow);return; }
     if (r.doctor) {
       $("job").classList.toggle("attention", ["blocked", "budget_stop"].includes(r.doctor.status));
       text(
@@ -1412,9 +1536,9 @@ function status(j) {
     const live = sources.filter(source => source === "live").length;
     const offline = sources.filter(source => source === "offline").length;
     const recording = s.image_layout === "recording";
-    const episode = items.find(x => x.name === r.episode && x.kind === "isaac");
+    const episode = items.find(x => x.name === r.episode && canDraw(x));
     const builtin = ["cartesian_desk_1", "panda_handover_1"].includes(s.profile);
-    const canRender = (builtin || s.profile === "isaac_portable_v1" || episode) &&
+    const canRender = (builtin || s.profile === "isaac_portable_v1" || (s.backend==="mujoco" && s.cameras?.length && ["controls","collect"].includes(r.operation)) || episode) &&
       (recording || (!s.decoded && s.image_layout !== "merged"));
     $("job").classList.toggle("attention", !!(s.missed || s.missing_ticks || r.task_success === false));
     text(
@@ -1431,6 +1555,23 @@ function status(j) {
       "jobBody",
       [
         countLabel(s.frames, " 个样本"),
+        r.task_success === true ? tr("任务完成") : "",
+        r.goal_distance_m != null ? tr("目标距离")+" "+(r.goal_distance_m*1000).toFixed(2)+" mm" : "",
+        r.angle_error_rad != null ? tr("角度偏差")+" "+(r.angle_error_rad*180/Math.PI).toFixed(2)+"°" : "",
+        r.tipped != null ? tr("倒下的骨牌")+" "+r.tipped+"/"+r.pieces : "",
+        r.caught != null ? tr("落入对应格子")+" "+r.caught+"/3" : "",
+        r.posts_passed != null ? tr("绕桩")+" "+r.posts_passed+"/3" : "",
+        r.parking_error_m != null ? tr("停车偏差")+" "+(r.parking_error_m*1000).toFixed(2)+" mm" : "",
+        r.hoops_passed != null ? tr("穿环")+" "+r.hoops_passed+"/2" : "",
+        r.landing_error_m != null ? tr("落点偏差")+" "+(r.landing_error_m*1000).toFixed(2)+" mm" : "",
+        r.placement_error_m != null ? tr("落箱偏差")+" "+(r.placement_error_m*1000).toFixed(2)+" mm" : "",
+        r.final_sway_deg != null ? tr("末段摆角峰值")+" "+r.final_sway_deg.toFixed(2)+"°" : "",
+        r.final_second_peak_deg != null ? tr("末秒倾角峰值")+" "+r.final_second_peak_deg.toFixed(2)+"°" : "",
+        r.max_tracking_error_m != null ? tr("最大跟踪偏差")+" "+(r.max_tracking_error_m*1000).toFixed(2)+" mm" : "",
+        r.obstacle_contact === true ? tr("碰到障碍物") : "",
+        r.stack ? tr("最大中心偏差")+" "+(Math.max(...r.stack.center_error_m)*1000).toFixed(2)+" mm" : "",
+        r.stack?.stable ? tr("叠放稳定") : "",
+        r.released || r.stack?.released ? tr("夹爪已松开") : "",
         preview ? countLabel(preview.frames, " 行可导出") : canRender && !s.decoded ? tr("训练图像待补齐") : countLabel(s.decoded, " 张图像"),
         preview ? countLabel(preview.episodes, " 个分段") : "",
         preview ? countLabel(preview.rgb_images, " 张配对图像") : "",
@@ -1449,6 +1590,10 @@ function status(j) {
     if (r.playback)
       mk("button", follow, tr("同步回放"), "actionLink").onclick = () => showReport(r, "playback");
     if (r.playback_error) mk("span", follow, tr("回放未生成") + " · " + tr(r.playback_error), "hint");
+    if (items.some(x=>x.name===r.episode && x.targets))
+      mk("button",follow,tr("运动轨迹"),"actionLink").onclick=()=>choose("trace",r.episode,tabFor(s.backend));
+    if (items.some(x=>x.name===r.episode && x.contact))
+      mk("button",follow,tr("接触时间线"),"actionLink").onclick=()=>choose("contacts",r.episode,tabFor(s.backend));
     if (j.recipe?.operation === "collect" && j.recipe.backend === "cpu")
       mk("button", follow, tr("接入自己的脚本"), "actionLink").onclick = () => {
         visible("viewer", false);
@@ -1458,9 +1603,17 @@ function status(j) {
         window.scrollTo(0, 0);
         target.focus();
       };
+    if (["collect","controls","render"].includes(r.operation)) {
+      mk("button",follow,tr("提取数据"),"actionLink").onclick=()=>choose("extract",r.episode,tabFor(s.backend));
+      if (r.operation!=="render")
+        mk("button",follow,tr("切分训练样本"),"actionLink").onclick=()=>choose("windows",j.recipe?.finish?j.recipe.out:r.episode,tabFor(s.backend));
+      if (!s.decoded && (builtin || s.backend==="mujoco"&&s.cameras?.length)) mk("button",follow,tr("回放验证"),"actionLink").onclick=()=>choose("replay",r.episode,tabFor(s.backend));
+    }
     if (canRender) {
+      if (s.backend==="mujoco")
+        mk("button",follow,tr("单帧测量"),"actionLink").onclick=()=>choose("snapshot",r.episode,"mujoco");
       const count = episode?.cameras?.length ?? (builtin ? Object.keys(names).length : null);
-      const label = !recording ? tr("下一步 · 补图")
+      const label = !recording ? tr("下一步 · 相机渲染")
         : live === count ? tr("下一步 · 合并图像") : tr("下一步 · 补图并合并");
       mk("button", follow, label, "actionLink").onclick = () => choose("render", r.episode);
     }
@@ -1473,6 +1626,7 @@ async function poll(retry = 0) {
   try {
     j = await api("status");
   } catch {
+    if (studioEvents.signal.aborted) return;
     // Only retry the read. The recorder may be writing even if the tab lost contact.
     active = true;
     $("start").disabled = $("exit").disabled = true;
@@ -1516,6 +1670,7 @@ async function poll(retry = 0) {
     }
     if (active) {
       await library();
+      if (j.state==="complete" && j.result?.summary) status(j);
       if (j.state === "complete" && j.recipe.out && j.recipe.operation !== "render") {
         const draft = drafts.get(j.recipe.backend || j.recipe.operation);
         if (draft?.recipe.out === j.recipe.out) drafts.delete(j.recipe.backend || j.recipe.operation);
@@ -1525,8 +1680,9 @@ async function poll(retry = 0) {
     }
     active = false;
     $("exit").disabled = false;
-    $("start").disabled = !prepared;
+    $("start").disabled = !readyToRun();
   } catch (e) {
+    if (studioEvents.signal.aborted) return;
     active = j.state === "running";
     $("exit").disabled = active;
     issue(e.message);
@@ -1534,7 +1690,7 @@ async function poll(retry = 0) {
   }
 }
 async function start() {
-  if (active || !prepared) return;
+  if (active || !readyToRun() || prepared.recipe.operation !== op) return;
   $("start").disabled = $("exit").disabled = true;
   active = true;
   visible("viewer", false);
@@ -1569,12 +1725,12 @@ async function loadFile(file) {
   } catch (e) {
     issue(e.message);
   } finally {
-    $("file").value = "";
+    if (!studioEvents.signal.aborted) $("file").value = "";
   }
 }
 async function restoreRecipe(input) {
   try {
-    if (input.out && items.some((x) => x.name === input.out) && input.operation !== "render")
+    if (input.out && items.some((x) => x.name.split("/")[0].toLowerCase() === String(input.out).toLowerCase()) && input.operation !== "render")
       input.out = cleanName(input.out);
     const r = (await api("plan", input)).recipe;
     setView(r.operation, r.source, r.backend || backend, r);
@@ -1586,7 +1742,7 @@ function applyRecipe(r, lens) {
   if (r.out !== undefined) $("out").value = r.out;
   if (r.steps !== undefined) $("steps").value = r.steps;
   if (r.variant || r.probe) $("variant").value = r.variant || "desk";
-  if (r.width) $("width").value = r.width;
+  if (r.width && r.operation!=="render") $("width").value = r.width;
   if (r.backend === "isaac") $("savePreview").checked = !!r.save_preview;
   if (r.operation === "inspect") {
     $("exportCheck").checked = !!r.export_check;
@@ -1597,7 +1753,8 @@ function applyRecipe(r, lens) {
     const c = r.config;
     $("hz").value = c.record_hz;
     if (backend === "isaac") {
-      $("preset").value = c.preset;
+      $("preset").value = r.finish==="reuse"?"compact":r.finish==="parallel"?"batch":c.preset;
+      if (r.finish) restoreOrder($("finishCameras"),r.cameras);
       $("fps").value = c.preview_fps;
     }
     $("queue").value = c.queue_frames;
@@ -1606,9 +1763,11 @@ function applyRecipe(r, lens) {
     if (backend === "isaac") applyCameras(c);
   }
   if (r.operation === "render") {
-    for (const {id} of renderViews()) $("cam-" + id).checked = r.cameras.includes(id);
-    $("reuse").checked = r.render_preset === "reuse";
-    if ($("reuse").checked) $("renderOptions").open = true;
+    restoreOrder($("cameras"),r.cameras);
+    $("renderWidth").value=r.width??"";
+    const policy = [...document.querySelectorAll('input[name="renderPolicy"]')].find(b => b.value === r.render_preset);
+    (policy || $("serial")).checked=true;
+    if (!$("serial").checked) $("renderOptions").open = true;
     changedViews = new Map(Object.entries(r.view_changes ?? {}));
     const selected = lens || changedViews.keys().next().value;
     if (selected && renderViews().some((c) => c.id === selected)) $("lens").value = selected;
@@ -1628,11 +1787,13 @@ all("[data-angle]").forEach((button) => {
   };
 });
 all("[data-op]").forEach((b) => (b.onclick = () => {
-  if (op !== b.dataset.op) setView(b.dataset.op);
+  if (!$("home").hidden) choose(b.dataset.op,null,b.dataset.op==="doctor"?"isaac":homeEngine);
+  else if (op !== b.dataset.op) setView(b.dataset.op);
   else $("workspace").scrollTop = 0;
 }));
 all("[data-backend]").forEach((b) => (b.onclick = () => {
   if (backend !== b.dataset.backend) setView("collect", null, b.dataset.backend);
+  if (["isaac","mujoco"].includes(backend)) switchSim(backend);
 }));
 all("[data-tab]").forEach(
   (b) =>
@@ -1666,6 +1827,7 @@ $("form").addEventListener("input", (e) => {
 });
 $("out").oninput = schedule;
 $("skip").onclick = () => {
+  if(!$("home").hidden){$("exampleLaunch").focus();return;}
   const target = !$("outputBlock").hidden ? $("out") : !$("start").disabled ? $("start") : $("title");
   target.focus();
 };
@@ -1692,7 +1854,7 @@ $("deferTraining").onclick = () => {
   schedule();
   $("cam-high").focus();
 };
-$("captureFirst").onclick = () => choose("collect", null, op === "render" ? "isaac" : backend);
+$("captureFirst").onclick = () => choose("collect", null, op === "render" ? homeEngine : backend);
 $("probePlan").onclick = () => {
   const host = backend === "host", variant = $("variant").value, width = $("width").value;
   const rate = $("hz").value, cameras = host ? {} : readCameras();
@@ -1719,7 +1881,7 @@ $("import").onclick = () => $("file").click();
 $("file").onchange = (e) => loadFile(e.target.files[0]);
 async function copyText(source, label) {
   const contents = source.textContent;
-  const unchanged = () => contents === source.textContent && (source !== $("code") || prepared);
+  const unchanged = () => !studioEvents.signal.aborted && contents === source.textContent && (source !== $("code") || prepared);
   try {
     await navigator.clipboard.writeText(contents);
     if (!unchanged()) return;
@@ -1735,7 +1897,8 @@ async function copyText(source, label) {
   setTimeout(() => label.textContent = tr("复制"), 1500);
 }
 $("copy").onclick = () => prepared && copyText($("code"), $("copyLabel"));
-for (const source of all("#hostHelp code")) {
+$("windowInput").onclick=()=>choose("windows",$("source").value);
+for (const source of all("#hostHelp code, #micrave code")) {
   const button = mk("button", source.parentElement, tr("复制"), "flat");
   button.setAttribute("aria-label", tr("复制") + " · " + source.textContent);
   button.setAttribute("aria-live", "polite");
@@ -1743,23 +1906,46 @@ for (const source of all("#hostHelp code")) {
 }
 $("dismiss").onclick = () => visible("job", false);
 $("hideViewer").onclick = () => visible("viewer", false);
+$("openMicrave").onclick = async () => {
+  $("openMicrave").disabled = true;
+  visible("micraveStatus", true);
+  text("micraveStatus", tr("正在启动桌面监控…"));
+  try {
+    const {started} = await api("micrave");
+    text("micraveStatus", started ? tr("Micrave 已启动。按 P 切换置顶，按 Esc 退出。")
+      : tr("Micrave 已在运行。请在桌面或任务栏查看。"));
+  } catch (error) {
+    if (!studioEvents.signal.aborted) text("micraveStatus", error.message);
+  } finally {
+    if (!studioEvents.signal.aborted) $("openMicrave").disabled = false;
+  }
+};
 $("exit").onclick = async () => {
+  $("exit").disabled = true;
   try {
     await api("close");
+    studioEvents.abort();
+    projectionObserver.disconnect();
+    invalidatePlan();
+    projection = null;
+    clearTimeout(timer);
     document.body.replaceChildren();
     const b = mk("div", document.body, null, "panel");
+    b.id = "studioClosed";
     mk("h2", b, tr("工作台已关闭"));
     mk("p", b, tr("数据仍保存在本机。可以关闭这个标签页。"));
   } catch (e) {
+    $("exit").disabled = false;
     issue(e.message);
   }
 };
+/* TOOLBOX */
 languageState = () => {
   try {
     rememberDraft();
     sessionStorage.setItem(
       "s2h-language-switch",
-      JSON.stringify({ drafts: [...drafts], tab, op, backend, hostHelp: $("hostHelp").open,
+      JSON.stringify({ drafts: [...drafts], tab, op, backend, home:!$("home").hidden, homeEngine,homeTask, hostHelp: $("hostHelp").open,
         budget: [$("reserve").value, $("disk").value] }),
     );
   } catch {}
@@ -1774,17 +1960,26 @@ languageState = () => {
       sessionStorage.removeItem("s2h-language-switch");
     } catch {}
     if (prev?.drafts && Object.hasOwn(backends, prev.backend) && Object.hasOwn(operations, prev.op)) {
+      switchSim(prev.homeEngine||"mujoco",prev.homeTask);
       tab = prev.tab;
       for (const [key, draft] of prev.drafts) drafts.set(key, draft);
       [$("reserve").value, $("disk").value] = prev.budget;
       setView(prev.op, null, prev.backend);
       $("hostHelp").open = !!prev.hostHelp;
-    } else setView("collect", null, binding ? "host" : "cpu");
+      if(prev.home) homeMode(true);
+    } else if (binding) setView("collect",null,"host");
+    else if (modelBinding||stageBinding) {
+      switchSim(modelBinding?"mujoco":"isaac");
+      $("openBound").click();
+    } else {
+      setView("collect",null,"cpu");
+      homeMode(true);
+    }
     await poll();
   } catch (e) {
     issue(e.message);
   } finally {
-    for (const el of all("main, nav")) el.inert = false;
+    for (const el of all("main, nav, #home")) el.inert = false;
     document.querySelector("main")?.removeAttribute("aria-busy");
   }
 })();

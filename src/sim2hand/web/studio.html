@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     __FAVICON__
-    <title>Sim2Hand · 示范工作台</title>
+    <title>Sim2Hand · 仿真工具箱</title>
     <style>
       __STYLE__
     </style>
@@ -14,8 +14,9 @@
       <button id="skip" class="sr">跳到运行操作</button>
       <div class="brand">__BRAND__<i>Studio</i></div>
       <nav aria-label="工作流" inert>
+        <button id="homeBtn" class="tab">__ICON_grid__工具箱</button>
         <button data-op="collect" class="tab">__ICON_capture__采集示范</button>
-        <button data-op="render" class="tab">__ICON_layers__离线补图</button>
+        <button data-op="render" class="tab">__ICON_layers__相机渲染</button>
         <button data-op="inspect" class="tab">__ICON_chart__检查数据</button>
         <button data-op="doctor" class="tab">__ICON_chip__显存诊断</button>
       </nav>
@@ -34,6 +35,7 @@
         </div>
       </div>
       <div class="statusBody" id="jobBody"></div>
+      <div id="toolResult" hidden></div>
       <progress id="progress" hidden aria-labelledby="jobTitle"></progress>
       <div id="diagnosis" hidden>
         <div id="diagbars"></div>
@@ -56,7 +58,8 @@
       </div>
       <iframe id="report" title="关联图像与轨迹报告" sandbox="allow-scripts"></iframe>
     </section>
-    <main class="desk" aria-busy="true" inert>
+    __TOOLBOX__
+    <main class="desk" aria-busy="true" inert hidden>
       <div id="workspace">
         <aside class="settings">
           <div class="strip row">
@@ -73,9 +76,11 @@
               <div class="choices" id="backends">
                 <button class="on" data-backend="cpu">CPU 入门</button
                 ><button data-backend="isaac">Isaac Sim</button
-                ><button data-backend="robosuite">MuJoCo</button>
+                ><button data-backend="mujoco">MuJoCo</button><button data-backend="robosuite">robosuite</button>
               </div>
               <button data-backend="host" id="boundHost" hidden></button>
+              <label for="quickSetup">预设方案</label>
+              <select id="quickSetup"></select>
               <p class="help" id="envHint"></p>
               <details class="hostHelp" id="hostHelp">
                 <summary>接入自己的脚本</summary>
@@ -93,10 +98,15 @@
                 <p>已有控制循环？参考对应脚本的 record()，接入适配器和录制钩子，保留自己的仿真步进。</p>
               </details>
             </div>
+            __TOOL_FIELDS__
             <div class="block" id="inputBlock" hidden>
               <label for="source">选择源数据</label
               ><select id="source"></select>
               <div class="hint" id="sourceHint"></div>
+              <button id="measureFrame" class="flat" hidden>单帧测量 · RGB-D __ICON_arrow__</button>
+              <button id="trackPath" class="flat" hidden>运动轨迹 · 3D __ICON_arrow__</button>
+              <button id="viewContacts" class="flat" hidden>接触时间线 __ICON_arrow__</button>
+              <button id="windowInput" class="flat" hidden>切分训练样本 __ICON_arrow__</button>
             </div>
             <div class="block" id="exportOptions" hidden>
               <label class="check"><input type="checkbox" id="exportCheck" aria-describedby="exportHint" />预检 LeRobot 数据配对</label>
@@ -111,11 +121,21 @@
             </div>
             <details class="block" id="renderOptions" hidden>
               <summary><span>渲染设置</span> <small id="renderMode"></small></summary>
-              <label class="check"><input type="checkbox" id="reuse" aria-describedby="reuseHint" />复用渲染进程</label>
-              <p class="hint" id="reuseHint">相同分辨率的视角依次共用一台训练相机，减少重复启动。显存吃紧时，取消勾选以逐路独立启动。</p>
+              <label class="check"><input type="radio" name="renderPolicy" id="serial" value="serial" checked />逐路渲染</label>
+              <label class="check"><input type="radio" name="renderPolicy" id="reuse" value="reuse" />复用同分辨率的渲染器</label>
+              <label class="check"><input type="radio" name="renderPolicy" id="autoRender" value="auto" />自动选择</label>
+              <label class="check" id="fastPreviewField" hidden><input type="radio" name="renderPolicy" id="fastPreview" value="preview" />快速预览</label>
+              <p class="hint" id="reuseHint"></p>
             </details>
             <div class="block" id="doctorBlock" hidden>
               <h2>检查电脑能否采集</h2>
+              <details id="micrave" class="hostHelp">
+                <summary>Micrave · 桌面监控</summary>
+                <p>在运行 Studio 的电脑上查看 CPU、GPU 和显存曲线。关闭工作台后，监控窗口可以独立使用。</p>
+                <button class="flat" type="button" id="openMicrave">__ICON_chart__打开 Micrave</button>
+                <p id="micraveStatus" role="status" hidden></p>
+                <div class="command"><code>s2h micrave</code></div>
+              </details>
               <p class="help">默认仅读取设备、环境和可用资源，不启动仿真器。</p>
               <label class="check"><input id="probe" type="checkbox" />用所选场景逐级测量显存</label>
               <p class="hint">探针打开 Isaac 窗口，依次测量预览、每路相机和图像写入。忙碌或余量不足时停止。</p>
@@ -158,7 +178,10 @@
                   ><select id="preset">
                     <option value="low-vram">低显存 · 保留交互预览</option>
                     <option value="minimal">最小开销 · 无窗口脚本</option>
+                    <option value="compact">Compact · 采集后复用一台相机</option>
+                    <option value="batch">Batch · 采集后并行渲染</option>
                   </select>
+                  <p id="finishHint" class="hint" hidden>无窗口录制，随后在同一进程输出 RGB。仅用于不依赖实时图像的任务。</p>
                 </div>
               </div>
               <div class="grid2">
@@ -213,6 +236,13 @@
                 <h2 id="camTitle">训练相机</h2>
                 <small id="camSize"></small>
               </div>
+              <div id="renderResolution" class="field" hidden>
+                <label for="renderWidth">统一输出宽度 / px</label>
+                <input id="renderWidth" type="number" step="1" min="32" max="4096" list="widthHints" placeholder="沿用各机位设置" />
+                <datalist id="widthHints"><option value="160"></option><option value="320"></option><option value="640"></option><option value="960"></option><option value="1280"></option><option value="1920"></option></datalist>
+                <p class="hint">对已选机位等比缩放，保持水平视角。留空可逐路调整。</p>
+              </div>
+              <div id="finishCameras" hidden></div>
               <div id="cameras"></div>
               <div class="hint" id="camHint" role="status"></div>
               <button id="deferTraining" class="flat" hidden>仅将训练专用相机改为补图</button>
@@ -276,6 +306,7 @@
             </div>
           </div>
           <section class="canvas">
+            <div id="toolStage" hidden></div>
             <section id="timing" hidden aria-label="采样时序">
               <div class="timingHead">
                 <div><small>控制编号</small><output id="tickId" for="cycle"></output></div>

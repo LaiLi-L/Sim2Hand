@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none" font-family="Arial,sans-serif" font-size="24">
+<rect width="640" height="400" fill="#141c27"/>
+<path d="M111 64V327M162 64V327M213 64V327M264 64V327M315 64V327M366 64V327M417 64V327M468 64V327M519 64V327M570 64V327" stroke="#303b4c" stroke-width="2"/>
+<text x="162" y="364" text-anchor="middle" fill="#afbdcf">2 s</text>
+<text x="264" y="364" text-anchor="middle" fill="#afbdcf">4 s</text>
+<text x="366" y="364" text-anchor="middle" fill="#afbdcf">6 s</text>
+<text x="468" y="364" text-anchor="middle" fill="#afbdcf">8 s</text>
+<text x="570" y="364" text-anchor="middle" fill="#afbdcf">10 s</text>
+<text x="37" y="113" fill="#dae3ea">L1</text>
+<path d="M93 105H600" stroke="#243042" stroke-width="26" stroke-linecap="round"/>
+<rect x="189.20" y="92" width="170.43" height="26" rx="5" fill="#65ddcb"/>
+<text x="37" y="173" fill="#dae3ea">L2</text>
+<path d="M93 165H600" stroke="#243042" stroke-width="26" stroke-linecap="round"/>
+<rect x="189.20" y="152" width="170.43" height="26" rx="5" fill="#65ddcb"/>
+<text x="37" y="233" fill="#dae3ea">R1</text>
+<path d="M93 225H600" stroke="#243042" stroke-width="26" stroke-linecap="round"/>
+<rect x="341.78" y="212" width="174.25" height="26" rx="5" fill="#e5a7fa"/>
+<text x="37" y="293" fill="#dae3ea">R2</text>
+<path d="M93 285H600" stroke="#243042" stroke-width="26" stroke-linecap="round"/>
+<rect x="341.78" y="272" width="174.25" height="26" rx="5" fill="#e5a7fa"/>
+<path d="M349.00 62V323" stroke="white" stroke-width="3"/>
+<text x="349.00" y="46" text-anchor="middle" fill="white">5.667 s</text>
+</svg>

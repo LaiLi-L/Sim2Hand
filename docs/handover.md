@@ -1,6 +1,6 @@
 # Dual Panda handover and sorting
 
-[Offline player](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0-demo.html) · [Release bundle](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0.zip) · [Camera probe](results/panda/diagnosis.html) · [Loader checks](results/panda/loader.json) · [中文采集指南](research.md)
+[Interactive demos](index.html) · [Release bundle](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.3.1/Sim2Hand-1.3.1.zip) · [Camera probe](results/panda/diagnosis.html) · [Loader checks](results/panda/loader.json) · [中文采集指南](research.md)
 
 Choose **Inspect handover** in the offline demo. In the first ten seconds the left arm picks up the amber part, offers it to the right gripper and lets go. The right arm lowers it into the front bay. The second pass sends the teal part to the rear bay. Watch the two wrists at samples **26** and **76**. The 60-second experiment also reverses the direction of transfer.
 
@@ -8,7 +8,7 @@ The example uses the same state capture and camera rendering interfaces as an ex
 
 ## Inspect without a GPU
 
-The Git tree keeps the source, preview, summaries and checksums. Extract the [release bundle](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0.zip) to get the JPEGs, raw traces, calibration runs and full players. Alternatively, run `python tools/restore_results.py Sim2Hand-1.2.0.zip` in a matching Git checkout. The helper reads only the expected evidence files, checks them against the checkout and leaves code untouched.
+The Git tree keeps the source, preview, summaries and checksums. Extract the [release bundle](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.3.1/Sim2Hand-1.3.1.zip) to get the JPEGs, raw traces, calibration runs and full players. Alternatively, run `python tools/restore_results.py Sim2Hand-1.3.1.zip` in a matching Git checkout. The helper reads only the expected evidence files, checks them against the checkout and leaves code untouched.
 
 ```bash
 python -m pip install ".[images]"
@@ -177,6 +177,8 @@ At the same 15 Hz preview request, recording state and rendering one camera at a
 Across A–D, commands and contact flags agreed exactly. Against each live baseline, all 2,114 distinguishable frames in E were closest to their own indices. For B versus E the median RGB errors were 0.3989 for overhead, 0.3382 for left wrist and 0.5456 for right wrist on a 0–255 scale.
 
 ### 320×240
+
+Here E starts a separate worker for each camera. To render these three views in one worker, choose `s2h render runs/pass --preset reuse --out runs/pass-rgb`. See the [four paired runs with a shared worker](benchmarks.md#preview).
 
 [Per-run CSV](results/panda/attempts.csv) · [Summary](results/panda/summary.json) · [Memory](results/panda/memory.svg) · [Control intervals](results/panda/control.svg) · [Time breakdown](results/panda/cost.svg)
 

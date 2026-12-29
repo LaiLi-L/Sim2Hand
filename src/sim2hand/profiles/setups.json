@@ -1,0 +1,160 @@
+{
+  "cpu-check": {
+    "site": "cpu",
+    "en": "CPU · First recording",
+    "zh": "CPU · 首次录制",
+    "recipe": {
+      "schema": "s2h.recipe.v1",
+      "out": "cpu-check",
+      "operation": "collect",
+      "backend": "cpu",
+      "steps": 180,
+      "config": {
+        "preset": "minimal",
+        "record_hz": 20,
+        "preview_fps": 0
+      }
+    }
+  },
+  "wrist": {
+    "site": "mj",
+    "en": "MuJoCo · Wrist and overhead",
+    "zh": "MuJoCo · 腕部与全景",
+    "recipe": {
+      "schema": "s2h.recipe.v1",
+      "out": "wrist",
+      "operation": "collect",
+      "backend": "mujoco",
+      "task": "push",
+      "steps": 80,
+      "width": 320,
+      "record_hz": 20,
+      "cameras": [
+        "wrist",
+        "overview"
+      ]
+    }
+  },
+  "flight-rig": {
+    "site": "mj",
+    "en": "MuJoCo · Three flight cameras",
+    "zh": "MuJoCo · 三机位飞行",
+    "recipe": {
+      "schema": "s2h.recipe.v1",
+      "out": "flight-rig",
+      "operation": "collect",
+      "backend": "mujoco",
+      "task": "flight",
+      "steps": 250,
+      "width": 320,
+      "record_hz": 25,
+      "cameras": [
+        "pilot",
+        "chase",
+        "overview"
+      ]
+    }
+  },
+  "orbit-state": {
+    "site": "mj",
+    "en": "MuJoCo · State only",
+    "zh": "MuJoCo · 仅采集状态",
+    "recipe": {
+      "schema": "s2h.recipe.v1",
+      "out": "orbit-state",
+      "operation": "collect",
+      "backend": "mujoco",
+      "task": "orbit",
+      "steps": 250,
+      "record_hz": 25,
+      "state_only": true
+    }
+  },
+  "policy": {
+    "site": "gym",
+    "en": "Gymnasium · Reacher episodes",
+    "zh": "Gymnasium · Reacher 多回合",
+    "recipe": {
+      "schema": "s2h.recipe.v1",
+      "out": "policy",
+      "operation": "example",
+      "backend": "mujoco",
+      "task": "Reacher-v5",
+      "seed": 1,
+      "width": 320,
+      "images": true
+    }
+  },
+  "panda-light": {
+    "site": "isaac",
+    "en": "Isaac Sim · Compact handover",
+    "zh": "Isaac Sim · 低显存交接",
+    "recipe": {
+      "schema": "s2h.recipe.v1",
+      "out": "panda-light",
+      "operation": "collect",
+      "backend": "isaac",
+      "variant": "panda",
+      "steps": 1200,
+      "width": 320,
+      "config": {
+        "preset": "minimal",
+        "record_hz": 5,
+        "preview_fps": 0
+      },
+      "finish": "reuse",
+      "cameras": [
+        "high",
+        "left",
+        "right"
+      ]
+    }
+  },
+  "desk-batch": {
+    "site": "isaac",
+    "en": "Isaac Sim · Three views in parallel",
+    "zh": "Isaac Sim · 三路并行补图",
+    "recipe": {
+      "schema": "s2h.recipe.v1",
+      "out": "desk-batch",
+      "operation": "collect",
+      "backend": "isaac",
+      "variant": "desk",
+      "steps": 420,
+      "width": 320,
+      "config": {
+        "preset": "minimal",
+        "record_hz": 5,
+        "preview_fps": 0
+      },
+      "finish": "parallel",
+      "cameras": [
+        "high",
+        "left",
+        "right"
+      ]
+    }
+  },
+  "live-wrist": {
+    "site": "isaac",
+    "en": "Isaac Sim · Live left wrist",
+    "zh": "Isaac Sim · 左腕实时输入",
+    "recipe": {
+      "schema": "s2h.recipe.v1",
+      "out": "live-wrist",
+      "operation": "collect",
+      "backend": "isaac",
+      "variant": "panda",
+      "width": 320,
+      "steps": 1200,
+      "config": {
+        "preset": "low-vram",
+        "record_hz": 5,
+        "preview_fps": 15,
+        "cameras": {
+          "left": "live"
+        }
+      }
+    }
+  }
+}

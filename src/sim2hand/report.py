@@ -73,23 +73,37 @@ def _pictures(path, data):
 def write_report(path, data, dest):
     path, dest = Path(path), Path(dest)
     output_paths(path, dest)
+    return _write_html(report_html(path, data), dest)
+
+
+def report_html(path, data):
+    """Build the report from data without reopening a workspace HTML file."""
+    path = Path(path)
     payload = dict(data, thumbnails=_pictures(path, data))
     if (path / "counterexample/expected.json").is_file():
         payload["negative"] = json.loads(
             (path / "counterexample/expected.json").read_text(encoding="utf-8")
         )
-    return write_page("report", payload, dest)
+    return _page_html("report", payload)
 
 
 def write_page(name, payload, dest):
+    return _write_html(_page_html(name, payload), dest)
+
+
+def _page_html(name, payload):
     template = page_template(name)
-    dest = Path(dest)
     raw = json.dumps(
         payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")
     )
     raw = raw.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    return template.replace("__S2H_PAYLOAD__", raw)
+
+
+def _write_html(html, dest):
+    dest = Path(dest)
     dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text(template.replace("__S2H_PAYLOAD__", raw), encoding="utf-8")
+    dest.write_text(html, encoding="utf-8")
     return dest
 
 

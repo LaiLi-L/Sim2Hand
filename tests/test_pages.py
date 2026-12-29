@@ -35,7 +35,19 @@ class Labels(HTMLParser):
 
 
 @pytest.mark.parametrize(
-    "name", ["studio", "showcase", "report", "diagnosis", "results", "failure"]
+    "name",
+    [
+        "studio",
+        "showcase",
+        "report",
+        "diagnosis",
+        "results",
+        "failure",
+        "snapshot",
+        "motion",
+        "contacts",
+        "clips",
+    ],
 )
 def test_local_page(name):
     html = page_template(name)
@@ -51,6 +63,7 @@ def test_local_page(name):
         # Dynamic labels such as camera provenance never appear in static HTML.
         if name == "studio":
             html += asset("studio.js")
+            html += asset("toolbox.js") + asset("tool-plan.js")
             messages = json.loads(asset("failure.en.json")) | messages
         keys = {
             json.loads(key)
@@ -141,7 +154,7 @@ def test_failed_run_retry_preserves_existing_outputs(tmp_path, monkeypatch):
     assert ui._retry_out(tmp_path, dict(operation="doctor", out="missing")) is None
 
 
-def test_studio_session_reports_and_request_validation(tmp_path):
+def test_studio_session_reports_and_request_validation(tmp_path, monkeypatch):
     from http.client import HTTPConnection
     from threading import Thread
     from sim2hand.ui import serve
@@ -174,6 +187,19 @@ def test_studio_session_reports_and_request_validation(tmp_path):
         }
         assert request("/api/status", "{}")[0] == 403
         assert request("/api/status", "{}", **headers)[0] == 200
+        opened = []
+
+        def monitor():
+            opened.append(True)
+            return {"started": True}
+
+        monkeypatch.setattr(state, "open_monitor", monitor)
+        assert request("/api/micrave", "{}")[0] == 403
+        assert request("/api/micrave", '{"program":"other"}', **headers)[0] == 400
+        assert not opened
+        status, payload, _ = request("/api/micrave", "{}", **headers)
+        assert status == 200 and json.loads(payload) == {"started": True}
+        assert opened == [True]
         for body in ("null", "[]", '{"x":1e999}', '{"x":NaN}', "[" * 12000):
             assert request("/api/status", body, **headers)[0] == 400
         token = "a" * 32
@@ -186,10 +212,29 @@ def test_studio_session_reports_and_request_validation(tmp_path):
         status, data, policy = request(route)
         assert status == 200 and data == b"original"
         assert "sandbox allow-scripts" in policy and "connect-src 'none'" in policy
+        assert "allow-downloads" not in policy
         path.write_bytes(b"modified")
         assert request(route)[0] == 404
         path.unlink()
         assert request(route)[0] == 404
+        from sim2hand.motion import path_page
+
+        canonical = path_page({"segments": [], "name": "a < b"}).encode()
+        for i, (body, allowed) in enumerate(
+            [
+                (canonical, True),
+                (canonical.replace(b"Motion", b"Other"), False),
+                (canonical.replace(b"\\u003c", b"<"), False),
+                (canonical + b"extra", False),
+            ]
+        ):
+            key = f"{i:032x}"
+            (path.parent / (key + ".html")).write_bytes(body)
+            state.register_report(key)
+            code, _, policy = request("/report/" + key)
+            assert code == 200
+            assert ("allow-downloads" in policy) == allowed
+            assert "allow-same-origin" not in policy and "connect-src 'none'" in policy
     finally:
         server.shutdown()
         server.server_close()

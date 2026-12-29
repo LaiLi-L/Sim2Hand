@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 from dataclasses import asdict
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -12,6 +13,7 @@ from uuid import uuid4
 
 from .adapters.isaac.desk import VERSION as DESK
 from .adapters.isaac.handover import DEMO_STEPS, PROFILE as PANDA
+from . import toolbox
 from .config import Config
 from .inspect import inspect, require
 from .storage import write_json
@@ -46,10 +48,55 @@ def child(root, name):
     return path
 
 
+_RUN_MARKERS = {"state": "manifest.json", "rgb": "render.json"}
+
+
+def source_entry(root, name):
+    """Allow the two recording folders made by examples, only as inputs."""
+    if not isinstance(name, str) or "/" not in name:
+        return child(root, name)
+    run, leaf = name.split("/", 1)
+    require(leaf in _RUN_MARKERS, "请选择工作区内的普通文件或目录")
+    parent = child(root, run)
+    path = child(parent, leaf)
+    marker = path / _RUN_MARKERS[leaf]
+    require(
+        marker.is_file() and marker.resolve() == marker,
+        "找不到源数据，请选择工作区中的轨迹",
+    )
+    return path
+
+
+def _entries(root):
+    """Discover flat recordings and example outputs without walking a project tree."""
+    for item in Path(root).iterdir():
+        try:
+            path = child(root, item.name)
+        except (ValueError, OSError, RuntimeError):
+            continue
+        yield item.name, path
+        if path.is_dir():
+            for leaf in _RUN_MARKERS:
+                name = item.name + "/" + leaf
+                try:
+                    if (path / leaf).is_dir():
+                        yield name, source_entry(root, name)
+                except (ValueError, OSError, RuntimeError):
+                    continue
+
+
 def _restorable(scene, runtime):
     from .adapters.isaac.bundle import PROFILE
     from .adapters.isaac.rigid import PROFILE as RIGID
 
+    if scene.get("backend") == "mujoco":
+        if scene.get("profile") != "mujoco_qpos_v1" or "integration" not in scene:
+            return False
+        try:
+            toolbox.native_model(scene, runtime)
+        except (ValueError, KeyError, TypeError):
+            return False
+        return True
     if scene.get("backend") != "isaac":
         return False
     if scene.get("profile") in (DESK, PANDA, PROFILE):
@@ -62,18 +109,44 @@ def _restorable(scene, runtime):
     )
 
 
+def _path_details(meta, runtime):
+    from .contacts import method
+
+    scene = meta["scene"]
+    targets = toolbox.trace_targets(scene, runtime)
+    contact = method(scene)
+    if contact == "sample" and not _restorable(scene, runtime):
+        contact = None
+    parts = [p["id"] for p in meta.get("segments", []) if p["samples"]]
+    if not parts:
+        return {}
+    details = {}
+    if targets or contact:
+        details["segments"] = parts
+    if targets:
+        details["targets"] = targets
+    if contact:
+        details["contact"] = contact
+    if targets.keys() & {"body", "site"}:
+        details["trace_views"] = [v["id"] for v in meta["scene"]["cameras"]]
+    return details
+
+
 def catalog(root, runtime=None):
     items = []
-    for path in Path(root).iterdir():
-        try:
-            path = child(root, path.name)
-        except (ValueError, OSError, RuntimeError):
-            continue
+    for name, path in _entries(root):
         kind = None
         details = {}
         if path.is_dir():
             if (path / "render.json").is_file():
                 kind = "rgb"
+                try:
+                    details.update(
+                        _path_details(toolbox.episode_meta(root, name), runtime)
+                    )
+                    details["streams"] = toolbox.rendered_cameras(path)
+                except (OSError, ValueError, AttributeError, KeyError, TypeError):
+                    pass
             elif (path / "compat.json").is_file():
                 kind = "compat"
             elif (path / "manifest.json").is_file():
@@ -82,12 +155,22 @@ def catalog(root, runtime=None):
                     if m.get("status") == "complete":
                         scene = m.get("scene", {})
                         kind = scene.get("backend", "episode")
-                        if kind == "isaac":
+                        if kind in ("isaac", "mujoco"):
                             if _restorable(scene, runtime):
                                 cameras = scene.get("cameras", [])
                                 Config().resolve(cameras)
                                 details = dict(
                                     profile=scene.get("profile"),
+                                    samples=m.get("samples"),
+                                    action_replay=kind != "mujoco"
+                                    or scene.get("controller") == "data.ctrl",
+                                    replayable=(
+                                        kind == "mujoco"
+                                        or (
+                                            scene.get("profile") in (DESK, PANDA)
+                                            and not scene.get("diagnostic")
+                                        )
+                                    ),
                                     mounts=scene.get("mounts", []),
                                     cameras=[
                                         {
@@ -107,18 +190,74 @@ def catalog(root, runtime=None):
                                         for c in cameras
                                     ],
                                 )
-                            else:
+                            elif kind == "isaac":
                                 kind = "custom"
+                        details.update(_path_details(m, runtime))
                 except (OSError, ValueError, AttributeError, KeyError, TypeError):
                     continue
             elif (path / "diagnosis.json").is_file():
                 kind = "diagnosis"
+            elif (path / "scene.json").is_file():
+                kind = "scene"
+                details["controls"] = (path / "controls.csv").is_file()
+                info = path / "scene.json"
+                if info.resolve() == info and info.stat().st_size < 2**20:
+                    try:
+                        entry = json.loads(info.read_bytes())
+                        if entry.get("backend") in ("mujoco", "isaac"):
+                            details.update(
+                                backend=entry["backend"],
+                                example=entry.get("source"),
+                                keyframe=entry.get("keyframe"),
+                            )
+                            if entry.get("source") == "mjcf":
+                                model = (runtime or {}).get("model")
+                                details["controls"] = bool(
+                                    details["controls"]
+                                    and model
+                                    and model["compiled"] == entry.get("model_sha256")
+                                )
+                    except (ValueError, AttributeError, OSError):
+                        continue
+            elif (path / "columns.json").is_file():
+                kind = "tables"
+                if (path / "trajectory.npz").is_file():
+                    details["window_file"] = name + "/trajectory.npz"
+            elif (path / "windows.json").is_file() and (path / "windows.npz").is_file():
+                kind = "windows"
+            elif (path / "transitions.npz").is_file() and not (
+                path / "state/manifest.json"
+            ).is_file():
+                kind = "tables"
+                details["window_file"] = name + "/transitions.npz"
+            elif (path / "trajectory.npz").is_file():
+                kind = "tables"
+                details["window_file"] = name + "/trajectory.npz"
+            elif (path / "frame.json").is_file() and (path / "frame.npz").is_file():
+                kind = "snapshot"
+            elif (path / "trace.json").is_file() and (path / "path.csv").is_file():
+                kind = "trace"
+            elif (path / "contacts.json").is_file() and (
+                path / "windows.csv"
+            ).is_file():
+                kind = "contacts"
+            elif any(
+                (path / f"{mode}-replay.json").is_file() for mode in ("state", "action")
+            ):
+                kind = "replay"
+        elif path.is_file() and path.suffix.lower() == ".csv":
+            kind = "csv"
         elif path.is_file() and path.suffix.lower() in (".h5", ".hdf5"):
             kind = "native"
+        elif path.is_file() and name in ("transitions.npz", "trajectory.npz"):
+            kind = "tables"
+            details["window_file"] = name
         if kind:
+            if name.endswith("/state") and (path.parent / "transitions.npz").is_file():
+                details["window_file"] = name.split("/")[0] + "/transitions.npz"
             items.append(
                 dict(
-                    name=path.name,
+                    name=name,
                     kind=kind,
                     mtime=int(path.stat().st_mtime),
                     **details,
@@ -166,11 +305,15 @@ def framing(request, root, *, runtime=None):
 
     recipe = plan(request["recipe"], root, runtime=runtime)["recipe"]
     require(recipe["operation"] == "render", "请选择状态源和独立的补图输出")
-    source = child(root, recipe["source"])
+    source = source_entry(root, recipe["source"])
     scene = metadata(source, verify=False)["scene"]
     views = _views(scene, recipe.get("view_changes", {}))
     match = [view for view in views if view["id"] == request["camera"]]
     require(len(match) == 1, "请检查修改的相机名称")
+    if "width" in recipe and request["camera"] in recipe["cameras"]:
+        from .render import select_views
+
+        match = select_views(match, width=recipe["width"])
     return preview(source, match[0])
 
 
@@ -179,6 +322,8 @@ def plan(recipe, root, *, runtime=None):
         isinstance(recipe, dict) and recipe.get("schema") == SCHEMA,
         "请选择 Sim2Hand v1 配置",
     )
+    if toolbox.handles(recipe):
+        return toolbox.plan(recipe, root, runtime)
     op = recipe.get("operation")
     require(op in ("collect", "render", "inspect", "doctor"), "未知操作")
     fields = {
@@ -193,6 +338,7 @@ def plan(recipe, root, *, runtime=None):
         "config",
         "cameras",
         "render_preset",
+        "finish",
         "probe",
         "save_preview",
         "budget",
@@ -216,6 +362,17 @@ def plan(recipe, root, *, runtime=None):
         "请先启用导出预检",
     )
     require(op == "render" or "render_preset" not in recipe, "仅在补图时设置渲染方式")
+    if "finish" in recipe:
+        require(
+            op == "collect"
+            and recipe.get("backend") == "isaac"
+            and recipe["finish"] in ("reuse", "parallel"),
+            "同步完成渲染仅适用于内置 Isaac 示例",
+        )
+    require(
+        op == "render" or "finish" in recipe or "cameras" not in recipe,
+        "请先选择 Compact 或 Batch",
+    )
     require(op == "render" or "view_changes" not in recipe, "仅在补图时修改镜头")
     require(
         (op == "doctor" and recipe.get("probe"))
@@ -247,9 +404,9 @@ def plan(recipe, root, *, runtime=None):
         r["out"] = out.name
     use_source = op in ("render", "inspect") or (op == "doctor" and "source" in recipe)
     if use_source:
-        src = child(root, recipe.get("source"))
+        src = source_entry(root, recipe.get("source"))
         require(src.exists(), "找不到源数据，请选择工作区中的轨迹")
-        r["source"] = src.name
+        r["source"] = recipe["source"]
         if recipe.get("export_check"):
             require(
                 not src.is_dir()
@@ -360,6 +517,22 @@ def plan(recipe, root, *, runtime=None):
                 cameras = training_views(variant, r["width"])
             r["config"] = asdict(cfg)
             extra = cfg.resolve(cameras)
+            if "finish" in recipe:
+                from .render import select_views
+
+                require(
+                    cfg.preset == "minimal"
+                    and cfg.preview_fps == 0
+                    and not recipe.get("save_preview")
+                    and not any(
+                        v["effective"] == "live" for v in extra["cameras"].values()
+                    ),
+                    "Compact 和 Batch 不能使用实时输入或预览，请改用常规采集或先调整相机用途",
+                )
+                requested = recipe.get("cameras", list(extra["cameras"]))
+                require(isinstance(requested, list) and requested, "请至少选择一台相机")
+                r["cameras"] = [c["id"] for c in select_views(cameras, requested)]
+                r["finish"] = recipe["finish"]
             from fractions import Fraction
 
             count = int(steps * Fraction(str(cfg.record_hz)) / 60)
@@ -393,10 +566,20 @@ def plan(recipe, root, *, runtime=None):
         Config().resolve(scene["cameras"])
         names = [c["id"] for c in scene["cameras"]]
         extra["profile"] = scene["profile"]
+        if scene["backend"] == "mujoco":
+            extra["backend"] = "mujoco"
+            bound = toolbox.native_model(scene, runtime)
+            if "example" in scene:
+                from .suites._restore import dependencies
+
+                extra["requirements"] = dependencies(scene, images=True)
+            if bound:
+                extra["model_sha256"] = bound["sha256"]
         requested = recipe.get("cameras", names)
         require(
             isinstance(requested, list)
             and requested
+            and all(isinstance(name, str) for name in requested)
             and len(set(requested)) == len(requested)
             and set(requested) <= set(names),
             "请选择有效的相机，至少保留一路",
@@ -404,15 +587,31 @@ def plan(recipe, root, *, runtime=None):
         r["cameras"] = requested
         if "render_preset" in recipe:
             require(
-                recipe["render_preset"] in ("serial", "reuse"),
-                "请选择逐路独立启动或复用渲染进程",
+                recipe["render_preset"] in ("serial", "reuse", "auto", "preview"),
+                "请选择渲染方式",
             )
             r["render_preset"] = recipe["render_preset"]
         changes = recipe.get("view_changes", {})
         views = _views(scene, changes)
+        from .render import resolve_preset, select_views
+
+        if "width" in recipe:
+            r["width"] = recipe["width"]
+            require(
+                type(r["width"]) is int and 32 <= r["width"] <= 4096,
+                "输出宽度须为 32 至 4096 像素",
+            )
+        selected = select_views(views, requested, r.get("width"))
+        extra["mode"] = resolve_preset(
+            r.get("render_preset", "serial"), selected, backend=scene["backend"]
+        )
+        if scene["backend"] == "mujoco":
+            from .mj.registry import check_views
+
+            check_views(views, scene["mounts"])
         if changes:
             r["view_changes"] = changes
-        extra["sizes"] = {c["id"]: c["resolution"] for c in views}
+        extra["sizes"] = {c["id"]: c["resolution"] for c in [*views, *selected]}
         extra.update(
             samples=m["samples"], images=m["samples"] * len(requested), cameras=names
         )
@@ -494,7 +693,7 @@ def plan(recipe, root, *, runtime=None):
     if "budget" in recipe:
         require(
             (op == "collect" and r["backend"] in ("isaac", "host"))
-            or op == "render"
+            or (op == "render" and extra.get("backend") != "mujoco")
             or r.get("probe"),
             "资源预留仅适用于 Isaac 任务",
         )
@@ -563,7 +762,13 @@ def terminal_command(data, root, runtime=None, *, powershell=os.name == "nt"):
             runtime["python"] = str(launcher)
     op = r["operation"]
     root = Path(root).resolve()
-    use_kit = op != "inspect" and r.get("backend", "isaac") in ("isaac", "host")
+    if toolbox.handles(r):
+        return toolbox.terminal(data, root, runtime, powershell=powershell)
+    use_kit = (
+        op != "inspect"
+        and data["plan"].get("backend") != "mujoco"
+        and r.get("backend", "isaac") in ("isaac", "host")
+    )
     flags, custom = runtime_flags(runtime) if use_kit else ([], {})
     needs_file = False
     if op == "collect" and r["backend"] == "host":
@@ -595,11 +800,17 @@ def terminal_command(data, root, runtime=None, *, powershell=os.name == "nt"):
                 if backend == "isaac"
                 else Config(preset="minimal", record_hz=20, preview_fps=0)
             )
-            if c.preset != defaults.preset or backend == "isaac":
+            if "finish" in r:
+                args.extend(
+                    ["--preset", "compact" if r["finish"] == "reuse" else "batch"]
+                )
+                for name in r["cameras"]:
+                    args.extend(["--camera", name])
+            elif c.preset != defaults.preset or backend == "isaac":
                 args.extend(["--preset", c.preset])
             if c.record_hz != defaults.record_hz:
                 args.extend(["--record-hz", c.record_hz])
-            if c.preview_fps != defaults.preview_fps:
+            if c.preview_fps != defaults.preview_fps and "finish" not in r:
                 args.extend(["--preview-fps", c.preview_fps])
             if backend == "isaac":
                 if r.get("save_preview"):
@@ -623,7 +834,7 @@ def terminal_command(data, root, runtime=None, *, powershell=os.name == "nt"):
                 args.extend(["--camera", name])
         needs_file = bool(r.get("view_changes"))
     elif op == "inspect":
-        report = root / ".s2h-reports" / (r["source"] + ".html")
+        report = root / ".s2h-reports" / (r["source"].replace("/", "-") + ".html")
         if r.get("export_check"):
             args = ["export", root / r["source"], "--check-only", "--html", report]
             if data["plan"]["state_only"]:
@@ -659,9 +870,12 @@ def terminal_command(data, root, runtime=None, *, powershell=os.name == "nt"):
     if data["plan"].get("profile") == "isaac_rigid_v1":
         custom["factory"] = runtime["factory"]
         flags.extend(["--restorer", runtime["factory"]["host"]])
+    if data["plan"].get("model_sha256"):
+        custom["model"] = runtime["model"]
+        flags.extend(["--model", runtime["model"]["path"]])
     if needs_file:
         args = ["launch", "sim2hand.json", "--root", root]
-    elif r.get("width", 320) != 320:
+    elif r.get("width", 320) != 320 or (op == "render" and "width" in r):
         args.extend(["--width", r["width"]])
 
     return dict(
@@ -671,6 +885,62 @@ def terminal_command(data, root, runtime=None, *, powershell=os.name == "nt"):
     )
 
 
+def _matching_preview(root, rgb):
+    """Find the original recording even if either folder was renamed."""
+    from .render import version_path
+
+    # The renderer copies the manifest verbatim. The player independently
+    # verifies the trajectory and each image.
+    expected = (version_path(rgb) / "episode/manifest.json").read_bytes()
+    for _, capture in _entries(root):
+        try:
+            manifest = capture / "manifest.json"
+            if (
+                manifest.is_file()
+                and manifest.resolve() == manifest
+                and manifest.stat().st_size == len(expected)
+                and manifest.read_bytes() == expected
+                and all(
+                    p.is_file() and p.resolve() == p
+                    for p in (
+                        capture / "trajectory.hdf5",
+                        capture / "capture.json",
+                        capture / "preview/index.json",
+                    )
+                )
+            ):
+                return capture
+        except (OSError, RuntimeError, ValueError):
+            continue
+    return None
+
+
+def _store_player(reports, html):
+    """Reuse identical players only after rebuilding the entire page from data."""
+    from .storage import digest
+
+    data = html.encode("utf-8")
+    checksum = sha256(data).hexdigest()
+    token = checksum[:32]
+    path = reports / (token + ".html")
+    try:
+        with path.open("xb") as f:
+            f.write(data)
+    except FileExistsError:
+        if (
+            path.is_file()
+            and path.resolve() == path
+            and path.stat().st_size == len(data)
+            and digest(path) == checksum
+        ):
+            return token
+        # Leave any unexpected file untouched and serve only the new player.
+        token = uuid4().hex
+        with (reports / (token + ".html")).open("xb") as f:
+            f.write(data)
+    return token
+
+
 def execute(recipe, root="runs", *, runtime=None, progress=lambda s: None):
     """Run one explicit job. No shell, package manager or background daemon."""
     root = Path(root).resolve()
@@ -678,16 +948,33 @@ def execute(recipe, root="runs", *, runtime=None, progress=lambda s: None):
     checked = plan(recipe, root, runtime=runtime)
     r = checked["recipe"]
     runtime = effective_runtime(r, runtime)
+    model = runtime.pop("model", None)
+    stage = runtime.pop("stage", None)
     binding = runtime.pop("binding", None)
     factory = runtime.pop("factory", None)
-    if checked["plan"].get("profile") == "isaac_rigid_v1":
+    if (
+        r["operation"] == "render"
+        and checked["plan"].get("profile") == "isaac_rigid_v1"
+    ):
         runtime["restorer"] = factory["host"]
     op = r["operation"]
     out = child(root, r["out"]) if r.get("out") else None
-    source = child(root, r["source"]) if r.get("source") else None
+    source = (
+        source_entry(root, r["source"])
+        if r.get("source") and not toolbox.handles(r)
+        else None
+    )
     begin = time.perf_counter()
     measurement = {}
-    if op == "collect":
+    if toolbox.handles(r):
+        data = toolbox.execute(
+            checked, root, dict(runtime, model=model, stage=stage), progress
+        )
+        if op not in ("collect", "controls"):
+            return data
+        measurement.update(data)
+        source = out
+    elif op == "collect":
         backend = r["backend"]
         if backend == "host":
             from .workflow import capture_host
@@ -711,6 +998,11 @@ def execute(recipe, root="runs", *, runtime=None, progress=lambda s: None):
                 variant=r["variant"],
                 width=r["width"],
                 save_preview=r.get("save_preview", False),
+                **(
+                    {"finish": r["finish"], "names": r["cameras"]}
+                    if "finish" in r
+                    else {}
+                ),
                 **runtime,
             )
             measurement = dict(
@@ -723,17 +1015,23 @@ def execute(recipe, root="runs", *, runtime=None, progress=lambda s: None):
 
             progress("在 MuJoCo 中运行双 Panda 控制器")
             demo(out, steps=r["steps"])
-        source = out
+        source = out / "rgb" if "finish" in r else out
     elif op == "render":
-        from .render import render
         from .episode import metadata
 
+        if checked["plan"].get("backend") == "mujoco":
+            from .mj import render
+
+            runtime = dict(model=toolbox.model_path(checked["plan"], dict(model=model)))
+        else:
+            from .render import render
         progress("预检场景和轨迹，逐路补图")
         result = render(
             source,
             out,
             names=r["cameras"],
             preset=r.get("render_preset", "serial"),
+            **({"width": r["width"]} if "width" in r else {}),
             cameras=_views(metadata(source, verify=False)["scene"], r["view_changes"])
             if "view_changes" in r
             else None,
@@ -796,26 +1094,42 @@ def execute(recipe, root="runs", *, runtime=None, progress=lambda s: None):
     reports.mkdir(exist_ok=True)
     write_report(source, result, reports / (token + ".html"))
     write_json(reports / (token + ".json"), result)
-    if op == "render" and set(r["cameras"]) == {"high", "left", "right"}:
-        capture = child(root, r["source"])
-        from .showcase import PREVIEW_LIMIT, showcase
+    if (
+        op in ("render", "inspect")
+        and not r.get("export_check")
+        and result.get("backend") == "isaac"
+        and result.get("profile") in (PANDA, DESK)
+        and result.get("render_id")
+        and set(result["cameras"]) == {"high", "left", "right"}
+    ):
+        from .showcase import PREVIEW_LIMIT, showcase_html
 
-        preview = (capture / "preview/index.json").is_file()
-        if preview and result["frames"] > PREVIEW_LIMIT:
-            measurement["playback_error"] = (
-                f"同步回放最多支持 {PREVIEW_LIMIT} 个样本，图像与报告已保留"
+        try:
+            capture = (
+                source_entry(root, r["source"])
+                if op == "render"
+                else _matching_preview(root, source)
             )
-        elif preview:
-            progress("制作同步回放")
-            player = uuid4().hex
-            try:
-                showcase(capture, out, reports / (player + ".html"))
-            except (ValueError, OSError, KeyError, TypeError) as exc:
-                # The optional viewport file may be missing or have a different
-                # render mode. Preserve the already validated training data.
-                measurement["playback_error"] = str(exc)
-            else:
-                measurement["playback"] = player
+            if capture and (capture / "preview/index.json").is_file():
+                require(
+                    result["frames"] <= PREVIEW_LIMIT,
+                    f"同步回放最多支持 {PREVIEW_LIMIT} 个样本，图像与报告已保留",
+                )
+                progress("制作同步回放")
+                measurement["playback"] = _store_player(
+                    reports, showcase_html(capture, source)
+                )
+        except (
+            ValueError,
+            OSError,
+            KeyError,
+            TypeError,
+            IndexError,
+            AttributeError,
+            RuntimeError,
+        ) as exc:
+            # Optional viewport data must not invalidate the RGB report.
+            measurement["playback_error"] = str(exc)
     summary = {
         k: result.get(k)
         for k in (
@@ -841,7 +1155,7 @@ def execute(recipe, root="runs", *, runtime=None, progress=lambda s: None):
         summary["export_check"] = result["export_check"]
     return dict(
         operation=op,
-        episode=source.name,
+        episode=source.relative_to(root).as_posix(),
         report=token,
         summary=summary,
         wall_s=time.perf_counter() - begin,

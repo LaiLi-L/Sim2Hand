@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN" data-live-language>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src data:;style-src 'unsafe-inline';script-src 'sha256-__SCRIPT_HASH__';base-uri 'none';form-action 'none'">
+  __FAVICON__<title>Sim2Hand · Contacts</title>
+  <style>__STYLE__</style>
+</head>
+<body>
+  <header><div class="row">
+    <div class="brand">__BRAND__<span class="sep"></span><h1>接触时间线</h1></div>
+    <div class="row">
+      <button id="goFrame" class="primary" hidden>__ICON_film__<span>定位视频帧</span></button>
+      <button id="language" type="button">EN</button>
+    </div>
+  </div></header>
+  <main>
+    <div class="row intro">
+      <div><span id="mode"></span><h2 id="title"></h2></div>
+      <div class="row sub">
+        <select id="task" aria-label="选择任务" hidden></select>
+        <label id="part"><span>回合</span> <select id="segment" aria-label="选择回合"></select></label>
+      </div>
+    </div>
+    <section aria-label="接触时间线">
+      <div class="row reading">
+        <div><small>仿真时间</small><strong id="clock"></strong></div>
+        <div><small>指令行</small><strong id="source"></strong></div>
+        <div><small id="measured"></small><strong id="value"></strong></div>
+        <div><small>本回合接触区间</small><strong id="spans"></strong></div>
+      </div>
+      <div class="row transport">
+        <div class="row steps">
+          <button id="prev" aria-label="上一处变化" title="上一处变化">__ICON_prev__</button>
+          <button id="next">__ICON_next__下一处变化</button>
+          <button id="peak">__ICON_pulse__峰值</button>
+        </div>
+        <div id="filter" hidden>
+          <input id="query" aria-label="按名称筛选" type="search" placeholder="按名称筛选">
+        </div>
+        <span id="nearest"></span>
+      </div>
+      <div class="timeline">
+        <div class="axis">
+          <small>接触对象</small>
+          <div><input id="scrub" type="range" aria-label="沿时间线移动" min="0" step="1" value="0"></div>
+        </div>
+        <div id="lanes"></div>
+        <p id="empty" hidden></p>
+        <div class="axis foot"><small id="total"></small><div class="row"><span id="start"></span><span id="end"></span></div></div>
+      </div>
+      <div id="detail" class="row">
+        <div><small id="spanLabel"></small><p id="window"></p></div>
+        <div id="maximum"><small>法向力峰值</small><p id="max"></p></div>
+      </div>
+    </section>
+    <p id="note"></p>
+    <p id="notice" hidden></p>
+  </main>
+  <script type="application/json" id="data">__CONTACTS__</script>
+  <script>__LOCALE__</script>
+</body>
+</html>

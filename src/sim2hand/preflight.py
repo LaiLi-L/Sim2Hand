@@ -164,7 +164,7 @@ def preflight(
     features=(),
     inputs=(),
 ):
-    """Check portable Isaac or state-only MuJoCo declarations without opening a host.
+    """Check portable Isaac or native MuJoCo declarations without opening a host.
 
     Pass the final mount names after aliasing. Omit mounts to leave them unchecked.
     The report contains requested and effective modes, never measured allocations.
@@ -173,9 +173,7 @@ def preflight(
     errors, warnings = result["errors"], result["warnings"]
     try:
         if backend not in ("isaac", "mujoco"):
-            raise ValueError(
-                "Choose isaac for portable capture or mujoco for state only"
-            )
+            raise ValueError("Choose isaac or mujoco")
         result["backend"] = backend
         if not isinstance(camera_specs, (list, tuple)):
             raise ValueError("Supply a list of camera declarations")
@@ -201,10 +199,8 @@ def preflight(
                     errors.append(
                         f"Unsupported or unknown portable feature {feature!r}. Check a custom restorer"
                     )
-        elif views:
-            errors.append(
-                "MuJoCoAdapter records state only. Use cameras=[] and keep RGB in your host"
-            )
+        elif len(views) > 16:
+            errors.append("Choose at most 16 cameras")
         if mounts is not None:
             if isinstance(mounts, str):
                 raise ValueError("Supply a list of mount names or a mapping")
@@ -236,26 +232,32 @@ def preflight(
             result["host_inputs"].append(name)
         elif decision["effective"] == "live":
             result["live_training"].append(name)
-        if backend == "isaac":
-            try:
-                _check_view(view, mounts, warnings)
-                json.dumps(view, allow_nan=False)
-                if "consumers" not in view and not (config.consumers or {}).get(name):
-                    warnings.append(
-                        f"{name}: assuming training only. Declare every online consumer before capture"
-                    )
-            except KeyError as exc:
-                errors.append(
-                    f"{name}: missing {exc}. Use pinhole() or an authored USD prim"
+        if backend == "mujoco":
+            if decision["effective"] != "deferred":
+                errors.append(f"{name}: keep live camera inputs in the MuJoCo host")
+            if "prim" in view:
+                errors.append(f"{name}: use a world or body pinhole camera for MuJoCo")
+        try:
+            _check_view(view, mounts, warnings)
+            if backend == "mujoco" and max(view["resolution"]) > 4096:
+                errors.append(f"{name}: choose a size up to 4096 pixels")
+            json.dumps(view, allow_nan=False)
+            if "consumers" not in view and not (config.consumers or {}).get(name):
+                warnings.append(
+                    f"{name}: assuming training only. Declare every online consumer before capture"
                 )
-            except (
-                ValueError,
-                TypeError,
-                OverflowError,
-                IndexError,
-                RecursionError,
-            ) as exc:
-                errors.append(f"{name}: {exc}")
+        except KeyError as exc:
+            errors.append(
+                f"{name}: missing {exc}. Use pinhole() or an authored USD prim"
+            )
+        except (
+            ValueError,
+            TypeError,
+            OverflowError,
+            IndexError,
+            RecursionError,
+        ) as exc:
+            errors.append(f"{name}: {exc}")
     if result["host_inputs"]:
         warnings.append(
             "Keep host inputs active at the required rate. Sim2Hand does not supply control images"

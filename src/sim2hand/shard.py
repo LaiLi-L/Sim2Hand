@@ -28,6 +28,9 @@ class Shards:
         self.columns = {}
         self.quality = job.get("quality", 90)
         self.rows = 0
+        self.buffers = {}
+        self.start = 0
+        self.batch_size = 64
         self.pending = False
 
     def __enter__(self):
@@ -62,6 +65,7 @@ class Shards:
             data["jpeg"] = encode(data.pop("rgb"), self.quality)
             if not self.rows:
                 self.columns[name] = {}
+                self.buffers[name] = {}
                 for key, value in data.items():
                     x = np.asarray(value)
                     if key == "jpeg":
@@ -80,6 +84,13 @@ class Shards:
                             dtype=x.dtype,
                             chunks=(128, *x.shape),
                         )
+                        # A host may reuse its arrays after append(). Copy only metadata,
+                        # and keep each column below a MiB even for optional large fields.
+                        count = min(64, max(1, 1048576 // max(x.nbytes, 1)))
+                        self.batch_size = min(self.batch_size, count)
+                        self.buffers[name][key] = np.empty(
+                            (count, *x.shape), dtype=x.dtype
+                        )
                     self.columns[name][key] = ds
             columns = self.columns[name]
             if columns.keys() != data.keys():
@@ -94,20 +105,35 @@ class Shards:
                         raise ValueError(
                             f"{name}/{key} shape or type changed at sample {sample_id}"
                         )
-                if self.rows >= len(ds):
-                    ds.resize(self.rows + 128, axis=0)
-                ds[self.rows] = value
+                if key == "jpeg":
+                    if self.rows % 64 == 0:
+                        ds.resize(self.rows + 64, axis=0)
+                    ds[self.rows] = value
+                else:
+                    self.buffers[name][key][self.rows - self.start] = value
         self.rows += 1
+        if self.rows - self.start == self.batch_size:
+            self._flush()
         self.pending = False
+
+    def _flush(self):
+        if self.rows > self.start:
+            for name, buffers in self.buffers.items():
+                for key, buffer in buffers.items():
+                    ds = self.columns[name][key]
+                    ds.resize(self.rows, axis=0)
+                    ds[self.start : self.rows] = buffer[: self.rows - self.start]
+            self.start = self.rows
 
     def __exit__(self, exc_type, exc, tb):
         try:
             if exc_type is None and not self.pending:
+                self._flush()
                 for columns in self.columns.values():
-                    for ds in columns.values():
-                        ds.resize(self.rows, axis=0)
+                    columns["jpeg"].resize(self.rows, axis=0)
                 for f in self.files.values():
                     f.attrs["complete"] = True
         finally:
+            self.buffers.clear()
             self.columns.clear()
             self.stack.close()

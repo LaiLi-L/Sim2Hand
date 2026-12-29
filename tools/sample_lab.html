@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';media-src 'self' file:;img-src data:;script-src 'sha256-__DIGEST__';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>Sim2Hand · 从视频帧到控制数据</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#13161b;font:16px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+:root{--blue:#164dca;--mute:#56606e;--hair:#dadddf}
+header{background:white;border-bottom:1px solid var(--hair)}header>div,main{width:min(1136px,90%);margin:auto}header>div,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header>div{height:70px;font-size:14px;color:var(--mute)}header svg{width:146px;height:auto}h1,h2,p,figure,dl,dd{margin:0}
+h1{font-size:clamp(31px,4.1vw,54px);letter-spacing:-.045em;font-weight:630;line-height:1.18;margin-bottom:20px}
+h2{font-size:clamp(22px,2vw,29px);font-weight:610;letter-spacing:-.025em}
+p{color:#4e5662;max-width:50em}small{font-size:14px;color:var(--mute)}
+main{padding:clamp(32px,5vw,76px) 0 63px}
+article{padding:clamp(24px,4vw,48px) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,54px);align-items:center}
+article+article{border-top:1px solid var(--hair)}section{min-width:0}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:4px}
+button,select,input{font:inherit;cursor:pointer}button,select{background:white;border:1px solid #cbd2da;color:inherit;font-weight:540;border-radius:26px;padding:6px 14px;font-size:14px}button:hover,select:hover{background:#e8edf5}
+.kicker{color:var(--blue);font-weight:560;font-size:14px;margin-bottom:6px}
+.links{display:flex;align-items:center;gap:15px 20px;flex-wrap:wrap;margin-top:21px;font-size:15px;font-weight:540}
+.primary{background:#171a1e;color:white;border-radius:40px;padding:10px 19px}.primary:hover{background:#303742;text-decoration:none}
+video{display:block;aspect-ratio:4/3;width:100%;object-fit:cover;background:#202733;max-height:365px}
+.media{border-radius:14px;overflow:hidden;background:#202733;position:relative}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px}
+figure{position:relative}
+figcaption{position:absolute;top:11px;left:12px;border-radius:7px;color:white;padding:3px 9px;background:#13181dc4;font-size:12px}
+.track{display:grid;grid-template-columns:auto minmax(50px,1fr) auto;gap:10px;align-items:center;margin-top:10px}
+.track input{width:100%;accent-color:var(--blue);margin:0;padding:10px 0}
+.track button{background:none;border:0;padding:3px 6px;font-size:22px;line-height:1.1}
+.control{font-size:14px}.control output{font-family:Consolas,monospace;white-space:nowrap;color:var(--mute)}
+h2+p{margin-top:10px}p+p{margin-top:12px}
+dl{margin:23px 0 19px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);padding:13px 0;gap:8px}
+dt{font-size:13px;color:var(--mute)}dd{font-size:clamp(18px,1.8vw,24px);letter-spacing:-.025em;font-weight:540}
+dd em{font-size:.65em;font-style:normal;color:var(--mute)}
+.notes{font-size:14px;color:var(--mute)}code,pre{font-family:Consolas,ui-monospace,monospace}code{overflow-wrap:anywhere;font-size:.95em}
+pre{background:#181d25;color:#e3eaf6;padding:22px 24px;font-size:14px;line-height:1.75;overflow:auto;border-radius:12px}
+footer{padding:clamp(20px,3vw,34px);background:white;border-radius:15px}
+footer p{margin:10px 0 15px}footer .links{margin-top:14px}
+@media(max-width:860px){article{grid-template-columns:minmax(0,1fr)}.media>video{max-height:400px;object-fit:contain}header>div{height:60px}header svg{width:123px}h1{margin-bottom:13px}}
+@media(max-width:480px){.control{gap:6px}.control output{font-size:12px}button,select{padding:6px 10px;font-size:13px}figcaption{left:6px;top:6px;padding:2px 6px;font-size:11px}p{font-size:15px}dl{gap:4px}dd{font-size:17px}dt{font-size:12px}.links{font-size:14px;gap:12px}.primary{padding:8px 13px}pre{font-size:12px;padding:16px}}
+#language{font-size:13px;min-width:50px;padding:4px 12px}html:lang(en) h2{line-height:1.24}html:lang(en) dd{font-size:clamp(17px,1.6vw,23px)}html:lang(en) h1{max-width:950px}pre{scrollbar-width:thin}
+@media(max-width:530px){header .row{gap:8px}header svg{width:107px}header>div{font-size:12px}html:lang(en) dd{font-size:16px}html:lang(en) dt{font-size:11px}html:lang(en) .control button{font-size:12px;padding:6px 8px}pre{white-space:pre;line-height:1.82;scrollbar-color:#8794a4 #242d3a}html:lang(en) .control{gap:5px}}
+[hidden]{display:none!important}
+#split section:first-child{background:white;border-radius:16px;padding:clamp(18px,2.1vw,28px)}
+#split .row{gap:12px}
+#split label{display:grid;gap:6px;font-size:14px;flex:1;min-width:72px}
+#split select{padding:7px 11px;width:100%;min-width:65px;font-size:16px}
+#split kbd{font:14px/1.5 Consolas,monospace}
+#wStep{width:100%;margin:10px 0 4px;accent-color:var(--blue)}
+#diagram{display:grid;gap:12px;margin:23px 0 14px}
+.strip{display:grid;grid-template-columns:repeat(50,1fr);height:24px;gap:1px;background:#edf0f4;border-radius:5px;overflow:hidden}
+.strip b{background:#2962e6}.strip:last-child b{background:#128179}
+#diagram .row{font-size:14px}
+#decision{font-size:14px;min-height:2.9em;color:var(--mute)}
+#split pre{padding:14px 17px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;margin-top:15px}
+#split dd{white-space:nowrap}
+#split .notes{margin-top:10px}
+#split .frameChoice{display:flex;align-items:center;gap:9px;margin-top:14px;line-height:1.4}
+#frameChoice{width:17px;height:17px;accent-color:var(--blue);flex-shrink:0}
+#split output{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header><div>__LOGO__<div class="row"><span>实操样本</span><button id="language" lang="en">EN</button></div></div></header>
+<main>
+<h1>从视频帧到控制数据</h1>
+<p>拖动滑块，把仿真画面与控制指令、关节状态和时间对齐。帧号和行号从 0 开始。</p>
+<article>
+<section>
+  <div class="media"><video id="tower" aria-label="双臂交接特写" src="handover/video/detail.mp4" muted playsinline preload="auto"></video></div>
+  <div class="track">
+    <button data-range="a" data-step="-1" aria-label="交接上一帧">←</button>
+    <input type="range" min="0" max="299" value="80" id="a" aria-label="交接画面">
+    <button data-range="a" data-step="1" aria-label="交接下一帧">→</button>
+  </div>
+  <div class="row control"><output id="aTick"></output><button data-go="a" data-index="80">回到共同抓握</button></div>
+</section>
+<section>
+<div class="kicker">Isaac Sim　/　双 Panda</div>
+<h2>哪条指令对应这一帧？</h2>
+<p>两只夹爪交接橙色工件，再叠放青色工件。控制频率为 60 Hz，物理频率为 120 Hz，两个相机各以 15 Hz 保存画面。</p>
+<dl>
+<div><dt>控制行</dt><dd id="cmd"></dd></div>
+<div><dt>仿真时间</dt><dd><span id="time"></span> <em>s</em></dd></div>
+<div><dt>橙色工件接触</dt><dd id="hands"></dd></div>
+</dl>
+<p class="notes">从第 80 帧开始，观察左夹爪何时松开。接触状态取该控制行结束时的四个手指通道。打开时间线，查看两次采样之间的变化。</p>
+<div class="links"><a class="primary" id="aFilm" href="handover/video/index.html#zh/80">双机位回放 ↗</a><a href="handover/contacts/index.html#zh">接触时间线</a><a id="aPath" href="handover/path/index.html#zh/80">工件轨迹</a></div>
+</section>
+</article>
+<article>
+<section>
+  <div class="media split">
+    <figure><video id="first" aria-label="第一个回合" src="reacher/video/top.part-000000.mp4" muted playsinline preload="auto"></video><figcaption>回合 0</figcaption></figure>
+    <figure><video id="second" aria-label="第二个回合" src="reacher/video/top.part-000001.mp4" muted playsinline preload="auto"></video><figcaption>回合 1</figcaption></figure>
+  </div>
+  <div class="track">
+    <button data-range="b" data-step="-1" aria-label="触达上一帧">←</button>
+    <input type="range" min="0" max="49" value="18" id="b" aria-label="对照回合内帧号">
+    <button data-range="b" data-step="1" aria-label="触达下一帧">→</button>
+  </div>
+  <div class="row control"><output id="bTick"></output><button data-go="b" data-index="18">定位最大间距</button></div>
+</section>
+<section>
+<div class="kicker">MuJoCo　/　Gymnasium Reacher-v5</div>
+<h2>两次伸手何时相距最远？</h2>
+<p>同一个控制器依次触达四个目标，每回合 50 步。这里从首帧开始同步播放前两个回合。</p>
+<dl>
+<div><dt>全局帧号</dt><dd id="ids"></dd></div>
+<div><dt>经过时间</dt><dd><span id="elapsed"></span> <em>s</em></dd></div>
+<div><dt>指尖间距</dt><dd><span id="gap"></span> <em>mm</em></dd></div>
+</dl>
+<p class="notes">这个间距比较两个回合中的指尖位置。打开轨迹，选择「对照回合 1」导出每对采样点的坐标差。</p>
+<div class="links"><a class="primary" id="bFilm" href="reacher/video/index.html#zh/18">四回合回放 ↗</a><a id="bPath" href="reacher/path/index.html#zh/18">对照轨迹</a><a href="reacher/transitions.npz" download>交互数据 NPZ</a></div>
+</section>
+</article>
+<article id="split">
+<section>
+  <div class="row">
+    <label><span>观测步数</span><select id="history"><option>1</option><option selected>3</option><option>5</option><option>10</option></select></label>
+    <label><span>预测步数</span><select id="horizon"><option>1</option><option>4</option><option selected>8</option><option>16</option></select></label>
+    <label><span>验证回合</span><select id="holdout"><option>0</option><option>1</option><option>2</option><option selected>3</option></select></label>
+  </div>
+  <label class="frameChoice"><input id="frameChoice" type="checkbox"><span>仅使用含完整历史图像的窗口</span></label>
+  <div id="diagram">
+    <div class="row"><span>观测行</span><kbd id="observations"></kbd></div>
+    <div class="strip"><b id="observed"></b></div>
+    <div class="row"><span>动作行</span><kbd id="actions"></kbd></div>
+    <div class="strip"><b id="predicted"></b></div>
+  </div>
+  <input type="range" min="0" max="163" value="0" id="wStep" aria-label="训练窗口编号">
+  <div class="row control"><output id="wLabel" for="wStep"></output><button id="toEval">定位验证集</button></div>
+  <p id="decision"></p>
+  <div class="links"><a id="windowClip" href="reacher/video/index.html#zh/1">查看输入帧 ↗</a><a id="reachDownload" href="reacher/windows/windows.npz" download>Reacher 3 × 8</a><a id="armDownload" href="handover/windows/windows.npz" download>Panda 3 × 8</a></div>
+</section>
+<section>
+<div class="kicker">Reacher-v5　/　Policy</div>
+<h2>哪些动作可以作为预测目标？</h2>
+<p>观测截至第 t 步执行前，预测从第 t 步开始。两个色条代表同一回合的 50 步。拖动滑块经过回合边界，观察窗口如何跳到下一轮。</p>
+<dl>
+<div><dt>总窗口</dt><dd id="wCount"></dd></div>
+<div><dt>训练集</dt><dd id="wTrain"></dd></div>
+<div><dt>验证集</dt><dd id="wEval"></dd></div>
+</dl>
+<p class="notes">附带的 Reacher NPZ 使用 3 步观测、8 步动作，留出第 3 回合。调整参数后，在样本根目录运行下面的命令，生成自己的切分。</p>
+<pre id="buildWindow"></pre>
+</section>
+</article>
+<footer>
+<h2>用 Python 复算</h2>
+<p>在本页所在目录打开终端，运行 <code>python read_samples.py</code>。只需 NumPy。脚本检查数据文件、对齐两组采样与动作，并计算接触区间、每回合累计奖励和指尖最大间距。</p>
+<pre>import numpy as np
+
+path = "handover/video/trajectory.npz"
+with np.load(path, allow_pickle=False) as data:
+    row = data["samples_source"][80]
+    print(row, data["commands_action"][row])
+    print(data["samples_q"][80])</pre>
+<p class="notes">每个任务的 <code>state/</code> 里都有可供 Sim2Hand 读取的原始状态。<code>video/</code> 保存 MP4、NPZ 和字段说明。Reacher 的 <code>transitions.npz</code> 还包含策略交互时的观测、动作、奖励和下一步观测。</p>
+<div class="links"><a href="read_samples.py">读取脚本</a><a href="handover/video/columns.json">双臂字段</a><a href="reacher/video/columns.json">Reacher 字段</a><a href="SHA256SUMS" download>校验清单</a></div>
+</footer>
+</main>
+<script>
+"use strict";
+const sample=__DATA__;
+const $=id=>document.getElementById(id);
+const words={"仅使用含完整历史图像的窗口":"Use windows with complete image histories","Sim2Hand · 从视频帧到控制数据":"Sim2Hand · From frames to actions","实操样本":"Sample data","从视频帧到控制数据":"From video frames to control data","拖动滑块，把仿真画面与控制指令、关节状态和时间对齐。帧号和行号从 0 开始。":"Scrub two recordings to match a frame with its joint states, simulation time and control input. Frame and row numbers start at zero.","双臂交接特写":"A close view of a two-arm handover","交接画面":"Handover sample","交接上一帧":"Previous handover frame","交接下一帧":"Next handover frame","回到共同抓握":"Shared grasp","Isaac Sim　/　双 Panda":"Isaac Sim　/　Dual Panda","哪条指令对应这一帧？":"Which command produced this frame?","两只夹爪交接橙色工件，再叠放青色工件。控制频率为 60 Hz，物理频率为 120 Hz，两个相机各以 15 Hz 保存画面。":"Two arms pass the orange bar and stack a teal bar on top. The controller runs at 60 Hz, physics at 120 Hz and both cameras at 15 Hz.","控制行":"Command row","仿真时间":"Sim time","橙色工件接触":"Bar contact","从第 80 帧开始，观察左夹爪何时松开。接触状态取该控制行结束时的四个手指通道。打开时间线，查看两次采样之间的变化。":"Start at frame 80 and watch the left gripper release. The readout uses four finger contacts at the end of the command. Open the timeline to see what happens between frames.","双机位回放 ↗":"Both views ↗","接触时间线":"Contact timeline","工件轨迹":"Bar path","第一个回合":"First episode","第二个回合":"Second episode","回合 0":"Episode 0","回合 1":"Episode 1","触达上一帧":"Previous reach frame","触达下一帧":"Next reach frame","对照回合内帧号":"Frame within each episode","定位最大间距":"Peak gap","两次伸手何时相距最远？":"When do the paths diverge most?","同一个控制器依次触达四个目标，每回合 50 步。这里从首帧开始同步播放前两个回合。":"One controller reaches for four targets in four 50-step episodes. The first two runs are aligned by elapsed time from their first samples.","全局帧号":"Frame IDs","经过时间":"Elapsed","指尖间距":"Fingertip gap","这个间距比较两个回合中的指尖位置。打开轨迹，选择「对照回合 1」导出每对采样点的坐标差。":"The gap measures the distance between the two fingertip positions. Open the paths and select episode 1 under Compare with to export the paired differences.","四回合回放 ↗":"All episodes ↗","对照轨迹":"Compare paths","交互数据 NPZ":"Transitions (NPZ)","用 Python 复算":"Reproduce the numbers in Python","在本页所在目录打开终端，运行":"Open a terminal in this folder and run","。只需 NumPy。脚本检查数据文件、对齐两组采样与动作，并计算接触区间、每回合累计奖励和指尖最大间距。":". NumPy is the only dependency. The script verifies file integrity, pairs recorded samples with actions and reports contact windows, episode returns and maximum fingertip separation.","每个任务的":"Each task keeps a Sim2Hand recording under","里都有可供 Sim2Hand 读取的原始状态。":". The ","保存 MP4、NPZ 和字段说明。Reacher 的":"folder contains MP4 files, NPZ arrays and a column guide. Reacher also includes","还包含策略交互时的观测、动作、奖励和下一步观测。":"with observations, actions, rewards and next observations.","读取脚本":"Python script","双臂字段":"Handover columns","Reacher 字段":"Reacher columns","校验清单":"Checksums"};
+Object.assign(words,{
+  "观测步数":"History","预测步数":"Horizon","验证回合":"Holdout","观测行":"Observation rows",
+  "动作行":"Action rows","训练窗口编号":"Window index","定位验证集":"Find holdout",
+  "查看输入帧 ↗":"View input frame ↗","哪些动作可以作为预测目标？":"Which actions should the policy predict?",
+  "观测截至第 t 步执行前，预测从第 t 步开始。两个色条代表同一回合的 50 步。拖动滑块经过回合边界，观察窗口如何跳到下一轮。":"Inputs stop just before action t. Targets begin at t. Each bar covers the same 50-step episode. Drag across a reset to see the window jump to the next episode.",
+  "总窗口":"Windows","训练集":"Training","验证集":"Evaluation",
+  "附带的 Reacher NPZ 使用 3 步观测、8 步动作，留出第 3 回合。调整参数后，在样本根目录运行下面的命令，生成自己的切分。":"The Reacher NPZ contains 3 observations and 8 actions per window, with episode 3 held out. Adjust the settings and run this command in the sample folder to build your own split."
+});
+let english=location.hash==="#en" || (location.hash!=="#zh"&&!navigator.language.toLowerCase().startsWith("zh"));
+const labels=[];
+const walk=document.createTreeWalker(document.documentElement,NodeFilter.SHOW_TEXT);
+for(let node=walk.nextNode();node;node=walk.nextNode()){
+  if(node.parentElement.matches("script,style"))continue;
+  const raw=node.nodeValue, key=raw.trim();
+  if(Object.hasOwn(words,key)){
+    const translated=raw.replace(key,words[key]);
+    labels.push(()=>{node.nodeValue=english?translated:raw;});
+  }
+}
+for(const e of document.querySelectorAll("[aria-label]")){
+  const key=e.getAttribute("aria-label");
+  if(Object.hasOwn(words,key))labels.push(()=>e.setAttribute("aria-label",english?words[key]:key));
+}
+function language(){
+  document.documentElement.lang=english?"en":"zh-CN";
+  $("language").textContent=english?"中文":"EN";
+  $("language").lang=english?"zh-CN":"en";
+  for(const refresh of labels)refresh();
+  document.querySelector('a[href^="handover/contacts/"]').setAttribute("href","handover/contacts/index.html#"+(english?"en":"zh"));
+  update("a");update("b");updateWindow();
+}
+$("language").onclick=()=>{english=!english;language();};
+function positionLink(id,at){
+  const a=$(id);
+  a.setAttribute("href",a.getAttribute("href").split("#")[0]+"#"+(english?"en/":"zh/")+at);
+}
+function show(id,index,hz) {
+  const v=$(id);
+  const refresh=()=>{ v.currentTime=(index+.12)/hz; };
+  if(v.readyState>0)refresh();else v.onloadedmetadata=refresh;
+}
+function update(key) {
+  const index=Number($(key).value);
+  if(key==="a"){
+    const [row,time,left,right]=sample.arm[index];
+    show("tower",index,15);
+    $("cmd").textContent=row;
+    $("time").textContent=time.toFixed(4);
+    $("hands").textContent=(english?["None","Left","Right","Both"]:["无","左侧","右侧","双侧"])[left+2*right];
+    $("aTick").textContent=english?"Frame "+index+" · 15 Hz":"第 "+index+" 帧　/　15 Hz";
+    positionLink("aFilm",index);positionLink("aPath",index);
+  } else {
+    const [i,j,t,g]=sample.reach[index];
+    show("first",index,50);show("second",index,50);
+    $("bTick").textContent=english?"Step "+index+" · 50 Hz":"第 "+index+" 步　/　50 Hz";
+    $("ids").textContent=i+" · "+j;
+    $("elapsed").textContent=t.toFixed(2);$("gap").textContent=g.toFixed(2);
+    positionLink("bFilm",i);positionLink("bPath",i);
+  }
+}
+function updateWindow(){
+  const h=Number($("history").value), n=Number($("horizon").value), holdout=Number($("holdout").value);
+  const images=$("frameChoice").checked;
+  const set=images?"vision":"windows";
+  $("reachDownload").href="reacher/"+set+"/windows.npz";
+  $("armDownload").href="handover/"+set+"/windows.npz";
+  const count=50-h-n+2-Number(images);
+  $("wStep").max=4*count-1;
+  const k=Number($("wStep").value), episode=Math.floor(k/count), offset=k%count;
+  const start=episode*50+offset+Number(images), t=start+h-1, step=t%50;
+  const evaluation=episode===holdout;
+  const label=english?(evaluation?"Evaluation":"Training"):(evaluation?"验证":"训练");
+  $("wCount").textContent=count*4;
+  $("wEval").textContent=count;
+  $("wTrain").textContent=count*3;
+  $("observations").textContent=start+" – "+t;
+  $("actions").textContent=t+" – "+(t+n-1);
+  $("observed").style.gridColumn=(1+start%50)+" / span "+h;
+  $("predicted").style.gridColumn=(1+step)+" / span "+n;
+  $("wLabel").textContent=label+(english?" · Ep. ":" · 回合 ")+episode+" · t = "+step;
+  $("wStep").setAttribute("aria-valuetext",$("wLabel").textContent);
+  const first=sample.actions[t].map(x=>x.toFixed(3)).join(", ");
+  const last=step>0?(english?"Input frame ":"输入帧 ")+(t-1):(english?"Initial state":"回合初始状态");
+  $("decision").textContent=last+(english?". First action [":"，首个动作 [")+first+"]";
+  $("windowClip").hidden=step===0;
+  if(step>0)positionLink("windowClip",t-1);
+  $("toEval").onclick=()=>{$("wStep").value=holdout*count;updateWindow();};
+  $("buildWindow").textContent="s2h windows reacher/transitions.npz --history "+h+" --horizon "+n+
+      " --holdout "+holdout+" --frames reacher/state"+(images?" --image-history":"")+
+      " --out split-"+h+"-"+n+"-"+holdout+(images?"-vision":"");
+}
+for(const id of ["history","horizon","holdout","wStep","frameChoice"])$(id).oninput=updateWindow;
+for(const k of ["a","b"])$(k).oninput=()=>update(k);
+language();
+for(const button of document.querySelectorAll("[data-go]"))button.onclick=()=>{
+  const key=button.dataset.go;$(key).value=button.dataset.index;update(key);
+};
+for(const button of document.querySelectorAll("[data-step]"))button.onclick=()=>{
+  const key=button.dataset.range;$(key).value=Number($(key).value)+Number(button.dataset.step);update(key);
+};
+</script>
+</body>
+</html>

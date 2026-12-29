@@ -87,7 +87,7 @@ def _rigid_paths(stage):
 
 
 class _ObservedBody:
-    """Read an existing PhysX body without adding it to the host scene."""
+    """Access an existing PhysX body without adding it to the host scene."""
 
     def __init__(self, world, path):
         self.prim_path = path
@@ -97,6 +97,13 @@ class _ObservedBody:
     def get_world_pose(self):
         p = as_numpy(self.view.get_transforms())[0]
         return p[:3], p[[6, 3, 4, 5]]
+
+    def set_world_pose(self, position, orientation):
+        """Only used by explicit replay. PhysX expects xyzw, recordings use wxyz."""
+        transform = np.empty((1, 7), dtype=np.float32)
+        transform[0, :3] = position
+        transform[0, 3:] = np.asarray(orientation)[[1, 2, 3, 0]]
+        self.view.set_transforms(transform, np.zeros(1, dtype=np.int32))
 
 
 def _observed_bodies(world, paths):

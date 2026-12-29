@@ -1,0 +1,96 @@
+{
+  "Reacher-v5": {
+    "task": "Reacher-v5",
+    "gymnasium": "1.4.0",
+    "mujoco": "4.2.0",
+    "episodes": [
+      {
+        "seed": 1,
+        "controls": 50,
+        "distance_m": 0.00011303407451977696,
+        "reached": true
+      },
+      {
+        "seed": 2,
+        "controls": 50,
+        "distance_m": 8.035425432219923e-05,
+        "reached": true
+      },
+      {
+        "seed": 3,
+        "controls": 50,
+        "distance_m": 0.00015846282750838276,
+        "reached": true
+      },
+      {
+        "seed": 4,
+        "controls": 50,
+        "distance_m": 8.735042784665262e-05,
+        "reached": true
+      }
+    ],
+    "controls": 200,
+    "samples": 200,
+    "record_hz": 50,
+    "cameras": [
+      "top",
+      "detail"
+    ],
+    "max_abs_qpos_error": 0.0,
+    "reached": true,
+    "width": 960,
+    "trace": "fingertip",
+    "tail": 50
+  },
+  "Swimmer-v5": {
+    "task": "Swimmer-v5",
+    "gymnasium": "1.4.0",
+    "mujoco": "4.2.0",
+    "episodes": [
+      {
+        "seed": 1,
+        "controls": 125,
+        "forward_m": 1.1428822466463486,
+        "reached": true
+      }
+    ],
+    "controls": 125,
+    "samples": 125,
+    "record_hz": 25,
+    "cameras": [
+      "overview",
+      "track"
+    ],
+    "max_abs_qpos_error": 0.0,
+    "reached": true,
+    "width": 960,
+    "trace": "torso",
+    "tail": 52
+  },
+  "InvertedDoublePendulum-v5": {
+    "task": "InvertedDoublePendulum-v5",
+    "gymnasium": "1.4.0",
+    "mujoco": "4.2.0",
+    "episodes": [
+      {
+        "seed": 1,
+        "controls": 100,
+        "cart_range_m": 0.757934409201856,
+        "final_peak_rad": 0.01715199026762845,
+        "reached": true
+      }
+    ],
+    "controls": 100,
+    "samples": 100,
+    "record_hz": 20,
+    "cameras": [
+      "front",
+      "detail"
+    ],
+    "max_abs_qpos_error": 0.0,
+    "reached": true,
+    "width": 960,
+    "trace": "tip",
+    "tail": 36
+  }
+}

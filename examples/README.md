@@ -1,15 +1,23 @@
 # Examples
 
-Run commands from the repository root after [installation](../README.md#quick-start). The Chinese [integration guide](../docs/integration.md) covers camera conventions, input devices and the two historical formats.
+Run commands from the repository root after [installation](../README.md#quick-start). The Chinese [integration guide](../docs/integration.md) covers camera conventions, input devices and the file formats for both Panda and Cobot.
 
 | Start here | Entry point | What to look for |
 |---|---|---|
 | Start outside this repository | `s2h init --out quickstart` · [Preflight](../docs/preflight.md) | Generate an Isaac Sim pusher and a MuJoCo arm. Check camera declarations without starting Kit. |
-| Explore four tasks | [Offline demos](https://github.com/LaiLi-L/Sim2Hand/releases/download/v1.2.0/Sim2Hand-1.2.0-demo.html) | Open the downloaded HTML. Select any clip to enlarge it or use **Inspect handover** to step through the synchronized cameras. |
+| Explore the tasks | [Project page](../docs/index.html) · [Downloads](https://github.com/LaiLi-L/Sim2Hand/releases) | Open the HTML locally, pick a task and change cameras at the same point in the motion. |
+| Run an optional environment | `s2h example --all` · [Controllers](../src/sim2hand/suites) | Choose a seed, save a view and inspect the resulting transitions, replay checks and 3D path. |
+| Run a native task | [Twelve MuJoCo tasks](../docs/toolkit.md#tasks) | Preview a model, edit actuator inputs, record and compare the replay. |
+| Plot a body path | [Motion trails](../docs/toolkit.md#motion-trails) | Export world coordinates and plot the sampled trajectory in a chosen camera. |
+| Record an RL rollout | [Gymnasium](mujoco/gym_tasks.py) · [Installation and usage](../docs/toolkit.md#gymnasium) | Collect four Reacher episodes, balance a double pendulum or drive a swimmer. Match each observation and reward to its command. |
+| Inspect a Control Suite episode | [Four controllers](mujoco/control.py) · [Read the time steps](../docs/toolkit.md#deepmind-control-suite) | Catch a ball, spin a rotor, run or swim. Check a new rollout against the saved observations, rewards and discounts. |
+| Record a goal-conditioned policy | [Fetch and Shadow Hand](mujoco/robotics.py) · [Gymnasium Robotics](../docs/toolkit.md#gymnasium-robotics) | Capture 3D goals, actions and rewards, then replay them in a fresh environment. |
+| Compare feedback policies | [Host loop](mujoco/feedback.py) · [Controller examples](../docs/toolkit.md#feedback-control) | Steer a rover, fly a quadrotor, move a suspended load, swing up a pendulum or follow a circular path. |
+| Stack two bars | [Dual-arm task](../docs/toolkit.md#dual-arm-tasks) · [Score a recording](isaac/tower.py) | Check shared grasp, center alignment, release and stability in Isaac Sim. |
 | Attach to MuJoCo | [Native MjModel and MjData](mujoco/native.py) | Record two independent tracking trials with the MuJoCo Python package. |
-| Record a MuJoCo task | [Stack, lift and sort](mujoco/gallery.py) | Run scripted Panda controllers at 20 Hz and render from the recorded joint and object positions. |
+| Record a Panda task | [Studio and CLI](../docs/toolkit.md#robosuite) · [Gallery script](mujoco/gallery.py) | Stack blocks, lift a pot or sort a can at 20 Hz. Try `s2h example Stack --camera wrist`. |
 | Run the Isaac handover | [Panda scene and protocol](../docs/handover.md) | Two articulated arms, two free parts, one overhead and two wrist cameras. |
-| Try the local UI | `s2h ui` | Choose CPU, then inspect the measured state, command and timing. |
+| Try the local UI | `s2h ui` | Select a simulator and an example or use **CPU quickstart** for a synthetic trajectory. |
 | Add capture to your loop | [Minimal diff](isaac/attach.diff) · [Full script](isaac/host.py) | The host advances physics. Keep any cameras used by the policy, operator or task live. |
 | Record a portable scene | [Panda](isaac/portable.py) · [USD cameras and resets](isaac/usd_cameras.py) | Keep the existing loop and render from a saved rigid scene. |
 | Split the training cameras | [Mixed capture](isaac/mixed.py) | Reuse the live image files and render the remaining views offline. |
@@ -29,24 +37,35 @@ The slider is a synthetic host. It needs no Isaac installation. For the two-arm 
 
 ## Record the MuJoCo examples
 
+Install `python -m pip install ".[mujoco]"` from the source directory. To see a working camera pipeline, run
+
+```bash
+s2h scene --backend mujoco --task catch --preview --out runs/ramps
+s2h demo --backend mujoco --task catch --out runs/catch
+s2h render runs/catch --camera overview --camera basket --out runs/catch-rgb
+s2h inspect runs/catch-rgb --html runs/catch.html
+```
+
+The moving tray catches three balls. [Edit the command table](../docs/toolkit.md#mujoco), [record a custom model](../docs/toolkit.md#your-own-mjcf) or [attach to a loop](../docs/toolkit.md#existing-control-loop).
+
 For a dynamics check using the native MuJoCo API, install the optional engine into your project environment and run the [cart and pendulum script](mujoco/native.py). No viewer, external models or rendering device are required.
 
 ```bash
-python -m pip install "mujoco==3.2.3"
 python examples/mujoco/native.py --out runs/cart
 s2h validate runs/cart --html runs/cart.html
 ```
 
-`MuJoCoAdapter(model, data, control_hz=20)` reads native `qpos` and `qvel`. The host submits the actuator targets at each boundary and calls `mj_step`. The example executes 25 physics steps per command and begins a new segment after `mj_resetData`. Expect 80 controls and 80 samples. In a [LeRobot environment](../docs/integration.md#学习接口), `s2h export runs/cart --state-only --out runs/cart-data` produces two episodes of 39 labelled rows. The attachment never opens a viewer. The following Panda examples use robosuite and a separate rendering path.
+`MuJoCoAdapter(model, data, control_hz=20)` reads native `qpos` and `qvel`. The host submits the actuator targets at each boundary and calls `mj_step`. The example executes 25 physics steps per command and begins a new segment after `mj_resetData`. Expect 80 controls and 80 samples. In a [LeRobot environment](../docs/integration.md#学习接口), `s2h export runs/cart --state-only --out runs/cart-data` produces two episodes of 39 labelled rows. The attachment never opens a viewer. The Panda examples below use the same recorder and camera tools with robosuite controllers.
 
-In an environment with Sim2Hand, robosuite 1.5.1, MuJoCo 3.2.3, Pillow and FFmpeg with H.264 encoding, run the following from the repository root. The renderer needs an OpenGL context.
+For the Panda videos, use a fresh Python 3.11 environment with OpenGL. Omit `video` if you already have FFmpeg with H.264 support on PATH.
 
 ```bash
+python -m pip install ".[images,video]" "robosuite==1.5.1" "mujoco==3.2.3" "numpy<2"
 python examples/mujoco/gallery.py --out runs/gallery
-s2h inspect runs/gallery/Stack --html runs/gallery/stack.html
+s2h inspect runs/gallery/Stack/state --html runs/gallery/stack.html
 ```
 
-The script creates a new directory for three recordings, their MP4s and `tasks.json`. Each task uses a fixed initial layout and scripted control. The script checks robosuite success for the final ten control steps and compares every saved `qpos` with the host before rendering. [Recorded checks](../docs/media/tasks.json) cover one demonstration per task. The [Isaac memory study](../docs/handover.md#measured-results) uses its own protocol.
+To record a single task, pass `--task Stack`, `--task TwoArmLift` or `--task PickPlaceCan`. Open `Stack/contacts/index.html` to see when the fingers close on the block. Each task also includes its recording under `state/`, a 3D path, and two MP4s (overview and wrist) at the gallery root. `tasks.json` links each pair to its source by SHA-256 and includes replay errors, success frames and contact counts. [Recorded checks](../docs/media/tasks.json) cover one demonstration per task.
 
 ## Record a scene with two authored cameras
 

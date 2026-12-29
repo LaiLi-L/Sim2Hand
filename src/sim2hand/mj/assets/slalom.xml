@@ -1,0 +1,135 @@
+<mujoco model="Sim2Hand slalom">
+  <compiler angle="radian"/>
+  <option timestep=".002" integrator="implicitfast" cone="elliptic"/>
+  <visual>
+    <rgba haze=".06 .081 .112 1"/>
+    <quality shadowsize="2048" offsamples="4" numslices="48" numstacks="20"/>
+    <map znear=".005" zfar="12" shadowclip=".72"/>
+    <headlight ambient=".36 .38 .41" diffuse=".32 .32 .33" specular=".14 .14 .16"/>
+  </visual>
+  <default>
+    <geom type="box" friction=".8 .002 .0001"/>
+    <default class="trim">
+      <geom contype="0" conaffinity="0" density="0"/>
+    </default>
+  </default>
+  <asset>
+    <texture type="skybox" builtin="gradient" width="128" height="128" rgb1=".19 .24 .31" rgb2=".06 .08 .11"/>
+    <material name="ink" rgba=".055 .075 .105 1" specular=".22"/>
+    <material name="graphite" rgba=".13 .18 .235 1" specular=".25"/>
+    <material name="steel" rgba=".48 .57 .67 1" specular=".51"/>
+    <material name="enamel" rgba=".885 .91 .935 1" specular=".32"/>
+    <material name="cobalt" rgba=".042 .267 .88 1" specular=".38"/>
+    <material name="tangerine" rgba="1 .35 .025 1" specular=".39"/>
+    <material name="jade" rgba=".04 .89 .67 1" emission=".26"/>
+  </asset>
+  <worldbody>
+    <light pos="-.4 -.8 2" dir=".24 .45 -1" directional="true" diffuse=".53 .52 .50"/>
+    <light pos=".3 .7 1.4" dir="-.24 -.5 -1" castshadow="false" diffuse=".16 .18 .21"/>
+    <geom class="trim" type="plane" size="0 0 .01" pos="0 0 -.1" rgba=".055 .075 .10 1"/>
+    <camera name="overview" pos=".89 -1.75 2.02" xyaxes=".891 .454 0 -.325 .638 .697" fovy="35"/>
+    <geom pos="0 0 -.035" size="1 .45 .035" material="graphite" friction="1.3 .001 .0001"/>
+    <geom class="trim" pos="0 0 -.074" size="1.006 .456 .01" material="ink"/>
+    <geom class="trim" pos="0 -0.382 .0005" size=".927 .007 .00055" material="steel"/>
+    <frame pos="-.9 -0.415 0">
+      <replicate count="16" offset=".12 0 0">
+        <geom class="trim" size=".04 .013 .001" material="enamel"/>
+      </replicate>
+    </frame>
+    <geom class="trim" pos="0 0.382 .0005" size=".927 .007 .00055" material="steel"/>
+    <frame pos="-.9 0.415 0">
+      <replicate count="16" offset=".12 0 0">
+        <geom class="trim" size=".04 .013 .001" material="cobalt"/>
+      </replicate>
+    </frame>
+    <!-- Each bollard has a solid post and a striped high-visibility cap. -->
+    <frame pos="-.52 0 0">
+      <replicate count="3" offset=".52 0 0">
+        <geom group="2" type="cylinder" size=".052 .072" pos="0 0 .072" material="tangerine"/>
+        <geom class="trim" type="cylinder" size=".058 .006" pos="0 0 .006" material="ink"/>
+        <geom class="trim" type="cylinder" size=".055 .009" pos="0 0 .044" material="enamel"/>
+        <geom class="trim" type="cylinder" size=".055 .009" pos="0 0 .10" material="enamel"/>
+        <geom class="trim" type="cylinder" size=".043 .004" pos="0 0 .144" material="ink"/>
+        <geom class="trim" type="cylinder" size=".027 .005" pos="0 0 .144" material="tangerine"/>
+      </replicate>
+    </frame>
+    <geom class="trim" pos=".78 .113 .0005" size=".118 .004 .0006" material="jade"/>
+    <geom class="trim" pos=".78 -.113 .0005" size=".118 .004 .0006" material="jade"/>
+    <geom class="trim" pos=".898 0 .0005" size=".004 .117 .0006" material="jade"/>
+    <geom class="trim" pos="-.894 0 .0005" size=".004 .117 .0006" material="cobalt"/>
+    <geom class="trim" type="cylinder" pos="-0.7313 0.0172 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="-0.6825 0.0629 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="-0.6338 0.1219 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="-0.5850 0.1741 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="-0.5363 0.2020 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="-0.4875 0.1963 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="-0.4388 0.1587 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="-0.3900 0.1020 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="-0.3412 0.0453 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="-0.2925 0.0077 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="-0.2438 -0.0020 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="-0.1950 -0.0299 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="-0.1462 -0.0821 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="-0.0975 -0.1411 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="-0.0487 -0.1868 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="0.0000 -0.2040 .0003" size=".008 .0004" material="jade"/>
+    <geom class="trim" type="cylinder" pos="0.0487 -0.1868 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="0.0975 -0.1411 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="0.1462 -0.0821 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="0.1950 -0.0299 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="0.2437 -0.0020 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="0.2925 0.0077 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="0.3413 0.0453 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="0.3900 0.1020 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="0.4387 0.1587 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="0.4875 0.1963 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="0.5363 0.2020 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="0.5850 0.1741 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="0.6338 0.1219 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="0.6825 0.0629 .0003" size=".008 .0004" material="steel"/>
+    <geom class="trim" type="cylinder" pos="0.7312 0.0172 .0003" size=".008 .0004" material="steel"/>
+
+    <!-- Two driven wheels. Low-friction skids support the nose and tail. -->
+    <body name="rover" pos="-.78 0 .045">
+      <freejoint name="chassis"/>
+      <inertial pos="0 0 0" mass=".41" diaginertia=".00062 .0012 .00135"/>
+      <camera name="bumper" pos=".054 0 .091" xyaxes="0 -1 0 .38 0 .925" fovy="73"/>
+      <camera name="chase" mode="track" pos="-.28 -.46 .435" xyaxes=".854 -.52 0 .326 .535 .78" fovy="42"/>
+      <geom pos=".068 0 -.033" type="sphere" size=".012" priority="2" friction=".018 .0001 .00001" material="ink"/>
+      <geom pos="-.068 0 -.033" type="sphere" size=".012" priority="2" friction=".018 .0001 .00001" material="ink"/>
+      <geom size=".086 .055 .022" material="ink"/>
+      <geom class="trim" pos="0 0 .026" size=".089 .055 .017" material="enamel"/>
+      <geom class="trim" pos="0 0 .045" size=".066 .051 .003" material="cobalt"/>
+      <geom class="trim" pos=".075 0 .044" size=".006 .048 .003" material="tangerine"/>
+      <geom class="trim" type="cylinder" pos="-.029 0 .06" size=".031 .013" material="ink"/>
+      <geom class="trim" type="cylinder" pos="-.029 0 .074" size=".034 .003" material="jade"/>
+      <geom class="trim" type="cylinder" pos="-.029 0 .079" size=".031 .003" material="graphite"/>
+      <geom class="trim" pos=".028 0 .064" size=".011 .033 .018" material="enamel"/>
+      <geom class="trim" pos=".04 0 .065" size=".003 .03 .012" material="ink"/>
+      <geom class="trim" pos=".044 0 .065" euler="0 1.5708 0" type="cylinder" size=".009 .002" material="cobalt"/>
+      <geom class="trim" pos=".09 0 .025" size=".003 .039 .005" material="jade"/>
+      <geom class="trim" pos="-.09 0 .025" size=".003 .039 .005" material="tangerine"/>
+      <body name="left" pos="0 0.072 0">
+        <joint type="hinge" axis="0 1 0" name="left_axle" damping=".00015"/>
+        <inertial pos="0 0 0" mass=".055" diaginertia=".000033 .000055 .000033"/>
+        <geom type="cylinder" size=".045 .014" euler="1.570796 0 0" condim="3" friction="1.4 .001 .0001" material="ink"/>
+        <geom class="trim" type="cylinder" euler="1.5708 0 0" pos="0 0.014 0" size=".032 .002" material="steel"/>
+        <geom class="trim" type="cylinder" euler="1.5708 0 0" pos="0 0.016 0" size=".022 .002" material="cobalt"/>
+        <geom class="trim" pos="0 0.018 .012" size=".003 .001 .009" material="enamel"/>
+      </body>
+      <body name="right" pos="0 -0.072 0">
+        <joint type="hinge" axis="0 1 0" name="right_axle" damping=".00015"/>
+        <inertial pos="0 0 0" mass=".055" diaginertia=".000033 .000055 .000033"/>
+        <geom type="cylinder" size=".045 .014" euler="1.570796 0 0" condim="3" friction="1.4 .001 .0001" material="ink"/>
+        <geom class="trim" type="cylinder" euler="1.5708 0 0" pos="0 -0.014 0" size=".032 .002" material="steel"/>
+        <geom class="trim" type="cylinder" euler="1.5708 0 0" pos="0 -0.016 0" size=".022 .002" material="cobalt"/>
+        <geom class="trim" pos="0 -0.018 .012" size=".003 .001 .009" material="enamel"/>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <velocity name="left_rate" joint="left_axle" kv=".044" ctrlrange="-26 26"/>
+    <velocity name="right_rate" joint="right_axle" kv=".044" ctrlrange="-26 26"/>
+  </actuator>
+  <keyframe><key name="home"/></keyframe>
+</mujoco>

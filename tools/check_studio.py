@@ -189,6 +189,7 @@ def check_render_editor(page, folder, addr):
     el('#code:has-text("--preset serial")').wait_for()
     assert len(previews) == 1
     el("#renderOptions summary").click()
+    assert el("#fastPreviewField").is_hidden()
     el("#reuse").check()
     el('#code:has-text("--preset reuse")').wait_for()
     el("#out").fill("Preview only")
@@ -215,13 +216,52 @@ def check_render_editor(page, folder, addr):
     target = folder / "render-recipe.json"
     event.value.save_as(target)
     assert json.loads(target.read_bytes()) == recipe
-    el("#reuse").uncheck()
+    el("#serial").check()
     el('#chip:has-text("SERIAL")').wait_for()
     el("#file").set_input_files(target)
     el('#chip:has-text("REUSE")').wait_for()
     assert el("#reuse").is_checked()
     assert json.loads(el("#code").inner_text()) == recipe
     assert not (folder / "Preview only").exists()
+
+
+def check_presets(browser, addr):
+    """Loading a built-in preset must preserve its camera order without starting a job."""
+    page = browser.new_page(locale="en-US", viewport=dict(width=1320, height=850))
+    page.goto(addr)
+    page.wait_for_selector("#home:not([inert])")
+    page.select_option("#homeSetup", "flight-rig")
+    page.wait_for_function("() => prepared?.recipe?.out === 'flight-rig'")
+    presets = json.loads(
+        (
+            Path(__file__).resolve().parents[1] / "src/sim2hand/profiles/setups.json"
+        ).read_text(encoding="utf-8")
+    )
+    assert page.locator("#quickSetup option").count() == 1 + len(presets)
+    jobs = []
+    page.on(
+        "request", lambda r: jobs.append(r.url) if r.url.endswith("/api/run") else None
+    )
+    for name, item in presets.items():
+        recipe = item["recipe"]
+        if not page.locator("#quickSetup").is_visible():
+            page.click("[data-op=collect]")
+        page.select_option("#quickSetup", name)
+        page.wait_for_function("name => prepared?.recipe?.out === name", arg=name)
+        current = page.evaluate("prepared.recipe")
+        for key, value in recipe.items():
+            if key == "config":
+                for field, expected in value.items():
+                    actual = current["config"][field]
+                    if field == "cameras":
+                        assert all(actual[k] == v for k, v in expected.items())
+                    else:
+                        assert actual == expected, (name, field, actual, expected)
+            else:
+                assert current[key] == value, (name, key, current[key], value)
+        assert page.locator("#start").is_enabled()
+    assert not jobs
+    page.close()
 
 
 def check(browser, addr, folder, media=None):
@@ -251,6 +291,8 @@ def check(browser, addr, folder, media=None):
     )
     page.set_default_timeout(18000)
     page.goto(addr)
+    page.wait_for_selector("#home:not([inert])")
+    page.locator("#exampleCPU").click()
     page.wait_for_selector("#start:enabled")
     assert page.locator("#stats").inner_text().find("60") >= 0
     assert page.locator("#code").inner_text().startswith("s2h demo --backend cpu")
@@ -347,7 +389,7 @@ def check(browser, addr, folder, media=None):
         page.screenshot(path=media / filename, full_page=True)
         page.locator('[data-tab="python"]').click()
 
-    snapshot("studio.zh-CN.png")
+    snapshot("studio-panda.zh-CN.png")
     page.locator("#hostHelp summary").click()
     page.locator("#language").click()
     page.wait_for_selector('html[lang="en"] #camHint.warn')
@@ -382,7 +424,7 @@ def check(browser, addr, folder, media=None):
     page.wait_for_selector("#hostHelp[open] code")
     assert "Use your own script" in page.locator("#hostHelp").inner_text()
     page.locator("#hostHelp summary").click()
-    snapshot("studio.png")
+    snapshot("studio-panda.png")
     page.screenshot(path=".work/studio-en.png", full_page=True)
     page.locator("#hostHelp summary").click()
     for width, height in [
@@ -524,6 +566,18 @@ def check(browser, addr, folder, media=None):
     page.locator("#hideViewer").click()
     check_starter(page)
     assert len(runs) == 1
+    page.locator('#follow button:has-text("切分训练样本")').click()
+    page.locator('[data-tab="cli"]').click()
+    page.locator('#code:has-text("s2h windows")').wait_for()
+    assert page.locator("#outputBlock").is_hidden()
+    page.locator("#start").click()
+    page.locator('#jobBody:has-text("训练 171")').wait_for()
+    assert page.locator("#toolSource").input_value() == "中文 演示 01"
+    page.locator("#windowHoldout").fill("0")
+    page.locator('#code:has-text("--holdout 0")').wait_for()
+    page.locator("#start").click()
+    page.locator('#jobBody:has-text("请选另一个验证回合")').wait_for()
+    page.locator("#windowHoldout").fill("")
     page.locator("#library button").last.click()
     page.wait_for_selector('#title:has-text("检查数据")')
     page.locator("#start").click()
@@ -531,17 +585,34 @@ def check(browser, addr, folder, media=None):
     page.wait_for_selector("#start:enabled")
     assert page.locator('#follow button:has-text("接入自己的脚本")').count() == 0
     page.locator('[data-op="render"]').click()
-    page.wait_for_selector('#error:has-text("请先采集 Isaac 状态")')
+    page.wait_for_selector('#error:has-text("请先录制带相机的轨迹")')
     assert page.locator("#source").input_value() == ""
     assert page.locator("#start").is_disabled()
     page.locator('[data-op="doctor"]').click()
+    # Exercise the controls without opening a separate native window in a browser test.
+    requests = []
+
+    def monitor(route):
+        requests.append(route.request.post_data_json)
+        route.fulfill(json={"started": len(requests) == 1})
+
+    page.route(addr + "api/micrave", monitor)
+    page.click("#micrave summary")
+    assert not requests
+    page.click("#openMicrave")
+    page.wait_for_selector('#micraveStatus:has-text("已启动")')
+    page.click("#openMicrave")
+    page.wait_for_selector('#micraveStatus:has-text("已在运行")')
+    assert requests == [{}, {}]
+    page.unroute(addr + "api/micrave", monitor)
+    page.click("#micrave summary")
     page.locator("#start").click()
     page.wait_for_selector("#diagnostic:visible")
     page.wait_for_selector("#start:enabled")
     page.locator("#dismiss").click()
     check_render_editor(page, folder, addr)
     assert not errors, errors
-    assert len(runs) == 3, "Editor changes must never submit a render"
+    assert len(runs) == 5, "Editor changes must never submit a render"
     assert set(rejected) == {"invalid output"}, rejected
     page.locator("#exit").click()
     page.wait_for_selector('h2:has-text("工作台已关闭")')
@@ -580,6 +651,32 @@ def check_failure(browser, folder, exe):
     print("Offline failure report and bilingual recovery passed")
 
 
+def wait_between_kit_jobs(page):
+    """Wait for GPU clients to exit between real runs, including driver teardown."""
+    from time import monotonic
+
+    exe = os.environ.get("S2H_TEST_PYTHON", sys.executable)
+    probe = "import json; from sim2hand.doctor import gpu_info; print(json.dumps(gpu_info()))"
+    allowed = {
+        name.strip().casefold()
+        for name in os.getenv("S2H_IDLE_DESKTOP_CLIENTS", "").split(",")
+    }
+    until = monotonic() + 1800
+    idle = 0
+    while monotonic() < until:
+        cards, error = json.loads(
+            subprocess.check_output([exe, "-c", probe], timeout=45)
+        )
+        if error or not cards:
+            raise RuntimeError(error or "No GPU available")
+        active = any(c["name"].casefold() not in allowed for c in cards[0]["clients"])
+        idle = idle + 1 if not active and cards[0]["utilization"] <= 15 else 0
+        if idle >= 2:
+            return
+        page.wait_for_timeout(5000)
+    raise TimeoutError("The GPU remained busy between Studio jobs")
+
+
 def check_isaac(browser, addr, folder, *, reuse=False):
     page = browser.new_page(viewport=dict(width=1360, height=940), locale="zh-CN")
     errors = []
@@ -591,9 +688,13 @@ def check_isaac(browser, addr, folder, *, reuse=False):
         else None,
     )
     page.goto(addr)
+    page.locator('[data-engine="isaac"]').click()
+    page.locator("#exampleLaunch").click()
     page.wait_for_selector("#start:enabled")
 
-    def submit(expected, episode=True):
+    def submit(expected, *, episode=True, wait_for_kit=False):
+        if wait_for_kit:
+            wait_between_kit_jobs(page)
         page.wait_for_selector("#start:enabled")
         with page.expect_response(addr + "api/run") as request:
             page.locator("#start").click()
@@ -628,7 +729,7 @@ def check_isaac(browser, addr, folder, *, reuse=False):
     assert probe.locator("#products").inner_text() == "2"
     page.locator("#hideViewer").click()
     page.reload()
-    page.locator('#library button:has-text("显存报告")').click()
+    page.locator('#recent button[title="probe"]').click()
     probe.locator('#products:has-text("3")').wait_for()
     page.locator("#hideViewer").click()
     page.locator('[data-op="collect"]').click()
@@ -640,7 +741,7 @@ def check_isaac(browser, addr, folder, *, reuse=False):
     page.locator("#advanced summary").click()
     page.locator("#out").fill("工作台 实测")
 
-    submit("0 路在线训练相机")
+    submit("0 路在线训练相机", wait_for_kit=True)
     captured = json.loads(
         (folder / "工作台 实测" / "manifest.json").read_text(encoding="utf-8")
     )
@@ -649,8 +750,8 @@ def check_isaac(browser, addr, folder, *, reuse=False):
         and captured["samples"] == 100
     )
     page.wait_for_selector("#library button")
-    page.locator("#follow button").last.click()
-    page.wait_for_selector('#title:has-text("离线补图")')
+    page.locator('#follow button:has-text("相机渲染")').click()
+    page.wait_for_selector('#title:has-text("相机渲染")')
     assert page.locator("#source").input_value() == "工作台 实测"
     assert page.locator("#cameras input:checked").count() == 3
     if reuse:
@@ -658,7 +759,7 @@ def check_isaac(browser, addr, folder, *, reuse=False):
         page.locator("#reuse").check()
         page.wait_for_selector('#code:has-text("--preset reuse")')
     rendered = folder / page.locator("#out").input_value()
-    submit("300 张图像")
+    submit("300 张图像", wait_for_kit=True)
     assert "3 路离线补图" in page.locator("#jobBody").inner_text()
     trace = json.loads((rendered / "last-run.json").read_bytes())
     workers = [s["worker"]["result"] for s in trace["stages"] if "worker" in s]
@@ -696,6 +797,7 @@ def check_isaac(browser, addr, folder, *, reuse=False):
         == "sim2hand-playback.html"
     )
     report.locator('#contact:has-text("双臂共持")').wait_for()
+    playback = page.locator("#report").get_attribute("src")
     assert report.locator("#id").inner_text() == "26"
     report.locator("#phase").select_option("1")
     assert report.locator("#id").inner_text() == "76"
@@ -736,6 +838,35 @@ def check_isaac(browser, addr, folder, *, reuse=False):
         f"Real Kit probe, capture, three views in {len(workers)} worker(s) and embedded reports passed",
         flush=True,
     )
+    return rendered.name, playback
+
+
+def check_reopened_isaac(browser, addr, dataset, playback):
+    """Inspect a previous render from a new Studio process, without starting Kit."""
+    page = browser.new_page(locale="zh-CN")
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.goto(addr + "#zh")
+    page.locator("#homeTitle:visible").wait_for()
+    page.locator('[data-op="inspect"]').click()
+    page.locator("#source").select_option(dataset)
+    page.locator("#start:enabled").click()
+    page.locator('#job[data-kind="complete"]:has-text("300 张图像")').wait_for(
+        timeout=90000
+    )
+    page.locator('#follow button:has-text("同步回放")').click()
+    report = page.frame_locator("#report")
+    report.locator('#contact:has-text("双臂共持")').wait_for()
+    assert page.locator("#report").get_attribute("src") == playback
+    assert report.locator("#id").inner_text() == "26"
+    report.locator("#phase").select_option("1")
+    assert report.locator("#id").inner_text() == "76"
+    page.locator("#hideViewer").click()
+    page.locator("#exit").click()
+    page.wait_for_selector('h2:has-text("工作台已关闭")')
+    assert not errors, errors
+    page.close()
+    print("Reopened an existing RGB dataset and verified synchronized playback.")
 
 
 @contextmanager
@@ -831,10 +962,16 @@ def main():
             )
             with studio_server(exe, folder) as addr:
                 if args.isaac:
-                    check_isaac(browser, addr, folder, reuse=args.reuse)
+                    rendered, playback = check_isaac(
+                        browser, addr, folder, reuse=args.reuse
+                    )
                 else:
+                    check_presets(browser, addr)
                     check(browser, addr, folder, args.media)
-            if not args.isaac:
+            if args.isaac:
+                with studio_server(exe, folder) as addr:
+                    check_reopened_isaac(browser, addr, rendered, playback)
+            else:
                 check_failure(browser, folder, exe)
                 check_bound_starter(browser, folder, exe)
             browser.close()

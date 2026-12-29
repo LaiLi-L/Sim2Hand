@@ -12,9 +12,11 @@ import ast
 from email.parser import BytesParser
 from hashlib import sha256
 from io import BytesIO
+import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import runpy
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -32,13 +34,24 @@ FILES = (
     "PROJECT_STATUS.md",
     "pyproject.toml",
 )
+MJCF = {"slalom.xml", "flight.xml", "crane.xml"}
 TREES = {
-    "src/sim2hand": {".py", ".html", ".js", ".json", ".svg", ".css", ".jpg"},
+    "src/sim2hand": {".py", ".html", ".js", ".json", ".svg", ".css", ".jpg", ".webp"},
     "tools": {".py", ".html"},
     "tests": {".py"},
     "examples": {".py", ".json", ".md", ".diff"},
 }
 GUIDES = (
+    ".nojekyll",
+    "index.html",
+    "home.js",
+    "home.css",
+    "windows.md",
+    "micrave.md",
+    "presets.md",
+    "compatibility.md",
+    "toolkit.md",
+    "toolkit.zh-CN.md",
     "handover.md",
     "research.md",
     "benchmarks.md",
@@ -49,6 +62,14 @@ GUIDES = (
     "study.md",
 )
 MEDIA = (
+    "hero-isaac.webp",
+    "social.jpg",
+    "hero-mujoco.webp",
+    "micrave.svg",
+    "controls.png",
+    "controls.zh-CN.png",
+    "inspect.png",
+    "inspect.zh-CN.png",
     "mark.svg",
     "logo.svg",
     "logo-dark.svg",
@@ -56,14 +77,119 @@ MEDIA = (
     "preview.png",
     "studio.png",
     "studio.zh-CN.png",
+    "chooser.png",
+    "chooser.zh-CN.png",
     "performance.svg",
     "performance.zh-CN.svg",
+    "performance-headless.svg",
+    "performance-headless.zh-CN.svg",
     "Handover.mp4",
     "Wrist.mp4",
     "Stack.mp4",
     "PickPlaceCan.mp4",
     "TwoArmLift.mp4",
     "tasks.json",
+    "tasks/native.json",
+    "tasks/series.js",
+    "tasks/measure.html",
+    "tasks/paths.html",
+    "tasks/contacts.html",
+    "tasks/reach-gap.svg",
+    "tasks/handover-contacts.svg",
+    "tasks/measure-rgb.webp",
+    "tasks/measure-depth.webp",
+    "tasks/measure-bodies.webp",
+    "tasks/gym.json",
+    "tasks/Reacher-v5.jpg",
+    "tasks/Reacher-v5-top.mp4",
+    "tasks/Reacher-v5-detail.mp4",
+    "tasks/InvertedDoublePendulum-v5.jpg",
+    "tasks/InvertedDoublePendulum-v5-front.mp4",
+    "tasks/InvertedDoublePendulum-v5-detail.mp4",
+    "tasks/Swimmer-v5.jpg",
+    "tasks/Swimmer-v5-overview.mp4",
+    "tasks/Swimmer-v5-track.mp4",
+    "tasks/robotics.json",
+    "tasks/FetchPickAndPlace-v4.jpg",
+    "tasks/FetchPickAndPlace-v4-front.mp4",
+    "tasks/FetchPickAndPlace-v4-detail.mp4",
+    "tasks/FetchReach-v4.jpg",
+    "tasks/FetchReach-v4-front.mp4",
+    "tasks/FetchReach-v4-detail.mp4",
+    "tasks/FetchPush-v4.jpg",
+    "tasks/FetchPush-v4-table.mp4",
+    "tasks/FetchPush-v4-edge.mp4",
+    "tasks/FetchSlide-v4.jpg",
+    "tasks/FetchSlide-v4-side.mp4",
+    "tasks/FetchSlide-v4-top.mp4",
+    "tasks/HandReach-v3.jpg",
+    "tasks/HandReach-v3-palm.mp4",
+    "tasks/HandReach-v3-tips.mp4",
+    "tasks/control.json",
+    "tasks/ball_in_cup-catch.jpg",
+    "tasks/ball_in_cup-catch-front.mp4",
+    "tasks/ball_in_cup-catch-oblique.mp4",
+    "tasks/finger-spin.jpg",
+    "tasks/finger-spin-front.mp4",
+    "tasks/finger-spin-oblique.mp4",
+    "tasks/cheetah-run.jpg",
+    "tasks/cheetah-run-side.mp4",
+    "tasks/cheetah-run-back.mp4",
+    "tasks/fish-swim.jpg",
+    "tasks/fish-swim-reef.mp4",
+    "tasks/fish-swim-above.mp4",
+    "tasks/Handover.jpg",
+    "tasks/PickPlaceCan.jpg",
+    "tasks/Stack.jpg",
+    "tasks/TwoArmLift.jpg",
+    "tasks/desk.jpg",
+    "tasks/desk-high.mp4",
+    "tasks/desk-left.mp4",
+    "tasks/desk-right.mp4",
+    "tasks/Stack-wrist.mp4",
+    "tasks/PickPlaceCan-wrist.mp4",
+    "tasks/TwoArmLift-wrist.mp4",
+    "tasks/tower.jpg",
+    "tasks/tower-front.mp4",
+    "tasks/tower-detail.mp4",
+    "tasks/insert.jpg",
+    "tasks/insert-overview.mp4",
+    "tasks/insert-wrist.mp4",
+    "tasks/catch.jpg",
+    "tasks/catch-overview.mp4",
+    "tasks/catch-basket.mp4",
+    "tasks/orbit.jpg",
+    "tasks/orbit-overview.mp4",
+    "tasks/orbit-board.mp4",
+    "tasks/slalom.jpg",
+    "tasks/slalom-overview.mp4",
+    "tasks/slalom-chase.mp4",
+    "tasks/slalom-bumper.mp4",
+    "tasks/flight.jpg",
+    "tasks/flight-overview.mp4",
+    "tasks/flight-chase.mp4",
+    "tasks/flight-pilot.mp4",
+    "tasks/crane.jpg",
+    "tasks/crane-overview.mp4",
+    "tasks/crane-carriage.mp4",
+    "tasks/flywheel.jpg",
+    "tasks/flywheel-overview.mp4",
+    "tasks/flywheel-face.mp4",
+    "tasks/dial.jpg",
+    "tasks/dial-overview.mp4",
+    "tasks/dial-top.mp4",
+    "tasks/tilt.jpg",
+    "tasks/tilt-overview.mp4",
+    "tasks/tilt-board.mp4",
+    "tasks/relay.jpg",
+    "tasks/relay-overview.mp4",
+    "tasks/relay-finish.mp4",
+    "tasks/reach.jpg",
+    "tasks/reach-overview.mp4",
+    "tasks/reach-top.mp4",
+    "tasks/push.jpg",
+    "tasks/push-overview.mp4",
+    "tasks/push-wrist.mp4",
 )
 RESULTS = (
     "SHA256SUMS",
@@ -125,7 +251,13 @@ def sources(root, *, evidence=True):
             ):
                 continue
             must(
-                file.suffix in suffixes
+                (
+                    file.suffix in suffixes
+                    or (
+                        file.parent == root / "src/sim2hand/mj/assets"
+                        and file.name in MJCF
+                    )
+                )
                 and not any(p.startswith(".") for p in parts)
                 and ".local." not in file.name,
                 f"Unexpected source file {file.name}",
@@ -136,12 +268,18 @@ def sources(root, *, evidence=True):
     yield from (docs / p for p in GUIDES)
     yield from (docs / "media" / p for p in MEDIA)
     results = docs / "results"
+    for study in ("compact", "headless"):
+        yield from (
+            results / study / name
+            for name in ("trials.json", "timings.npz", "frames.csv")
+        )
     portable = results / "portable"
     yield from (
         portable / p
         for p in ("summary.json", "SHA256SUMS", "timeline.svg", "acceptance.json")
     )
     reuse = results / "reuse"
+    yield reuse / "measurement-source.zip"
     yield from (
         reuse / p
         for p in (
@@ -177,7 +315,7 @@ def sources(root, *, evidence=True):
             (folder / "hires", RESULTS),
         ):
             for name in names:
-                if evidence or not (name.endswith(".zip") or name == "showcase.html"):
+                if evidence or not name.endswith(".zip"):
                     yield subdir / name
     workflow = root / ".github/workflows/test.yml"
     if workflow.is_file():
@@ -197,7 +335,7 @@ def scan(name, body, depth=0):
         and depth <= 3,
         f"Invalid archive member {name}",
     )
-    if path.suffix in {".zip", ".whl"}:
+    if path.suffix in {".zip", ".whl", ".npz"}:
         with ZipFile(BytesIO(body)) as z:
             members = z.infolist()
             must(
@@ -257,7 +395,7 @@ def build_wheel(stage, work, version):
         expected = {
             p.relative_to(stage / "src").as_posix(): p
             for p in (stage / "src/sim2hand").rglob("*")
-            if p.is_file() and p.suffix in TREES["src/sim2hand"]
+            if p.is_file() and (p.suffix in TREES["src/sim2hand"] or p.name in MJCF)
         }
         must(
             set(expected) == {p for p in z.namelist() if not p.startswith(prefix)},
@@ -268,29 +406,79 @@ def build_wheel(stage, work, version):
     return wheel
 
 
+def player_page(raw):
+    """Rebuild a sample with local assets, reusing only its recorded data."""
+    marker = b'<script id="data" type="application/json">'
+    must(raw.count(marker) == 1, "Expected one embedded episode")
+    payload, end, _ = raw.split(marker, 1)[1].partition(b"</script>")
+    must(end and b"<" not in payload, "Invalid embedded episode")
+    pages = runpy.run_path(str(ROOT / "src/sim2hand/pages.py"))
+    page = pages["page_template"]("showcase")
+    return page.replace("__PAYLOAD__", payload.strip().decode("utf-8")).encode()
+
+
 def standalone_demo(docs):
-    """Make an offline demo, keeping its media out of the runtime wheel."""
-    page = (docs / "demo.html").read_text(encoding="utf8")
+    """One offline project page, with a single copy of each video."""
+    page = (docs / "index.html").read_text(encoding="utf8")
+    script = (docs / "home.js").read_text(encoding="utf8")
+    script = (docs / "media/tasks/series.js").read_text(encoding="utf8") + "\n" + script
+    css = (docs / "home.css").read_text(encoding="utf8")
+    study = (docs / "demo.html").read_bytes()
     version = package_version()
-    must(
-        f"/releases/download/v{version}/Sim2Hand-{version}-demo.html" in page
-        and f"/blob/v{version}/docs/handover.md#measured-results" in page,
-        "Stale gallery links. Regenerate docs/demo.html with tools/make_readme.py.",
-    )
-    for name in MEDIA:
-        if name.endswith(".mp4"):
-            marker = f'src="media/{name}"'
-            must(page.count(marker) == 1, f"Missing clip {name}")
-            encoded = base64.b64encode((docs / "media" / name).read_bytes()).decode(
-                "ascii"
-            )
-            page = page.replace(marker, f'src="data:video/mp4;base64,{encoded}"')
+    must(f"v{version}</span>" in page, "Update the project page version")
+    must(study.count(b"__EPISODE__") == 1, "Missing playback slot")
+    must("</script" not in script and "</style" not in css, "Unsafe inline page asset")
     episode = (docs / "results/panda/showcase.html").read_bytes()
     scan("showcase.html", episode)
-    must(page.count("__EPISODE__") == 1, "Missing playback slot")
-    return page.replace(
-        "__EPISODE__", base64.b64encode(episode).decode("ascii")
-    ).encode("utf8")
+
+    def encode(body):
+        return base64.b64encode(body).decode("ascii")
+
+    assets = dict(study=encode(study), episode=encode(episode))
+    types = {
+        ".html": "text/html",
+        ".mp4": "video/mp4",
+        ".jpg": "image/jpeg",
+        ".webp": "image/webp",
+        ".png": "image/png",
+        ".svg": "image/svg+xml",
+    }
+    for name in MEDIA:
+        suffix = Path(name).suffix
+        if (
+            suffix not in types
+            or name in {"preview.png", "social.jpg", "logo-dark.svg"}
+            or name.startswith("performance")
+        ):
+            continue
+        path = "media/" + name
+        assets[path] = (
+            "data:" + types[suffix] + ";base64," + encode((docs / path).read_bytes())
+        )
+    page = page.replace(
+        'href="media/mark.svg"', 'href="' + assets.pop("media/mark.svg") + '"'
+    )
+    page = page.replace('<script src="media/tasks/series.js" defer></script>', "")
+    page = page.replace('src="media/', 'data-asset="media/')
+    page = page.replace(
+        '<link rel="stylesheet" href="home.css">', f"<style>{css}</style>"
+    )
+    page = page.replace('<script src="home.js" defer></script>', "")
+    # Keep the initial JSON parse small. Each inert script stores one asset
+    # and the player requests only the selected views.
+    slots = {name: f"asset-{i}" for i, name in enumerate(assets)}
+    packed = (
+        '<script id="bundle" type="application/json">'
+        + json.dumps(slots, separators=(",", ":"))
+        + "</script>"
+        + "".join(
+            f'<script id="{slots[name]}" type="application/octet-stream">{value}</script>'
+            for name, value in assets.items()
+        )
+    )
+    return page.replace("</body>", packed + f"<script>{script}</script></body>").encode(
+        "utf8"
+    )
 
 
 def _write_archive(archive, payload):
@@ -327,6 +515,7 @@ def study_files(payload, wheel):
             "examples/isaac/portable.py",
             "tools/portable_chart.py",
             "tools/portable_study.py",
+            "tools/compact_study.py",
             "tools/verify_portable.py",
             "tools/verify_results.py",
             "wheels/" + wheel.name,
@@ -337,19 +526,25 @@ def study_files(payload, wheel):
         {
             key: source
             for key, source in payload.items()
-            if key.startswith("docs/results/reuse/")
+            if key.startswith(
+                (
+                    "docs/results/reuse/",
+                    "docs/results/compact/",
+                    "docs/results/headless/",
+                )
+            )
         }
     )
     must("docs/results/reuse/measurements.zip" in files, "Missing compact measurements")
     return files
 
 
-def release(out):
+def release(out, *, samples=None):
     out = out.resolve()
     version = package_version()
     must(
         (ROOT / "docs/results/panda/panda-sample.zip").is_file(),
-        f"Full release requires the measured artifacts. Run python tools/restore_results.py Sim2Hand-{version}.zip first.",
+        "Restore the measured artifacts with python tools/restore_results.py Sim2Hand-1.3.1.zip first.",
     )
     out.mkdir(exist_ok=True, parents=True)
     name = f"Sim2Hand-{version}"
@@ -365,6 +560,8 @@ def release(out):
             )
             body = p.read_bytes()
             scan(rel.as_posix(), body)
+            if rel.parts[0] == "docs" and rel.name == "showcase.html":
+                must(player_page(body) == body, f"Stale sample player at {rel}")
             payload[rel.as_posix()] = p
             if rel.parts[0] == "src" or rel.as_posix() in (
                 "pyproject.toml",
@@ -383,16 +580,25 @@ def release(out):
         player = work / (name + "-demo.html")
         player.write_bytes(standalone_demo(ROOT / "docs"))
         scan(player.name, player.read_bytes())
+        assets = [wheel, archive, study, player]
+        if samples is not None:
+            sys.path.insert(0, str(ROOT / "src"))
+            from build_samples import build
+
+            lab = work / (name + "-samples.zip")
+            build(samples, lab)
+            scan(lab.name, lab.read_bytes())
+            assets.append(lab)
         manifest = work / "SHA256SUMS"
         manifest.write_text(
             "".join(
                 sha256(p.read_bytes()).hexdigest() + "  " + p.name + "\n"
-                for p in [wheel, archive, study, player]
+                for p in assets
             ),
             encoding="ascii",
             newline="\n",
         )
-        for item in [wheel, archive, study, player, manifest]:
+        for item in [*assets, manifest]:
             print(item.name, item.stat().st_size, "bytes")
             os.replace(item, out / item.name)
         print(len(payload), "public files checked")
@@ -401,4 +607,9 @@ def release(out):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=ROOT / "dist")
+    parser.add_argument(
+        "--samples",
+        type=Path,
+        help="Include an offline lab from the extracted sample pack",
+    )
     release(**vars(parser.parse_args()))

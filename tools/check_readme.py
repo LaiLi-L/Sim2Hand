@@ -73,15 +73,10 @@ def markdown(path):
 
 
 def local_links():
+    releases = "https://github.com/LaiLi-L/Sim2Hand/releases"
     version = package_version()
-    releases = "https://github.com/LaiLi-L/Sim2Hand/releases/"
-    prefix = f"{releases}download/v{version}/Sim2Hand-{version}"
-    assets = {
-        f"{releases}tag/v{version}",
-        prefix + "-demo.html",
-        prefix + ".zip",
-        prefix + "-study.zip",
-    }
+    data = releases + f"/download/v{version}/Sim2Hand-{version}"
+    assets = {releases, data + ".zip", data + "-study.zip", data + "-samples.zip"}
     included = set(sources(ROOT, evidence=False))
     files = [
         ROOT / name
@@ -118,23 +113,51 @@ def local_links():
                 assert unquote(url.fragment) in refs[target].ids, (path, link)
             count += 1
         if path in (ROOT / "README.md", ROOT / "README.zh-CN.md"):
-            assert advertised == assets, (path, advertised)
+            assert advertised == {
+                releases,
+                data + "-study.zip",
+                data + "-samples.zip",
+            }, (path, advertised)
+            assert "docs/index.html" in doc.links
+            assert any(link.startswith("docs/toolkit") for link in doc.links)
     print("Checked", count, "local links and anchors across", len(files), "documents")
 
 
+def compact_numbers(folder):
+    data = json.loads((ROOT / "docs/results" / folder / "trials.json").read_bytes())
+    trials = data["trials"]
+    assert len(trials) == 8
+    groups = {}
+    rows, changes = [], []
+    for name in ("live", "reuse"):
+        group = {row["seed"]: row for row in trials if row["mode"] == name}
+        assert set(group) == {1, 2, 3, 4}
+        groups[name] = group
+        peak = median(r["peak_mib"] for r in group.values())
+        wall = median(r["total_s"] for r in group.values())
+        rows.append(["320×240", "15 Hz", f"{peak:.0f}", f"{wall:.1f} s"])
+    for key in ("peak_mib", "total_s"):
+        change = median(
+            100 * (1 - groups["reuse"][i][key] / b[key])
+            for i, b in groups["live"].items()
+        )
+        changes.append((f"{abs(change):.2f}%", change > 0))
+    return rows, changes
+
+
 def check_numbers(page):
-    """Recompute the displayed medians and paired percentages from both trial CSVs."""
+    """Recompute the medians and changes directly from the per-run data."""
     actual = page.locator("table tbody tr").evaluate_all(
         "rows=>rows.map(row=>[...row.cells].map(c=>c.textContent.trim()))"
     )
     expected, changes = [], []
-    for size, directory in (("1280×960", "hires"), ("320×240", "")):
+    for size, directory in (("1280×960", "hires"),):
         with (ROOT / "docs/results/panda" / directory / "attempts.csv").open(
             encoding="utf-8", newline=""
         ) as stream:
             trials = list(csv.DictReader(stream))
         groups = {}
-        for group, preview_hz in (("A", 60), ("B", 15), ("C-E", 15)):
+        for group, preview_hz in (("B", 15), ("C-E", 15)):
             rows = [
                 r for r in trials if r["group"] == group and r["qualified"] == "True"
             ]
@@ -150,6 +173,9 @@ def check_numbers(page):
                 for i, b in groups["B"].items()
             )
             changes.append((f"{abs(change):.2f}%", change > 0))
+    compact, delta = compact_numbers("compact")
+    expected.extend(compact)
+    changes.extend(delta)
     assert [row[:2] + row[-2:] for row in actual] == expected, actual
     caption = page.locator("table + p").first.inner_text()
     numbers = re.findall(r"\d+\.\d+%", caption)
@@ -228,7 +254,6 @@ def check_headless_numbers(page):
         ("1280", "full_peak_mib", "live"),
         ("1280", "total_s", "live"),
         ("1280", "total_s", "deferred"),
-        ("320", "total_s", "live"),
     ]:
         pairs = summary["sizes"][width]["pairs"]
         assert len(pairs) == 3
@@ -236,16 +261,19 @@ def check_headless_numbers(page):
             100 * (p["reuse"][metric] / p[baseline][metric] - 1) for p in pairs
         )
         expected.append((f"{abs(delta):.2f}%", delta < 0))
-    caption = page.locator('p:has(img[src*="reuse/comparison"]) + p').inner_text()
+    expected.extend(compact_numbers("headless")[1])
+    caption = page.locator('p:has(img[src*="performance-headless"]) + p').inner_text()
     numbers = re.findall(r"\d+\.\d+%", caption)
     zh = page.locator("html").get_attribute("lang").startswith("zh")
-    labels = re.findall(r"降低|缩短|增加" if zh else "shorter|longer", caption)
+    labels = re.findall(
+        r"降低|缩短|增加" if zh else "shorter|longer|lower|higher", caption
+    )
     if not zh:
         assert "reduced" in caption
         labels = ["reduced", "reduced", *labels]
     assert len(numbers) == len(labels) == len(expected), caption
     assert [
-        (value, word in {"reduced", "shorter", "降低", "缩短"})
+        (value, word in {"reduced", "shorter", "lower", "降低", "缩短"})
         for value, word in zip(numbers, labels)
     ] == expected, caption
 
@@ -283,9 +311,9 @@ def preview(browser, source, label, output):
         ) == [
             "docs/media/logo.svg",
             "docs/media/preview.gif",
-            f"docs/media/performance{suffix}.svg",
             f"docs/media/studio{suffix}.png",
-            f"docs/results/reuse/comparison{suffix}.svg",
+            f"docs/media/performance{suffix}.svg",
+            f"docs/media/performance-headless{suffix}.svg",
         ]
         logo = page.locator("h1 picture img")
         assert logo.get_attribute("alt") == "Sim2Hand"
@@ -295,7 +323,7 @@ def preview(browser, source, label, output):
         assert logo.evaluate(
             "x=>x.naturalWidth===325&&x.naturalHeight===64&&x.width<=248"
         )
-        assert page.locator('img[src*="performance"]').count() == 1
+        assert page.locator('img[src*="performance"]').count() == 2
         assert page.evaluate("document.documentElement.scrollWidth===innerWidth")
         assert page.evaluate(
             "[...document.images].every(x=>x.getBoundingClientRect().right<=innerWidth&&(x.closest('h1')||x.naturalWidth>1000&&x.alt.length>12))"

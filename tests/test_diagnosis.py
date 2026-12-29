@@ -38,7 +38,7 @@ def synthetic_stages(tmp_path, monkeypatch, reserve, count=3):
         nvmlDeviceGetMemoryInfo=memory,
         nvmlDeviceGetHandleByUUID=lambda *_: 0,
     )
-    monkeypatch.setattr(probe.ct, "CDLL", lambda _: fake)
+    monkeypatch.setattr(probe, "nvml_library", lambda: fake)
     meter = SimpleNamespace(counts={}, close=lambda: None)
     monkeypatch.setattr(probe, "FrameMeter", lambda: meter)
     monkeypatch.setattr(probe, "_viewport_product", lambda: "viewport")
