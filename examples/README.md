@@ -60,7 +60,7 @@ s2h validate runs/cart --html runs/cart.html
 For the Panda videos, use a fresh Python 3.11 environment with OpenGL. Omit `video` if you already have FFmpeg with H.264 support on PATH.
 
 ```bash
-python -m pip install ".[images,video]" "robosuite==1.5.1" "mujoco==3.2.3" "numpy<2"
+python -m pip install ".[panda,video]"
 python examples/mujoco/gallery.py --out runs/gallery
 s2h inspect runs/gallery/Stack/state --html runs/gallery/stack.html
 ```
@@ -152,13 +152,13 @@ The restorer is executable Python. Use a trusted file with the same content as t
 Use a separate Python 3.11 or 3.12 environment with robosuite. This example runs two Panda arms in MuJoCo on the CPU, without a viewer or cameras.
 
 ```bash
-python -m pip install . "numpy==1.26.4" "mujoco==3.2.3" "robosuite==1.5.1" "mink==0.0.13" "opencv-python==4.11.0.86"
+python -m pip install ".[panda]"
 s2h demo --backend robosuite --out runs/panda
 s2h inspect runs/panda --html runs/panda/report.html
 python tools/check_panda_host.py --out runs/panda-pair
 ```
 
-On headless Linux, set `export PYNPUT_BACKEND=dummy` before running the demo. To repeat the measured runs, set `NUMBA_DISABLE_JIT=1` on both systems. Each command advances 25 physics steps before the post-step sample.
+On headless Linux, set `export PYNPUT_BACKEND=dummy` before running the demo. The archived measurements used robosuite 1.5.1, MuJoCo 3.2.3 and `NUMBA_DISABLE_JIT=1` on both systems. Each command advances 25 physics steps before the post-step sample.
 
 The test checks a bare run, a run with recording enabled and the saved trajectory. It compares 120 commands at 20 Hz, 16 joint and gripper measurements, and six free-body poses. [Windows and Linux results](../docs/results/mujoco.json) are listed separately. From the extracted release, `python tools/check_panda_host.py --verify docs/results/mujoco.zip` checks the traces without MuJoCo.
 

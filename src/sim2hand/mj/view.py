@@ -80,9 +80,9 @@ def frame(gl, model, data, spec, *, mount=None, overlay=None):
         ],
     )
     half = near * spec["resolution"][1] / (2 * spec["fx_px"])
-    # mjr_render can modify scene ordering for a specific eye. Rebuild it for
-    # the next view even though all cameras share one physical state.
-    gl.update_scene(data)
+    # MuJoCo centers infinite planes on the current eyes while adding geometry,
+    # before updating the camera and lights. Set both eyes first so a preceding
+    # view cannot affect the floor, shadows or headlight of this view.
     for cam in gl.scene.camera:
         cam.pos[:] = pose[:3]
         cam.forward[:] = -axes[:, 2]
@@ -91,9 +91,10 @@ def frame(gl, model, data, spec, *, mount=None, overlay=None):
         cam.frustum_center = cam.frustum_width = 0
         cam.frustum_near, cam.frustum_far = near, far
         cam.orthographic = 0
-    # update_scene built the headlight from its default free camera.
-    # Refresh it at the actual optical pose, including edited and wrist views.
-    engine().mjv_makeLights(model, data, gl.scene)
+    mj = engine()
+    camera = mj.MjvCamera()
+    camera.type = mj.mjtCamera.mjCAMERA_USER
+    gl.update_scene(data, camera=camera)
     if overlay is not None:
         # Optional local presentation layers operate on the temporary visual
         # scene. Production renders call this function without an overlay.
@@ -191,7 +192,7 @@ def render(
         mode=preset,
         mujoco=src.scene["version"],
         graphics=os.getenv("MUJOCO_GL", "default"),
-        quality=dict(jpeg=90, projection="pinhole-v1"),
+        quality=dict(jpeg=90, projection="pinhole-v2"),
     )
     options = {}
     if preset == "preview":

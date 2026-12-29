@@ -174,7 +174,7 @@ def check_page(browser, path: Path, *, standalone=False):
         assert '"dm-control==1.0.50"' in code
         assert f"-m sim2hand example {task}" in code
     click("[data-install=suite]")
-    assert "robosuite==1.5.1" in el("#commands").inner_text()
+    assert '".[panda,video]"' in el("#commands").inner_text()
     assert " -m sim2hand example Stack" in el("#commands").inner_text()
     el("#trial").select_option("TwoArmLift")
     assert " -m sim2hand example TwoArmLift" in el("#commands").inner_text()

@@ -14,7 +14,7 @@ const backends = {
   cpu: ["CPU", tr("无需 GPU。先用合成轨迹体验采集、错位检测与报告。"), 180, 20],
   isaac: ["ISAAC SIM", tr("双 Panda 依次交接两个工件。需安装 Isaac Sim 和 Franka 模型。"), 1200, 5],
   mujoco: ["MUJOCO",tr("运行内置任务，或用 --model 绑定自己的 MJCF。"),80,20],
-  robosuite: ["ROBOSUITE", tr("使用 robosuite 1.5.1 录制双 Panda 的状态与指令。"), 120, 20],
+  robosuite: ["ROBOSUITE", tr("使用 robosuite 1.5.2 录制双 Panda 的状态与指令。"), 120, 20],
 };
 const operations = {
   collect: [tr("采集示范"), tr("选择示例和采样方式，先录下可复核的机器人状态与控制命令。"), tr("开始采集")],

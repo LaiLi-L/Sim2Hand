@@ -64,6 +64,11 @@ def rebuild(scene):
     group = TASKS[task].suite
     deps = dependencies(scene, images=False)
     if deps["missing"]:
+        if group == ROBOSUITE and scene["version"] == "3.2.3":
+            raise RuntimeError(
+                f"Open {task} in its original robosuite 1.5.1 environment "
+                f"or use Python 3.11 on Linux with {deps['install']}"
+            )
         raise RuntimeError(
             f"Open {task} in its {group} environment. Install the matching dependencies with {deps['install']}"
         )

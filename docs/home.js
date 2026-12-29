@@ -316,7 +316,7 @@
       mj:[".[mujoco]"], isaac:[".[isaac]"], cpu:["."],
       gym: t?.robot ? [".[mujoco]","gymnasium-robotics==1.4.3"] : [".[mujoco,gym]"],
       control:[".[mujoco]","dm-control==1.0.50"],
-      suite:[".[images,video]","robosuite==1.5.1","mujoco==3.2.3","numpy<2"]
+      suite:[".[panda,video]"]
     }[key];
     if (platform === "uv") {
       const uv = "uv run --isolated --no-project --python 3.11 " +

@@ -493,7 +493,15 @@ def plan(recipe, root, *, runtime=None):
         )
         r.update(backend=backend, steps=steps)
         if backend == "robosuite":
-            extra.update(samples=steps, sim_s=steps / 20, cameras={}, conflicts=[])
+            from .suites import ROBOSUITE, requirements
+
+            extra.update(
+                samples=steps,
+                sim_s=steps / 20,
+                cameras={},
+                conflicts=[],
+                requirements=requirements(ROBOSUITE, images=False),
+            )
         else:
             cfg = Config(**recipe.get("config", {}))
             require(

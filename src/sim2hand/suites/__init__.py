@@ -20,6 +20,7 @@ class Task:
 
 GYM, ROBOTICS, CONTROL = "Gymnasium", "Gymnasium Robotics", "Control Suite"
 ROBOSUITE = "robosuite"
+PANDA_VERSIONS = {"3.3.7": "1.5.2", "3.2.3": "1.5.1"}
 TASKS = {
     "Reacher-v5": Task(
         GYM, "Reach four targets", 4, 50, ("top", "detail"), ("body", "fingertip")
@@ -153,8 +154,22 @@ def _installed(name):
         return ""
 
 
+def _legacy_binding():
+    """The 1.5.1 Windows loader looks for MuJoCo inside robosuite itself."""
+    if sys.platform != "win32":
+        return True
+    origin = getattr(find_spec("robosuite"), "origin", None)
+    return bool(origin and (Path(origin).parent / "utils" / "mujoco.dll").is_file())
+
+
 def requirements(suite, *, images=True, engine_version=None):
     """Return missing modules and a command for a separate Python 3.11 environment."""
+    if engine_version is not None:
+        # A version from a recording can appear in a copyable shell command.
+        if not isinstance(engine_version, str) or not re.fullmatch(
+            r"[34]\.[0-9]{1,3}\.[0-9]{1,3}", engine_version
+        ):
+            raise ValueError("Unknown MuJoCo version in the task recording")
     extras = {
         GYM: dict(
             gymnasium="gymnasium>=1.0,<2",
@@ -163,17 +178,24 @@ def requirements(suite, *, images=True, engine_version=None):
         ),
         ROBOTICS: dict(gymnasium_robotics="gymnasium-robotics==1.4.3"),
         CONTROL: dict(dm_control="dm-control==1.0.50", dm_env="dm-env"),
-        ROBOSUITE: dict(robosuite="robosuite==1.5.1", numpy="numpy<2"),
+        ROBOSUITE: dict(numpy="numpy<2"),
     }[suite]
-    deps = dict(
-        mujoco="mujoco==3.2.3" if suite == ROBOSUITE else "mujoco>=3.2.3,<4", **extras
-    )
-    if engine_version is not None:
-        # A version from a recording can appear in a copyable shell command.
-        if not isinstance(engine_version, str) or not re.fullmatch(
-            r"[34]\.[0-9]{1,3}\.[0-9]{1,3}", engine_version
+    deps = dict(mujoco="mujoco>=3.2.3,<4", **extras)
+    if suite == ROBOSUITE:
+        target = engine_version or "3.3.7"
+        if target not in PANDA_VERSIONS:
+            raise ValueError("Unknown MuJoCo version for this Panda recording")
+        if (
+            engine_version is None
+            and _installed("robosuite") == "1.5.1"
+            and _installed("mujoco") == "3.2.3"
+            and _legacy_binding()
         ):
-            raise ValueError("Unknown MuJoCo version in the task recording")
+            target = "3.2.3"
+        deps.update(
+            mujoco=f"mujoco=={target}", robosuite=f"robosuite=={PANDA_VERSIONS[target]}"
+        )
+    if engine_version is not None:
         core = engine_version.startswith("4.")
         name = "mujoco-core[rendering]" if core else "mujoco"
         deps["mujoco"] = f"{name}=={engine_version}"
@@ -187,6 +209,8 @@ def requirements(suite, *, images=True, engine_version=None):
         if current != engine_version:
             missing.append(deps["mujoco"])
     if suite == ROBOSUITE:
+        if engine_version == "3.2.3" and not _legacy_binding():
+            missing.append("original Panda environment or Linux")
         for name in ("robosuite", "mujoco", "numpy"):
             if name in missing or (engine_version and name == "mujoco"):
                 continue

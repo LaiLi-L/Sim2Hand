@@ -289,10 +289,10 @@ The [recorded runs](media/tasks/robotics.json) use [Gymnasium-Robotics](https://
 
 ### robosuite
 
-Use a separate Python 3.11 environment for the [Panda tasks](../src/sim2hand/suites/panda.py). These controllers use MuJoCo 3.2.3. In Studio choose **MuJoCo → Browse examples → robosuite**, or run a task by name.
+Use a separate Python 3.11 environment for the [Panda tasks](../src/sim2hand/suites/panda.py). These controllers use MuJoCo 3.3.7. In Studio choose **MuJoCo → Browse examples → robosuite**, or run a task by name.
 
 ```bash
-python -m pip install ".[images]" "robosuite==1.5.1" "mujoco==3.2.3" "numpy<2"
+python -m pip install ".[panda]"
 s2h example Stack --camera wrist --out runs/stack
 s2h example TwoArmLift --out runs/lift
 s2h example PickPlaceCan --no-images --out runs/can

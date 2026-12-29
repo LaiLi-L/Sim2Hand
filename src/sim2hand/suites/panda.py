@@ -20,7 +20,7 @@ TASKS = ("Stack", "TwoArmLift", "PickPlaceCan")
 
 
 def make(task, seed=12):
-    """Restore the caller's NumPy generator after the 1.5.1 placement sampler."""
+    """Keep the caller's NumPy state intact across both placement samplers."""
     saved = np.random.get_state()
     try:
         np.random.seed(seed)
@@ -35,6 +35,8 @@ def _make(task, seed):
     arm = arms.get("arms", arms)["right"]
     arm["input_ref_frame"] = "world"
     kw = {}
+    if suite.__version__ != "1.5.1":
+        kw["seed"] = seed
     double = task.startswith("TwoArm")
     if double:
         kw["env_configuration"] = "parallel"
@@ -55,7 +57,8 @@ def _make(task, seed):
     )
     try:
         # In 1.5.1 the task constructors do not all expose the base seed argument.
-        env.rng = np.random.default_rng(seed)
+        if "seed" not in kw:
+            env.rng = np.random.default_rng(seed)
         obs = env.reset()
     except BaseException:
         env.close()

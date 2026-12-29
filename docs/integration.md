@@ -201,7 +201,7 @@ s2h demo --backend isaac --keyboard --out runs/manual
 
 自己的 robosuite 控制循环可通过 [record_env](toolkit.zh-CN.md#robosuite) 记录。它按宿主 `env.step` 的顺序保存动作和完整 MuJoCo 状态。下文的双臂格式针对 `s2h demo --backend robosuite` 和已有数据文件。
 
-在[独立环境](../examples/README.md#run-the-mujoco-check)中安装 MuJoCo 3.2.3 和 robosuite 1.5.1，执行 `s2h demo --backend robosuite --out runs/panda`。用 `python tools/check_panda_host.py --out runs/panda-pair` 在同一 seed 下比较裸跑、挂接和写入的数据。该例运行双 Panda CPU 物理仿真，不创建渲染器。使用 `s2h inspect` 可以只读检查已有的三路 RGB 文件。
+在[独立环境](../examples/README.md#run-the-mujoco-check)中安装 MuJoCo 3.3.7 和 robosuite 1.5.2，执行 `s2h demo --backend robosuite --out runs/panda`。用 `python tools/check_panda_host.py --out runs/panda-pair` 在同一 seed 下比较裸跑、挂接和写入的数据。该例运行双 Panda CPU 物理仿真，不创建渲染器。使用 `s2h inspect` 可以只读检查已有的三路 RGB 文件。
 
 Windows 11 和 WSL Ubuntu 24.04 分别以 20 Hz 执行 120 条控制，共 3,000 个物理步。逐行还原机器人原生输入顺序，核对 14 维命令、16 维关节和夹爪观测、6 个自由物体的位姿。在各自系统内，三份记录的最大差均为 0。跨系统比较时命令和时间戳一致，物体位置最大差为 0.00754 mm，旋转最大差为 0.00257°。[分系统结果](results/mujoco.json)可在完整发行包内用 `python tools/check_panda_host.py --verify docs/results/mujoco.zip` 复算，无需安装仿真器。
 

@@ -545,6 +545,45 @@ def test_tracking_camera_poses_match_native_kinematics(tmp_path):
     ]
 
 
+def test_ground_and_headlight_follow_current_view_without_opengl():
+    model = mj.MjModel.from_xml_string(CUSTOM)
+    data = initial(model)
+
+    class SceneProbe:
+        scene = mj.MjvScene(model, maxgeom=64)
+
+        def update_scene(self, data, camera=None):
+            mj.mjv_updateScene(
+                model,
+                data,
+                mj.MjvOption(),
+                None,
+                camera,
+                mj.mjtCatBit.mjCAT_ALL,
+                self.scene,
+            )
+
+        def render(self):
+            return np.stack([self.scene.geoms[0].pos, self.scene.lights[0].pos]).copy()
+
+    probe = SceneProbe()
+    spec = dict(
+        id="high",
+        parent="world",
+        offset=[8, 5, 3],
+        look_at=[0, 0, 0],
+        up=[0, 0, 1],
+        resolution=[160, 120],
+        fx_px=110,
+    )
+    first, pose = frame(probe, model, data, spec)
+    other, _ = frame(probe, model, data, dict(spec, offset=[-7, 2, 4]))
+    repeated, _ = frame(probe, model, data, spec)
+    np.testing.assert_array_equal(first, repeated)
+    np.testing.assert_array_equal(first[1], pose[:3])
+    assert not np.array_equal(first[0], other[0])
+
+
 @gl
 def test_tracking_pixels_and_rendered_pose_streams(tmp_path):
     model = mj.MjModel.from_xml_string(TRACKING)

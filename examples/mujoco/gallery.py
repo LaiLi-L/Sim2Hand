@@ -1,6 +1,6 @@
 """Make the two Panda camera films, a motion path and a contact timeline.
 
-Use robosuite 1.5.1, MuJoCo 3.2.3, Pillow and FFmpeg. The recording can be
+Use robosuite 1.5.2, MuJoCo 3.3.7, Pillow and FFmpeg. The recording can be
 opened later in Studio, or with s2h inspect <output>/<task>/state.
 """
 

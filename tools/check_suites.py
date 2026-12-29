@@ -224,7 +224,7 @@ def main():
     suites.add_argument(
         "--robosuite",
         action="store_true",
-        help="Require all Panda tasks in their MuJoCo 3.2.3 environment",
+        help="Require all Panda tasks in the robosuite environment",
     )
     p.add_argument("--media", type=Path, help="Save gallery and results screenshots")
     args = p.parse_args()

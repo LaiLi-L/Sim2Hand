@@ -20,6 +20,7 @@ from sim2hand.contracts import PANDA_MODEL
 from sim2hand.episode import metadata
 from sim2hand.inspect import inspect, require
 from sim2hand.storage import write_json
+from sim2hand.suites import PANDA_VERSIONS
 
 PLATFORMS = ("Windows", "Linux")
 
@@ -151,8 +152,9 @@ def verify(path):
             recorded.append(traces[2])
             require(
                 item["system"] == system
-                and item["robosuite"] == "1.5.1"
-                and item["mujoco"] == "3.2.3"
+                and item["mujoco"] == summary["Windows"]["mujoco"]
+                and item["mujoco"] in PANDA_VERSIONS
+                and item["robosuite"] == PANDA_VERSIONS[item["mujoco"]]
                 and item["seed"] == 1
                 and len(set(item["objects"])) == 6
                 and len(set(item["joints"])) == 16

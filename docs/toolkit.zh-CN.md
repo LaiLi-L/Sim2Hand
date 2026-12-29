@@ -289,10 +289,10 @@ with np.load("runs/fetch/transitions.npz", allow_pickle=False) as data:
 
 ### robosuite
 
-[Panda 任务](../src/sim2hand/suites/panda.py)使用 MuJoCo 3.2.3，建议单独创建 Python 3.11 环境。在 Studio 选择「MuJoCo → 浏览示例 → robosuite」，也可以直接运行命令。
+[Panda 任务](../src/sim2hand/suites/panda.py)使用 MuJoCo 3.3.7，建议单独创建 Python 3.11 环境。在 Studio 选择「MuJoCo → 浏览示例 → robosuite」，也可以直接运行命令。
 
 ```bash
-python -m pip install ".[images]" "robosuite==1.5.1" "mujoco==3.2.3" "numpy<2"
+python -m pip install ".[panda]"
 s2h example Stack --camera wrist --out runs/stack
 s2h example TwoArmLift --out runs/lift
 s2h example PickPlaceCan --no-images --out runs/can

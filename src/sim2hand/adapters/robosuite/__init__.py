@@ -140,6 +140,14 @@ class DualPanda:
 def demo(out, *, steps=120, seed=1, attach_session=True, trace_native=False):
     """Create and close an example host owned by this example only."""
     from contextlib import nullcontext
+    from ...suites import ROBOSUITE, requirements
+
+    deps = requirements(ROBOSUITE, images=False)
+    if deps["missing"]:
+        raise RuntimeError(
+            "Use a separate Python 3.11 environment with Sim2Hand for the Panda demo. "
+            + deps["install"]
+        )
     import robosuite as suite
     from robosuite.controllers import load_composite_controller_config
     from ...config import Config
@@ -153,7 +161,9 @@ def demo(out, *, steps=120, seed=1, attach_session=True, trace_native=False):
     if right["type"] != "OSC_POSE":
         raise ValueError("Expected OSC_POSE")
     right["input_ref_frame"] = "world"
-    # The 1.5.1 Transport constructor does not forward seed. Its placement sampler uses NumPy's legacy RNG.
+    # 1.5.1 uses the global RNG. Newer placement samplers bind the generator
+    # during construction, before reset() can receive a replacement.
+    legacy = suite.__version__ == "1.5.1"
     rng = np.random.get_state()
     env = None
     try:
@@ -170,8 +180,10 @@ def demo(out, *, steps=120, seed=1, attach_session=True, trace_native=False):
             control_freq=20,
             controller_configs=ctrl,
             horizon=max(1000, steps),
+            **({} if legacy else {"seed": seed}),
         )
-        env.rng = np.random.default_rng(seed)
+        if legacy:
+            env.rng = np.random.default_rng(seed)
         env.reset()
         adapter = DualPanda(env, seed=seed, controller=right)
         context = (
